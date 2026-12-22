@@ -86,6 +86,24 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task ATorrentThatIsAddedByHandDoesNotComeBackASecondTime() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var path = Path.Combine(app.Folder, "drive", "away.torrent");
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [new SessionEntry { Name = "away", TorrentPath = path, TrackerUrl = "http://elsewhere.test/announce" }] });
+            await app.ViewModel.InitializeAsync();
+
+            Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
+            File.Move(app.WriteTorrent("away.iso"), path);
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+
+            var next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Single(next.Torrents);
+        });
+
+        [Fact]
         public Task ALastSessionThatCannotBeReadIsKeptAside() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

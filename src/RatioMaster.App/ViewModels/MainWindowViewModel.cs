@@ -577,6 +577,9 @@ namespace RatioMaster.App.ViewModels
                 this.Torrents[i].Index = i + 1;
             }
 
+            // One of those out of reach was added by hand: it would come back a second time with the next start.
+            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => string.Equals(t.Descriptor.FilePath, entry.TorrentPath, StringComparison.OrdinalIgnoreCase)));
+
             this.OnPropertyChanged(nameof(this.HasTorrents));
             this.SaveSessionCommand.NotifyCanExecuteChanged();
             this.StopAllAndSaveSessionCommand.NotifyCanExecuteChanged();
