@@ -145,6 +145,7 @@
 - RM: A newer version of a client from your own clients.json comes before the older ones, so picking the client gives the newest. It stood at the end of the list
 - Global: The menu bar of macOS says RatioMaster.NET. It said Avalonia Application, and the menu behind it was about Avalonia. That menu has "About RatioMaster.NET" and "Settings..." now
 - Global: On macOS a click on the picture of the minimized window in the Dock brings the window back. It came up empty and gray, and stayed so until it was brought back from the menu bar
+- Global: Command+W closes a window on macOS and Command+M minimizes the main one, as in other programs
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

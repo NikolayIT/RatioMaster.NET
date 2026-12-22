@@ -3,6 +3,7 @@ namespace RatioMaster.App.Views.Dialogs
     using System;
 
     using Avalonia.Controls;
+    using Avalonia.Input;
     using Avalonia.Media;
     using RatioMaster.App.Services;
 
@@ -29,6 +30,19 @@ namespace RatioMaster.App.Views.Dialogs
                 this.MaxHeight = Math.Min(this.MaxHeight, largest.Height);
                 this.MinWidth = Math.Min(this.MinWidth, this.MaxWidth);
             }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            // As in the main window: what every Mac program has.
+            if (OperatingSystem.IsMacOS() && e is { Key: Key.W, KeyModifiers: KeyModifiers.Meta, Handled: false })
+            {
+                this.Close();
+                e.Handled = true;
+                return;
+            }
+
+            base.OnKeyDown(e);
         }
     }
 }

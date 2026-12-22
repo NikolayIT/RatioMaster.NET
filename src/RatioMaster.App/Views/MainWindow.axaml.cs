@@ -131,15 +131,7 @@ namespace RatioMaster.App.Views
                 // the app only ends when told to (so that the window can hide in the tray), and a window that just
                 // closed would leave it running with no window, still announcing.
                 e.Cancel = true;
-                if (viewModel.Settings.CloseToTray)
-                {
-                    this.Hide();
-                }
-                else
-                {
-                    viewModel.ExitCommand.Execute(null);
-                }
-
+                this.HideOrExit(viewModel);
                 return;
             }
 
@@ -167,6 +159,23 @@ namespace RatioMaster.App.Views
                 return;
             }
 
+            // Every Mac program has these two, from a menu in the menu bar that this one does without.
+            if (OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta && !e.Handled && this.ViewModel is { } viewModel)
+            {
+                switch (e.Key)
+                {
+                    case Key.W:
+                        this.SavePlacement();
+                        this.HideOrExit(viewModel);
+                        e.Handled = true;
+                        return;
+                    case Key.M:
+                        this.WindowState = WindowState.Minimized;
+                        e.Handled = true;
+                        return;
+                }
+            }
+
             base.OnKeyDown(e);
         }
 
@@ -187,6 +196,19 @@ namespace RatioMaster.App.Views
         {
             e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
             e.Handled = true;
+        }
+
+        /// <summary>What closing the window does.</summary>
+        private void HideOrExit(MainWindowViewModel viewModel)
+        {
+            if (viewModel.Settings.CloseToTray)
+            {
+                this.Hide();
+            }
+            else
+            {
+                viewModel.ExitCommand.Execute(null);
+            }
         }
 
         // ---- View model wiring ----------------------------------------------

@@ -7,7 +7,9 @@ namespace RatioMaster.App.Tests.Views
     using Avalonia.VisualTree;
 
     using RatioMaster.App.Tests.Fakes;
+    using RatioMaster.App.ViewModels.Dialogs;
     using RatioMaster.App.Views;
+    using RatioMaster.App.Views.Dialogs;
     using RatioMaster.Core.Sessions;
 
     /// <summary>The shortcuts of the main window, with the focus where a user has it.</summary>
@@ -59,6 +61,35 @@ namespace RatioMaster.App.Tests.Views
             Dispatcher.UIThread.RunJobs();
             Assert.Single(app.Dialogs.Messages);
         });
+
+        [Fact]
+        public Task TheUsualKeysOfMacOsCloseAndMinimizeTheWindow()
+        {
+            Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only for macOS.");
+            return UiThread.Run(async () =>
+            {
+                using var app = new TestApp(settings => settings with { CloseToTray = true, MinimizeToTray = false });
+                var window = await ShowAsync(app);
+                window.KeyPressQwerty(PhysicalKey.M, RawInputModifiers.Meta);
+                Assert.Equal(WindowState.Minimized, window.WindowState);
+                window.RestoreFromTray();
+
+                window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Meta);
+                Assert.False(window.IsVisible);
+
+                var exits = 0;
+                app.ViewModel.ExitRequested += (_, _) => exits++;
+                app.ViewModel.ApplySettings(app.ViewModel.Settings with { CloseToTray = false });
+                window.RestoreFromTray();
+                window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Meta);
+                Assert.Equal(1, exits);
+
+                var dialog = new DialogWindow { DataContext = new InputDialogViewModel("Rename", "Name", "one") };
+                dialog.Show();
+                dialog.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Meta);
+                Assert.False(dialog.IsVisible);
+            });
+        }
 
         private static async Task<MainWindow> ShowAsync(TestApp app)
         {
