@@ -16,6 +16,12 @@
     <Style Selector="TextBox.wide">
       <Setter Property="MinWidth" Value="240" />
     </Style>
+
+    <!-- Around the label of a row that can take two lines: as high as the box next to it, so that it stays beside it. -->
+    <Style Selector="Panel.first-line">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
   </UserControl.Styles>
 
   <ScrollViewer>
@@ -40,43 +46,50 @@
       <!-- Speeds -->
       <Expander Header="{x:Static res:Strings.SectionSpeeds}" IsExpanded="True">
         <StackPanel Spacing="8" Margin="4">
-          <Grid RowDefinitions="Auto,Auto">
+          <!-- The range goes below its check box where there is no room for both: many translations run longer. -->
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" MinWidth="150" SharedSizeGroup="Label" />
               <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelUploadSpeed}" Classes="label" />
-            <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="fraction" Value="{Binding UploadKb}"
+            <Panel Grid.Row="0" Grid.Column="0" Classes="first-line">
+              <TextBlock Text="{x:Static res:Strings.LabelUploadSpeed}" Classes="label" />
+            </Panel>
+            <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="fraction" VerticalAlignment="Top" Value="{Binding UploadKb}"
                            Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-            <CheckBox Grid.Row="0" Grid.Column="2" Margin="12,0,4,0" Content="{x:Static res:Strings.RandomExtra}"
-                      IsChecked="{Binding UploadRandomEnabled}" />
-            <TextBlock Grid.Row="0" Grid.Column="3" Text="{x:Static res:Strings.RangeMin}" Classes="label" />
-            <NumericUpDown Grid.Row="0" Grid.Column="4" Value="{Binding UploadRandomMinKb}"
-                           IsEnabled="{Binding UploadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
-                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-            <TextBlock Grid.Row="0" Grid.Column="5" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,0,8,0" />
-            <NumericUpDown Grid.Row="0" Grid.Column="6" Value="{Binding UploadRandomMaxKb}"
-                           IsEnabled="{Binding UploadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
-                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+            <WrapPanel Grid.Row="0" Grid.Column="2" Margin="12,0,0,0" ItemSpacing="4" LineSpacing="4">
+              <CheckBox Content="{x:Static res:Strings.RandomExtra}" IsChecked="{Binding UploadRandomEnabled}" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{x:Static res:Strings.RangeMin}" Classes="label" />
+                <NumericUpDown Value="{Binding UploadRandomMinKb}" IsEnabled="{Binding UploadRandomEnabled}"
+                               Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                               Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+                <TextBlock Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,0,8,0" />
+                <NumericUpDown Value="{Binding UploadRandomMaxKb}" IsEnabled="{Binding UploadRandomEnabled}"
+                               Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                               Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+              </StackPanel>
+            </WrapPanel>
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.LabelDownloadSpeed}" Classes="label" Margin="0,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="fraction" Value="{Binding DownloadKb}" Margin="0,8,0,0"
+            <Panel Grid.Row="1" Grid.Column="0" Classes="first-line">
+              <TextBlock Text="{x:Static res:Strings.LabelDownloadSpeed}" Classes="label" />
+            </Panel>
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="fraction" VerticalAlignment="Top" Value="{Binding DownloadKb}"
                            Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-            <CheckBox Grid.Row="1" Grid.Column="2" Margin="12,8,4,0" Content="{x:Static res:Strings.RandomExtra}"
-                      IsChecked="{Binding DownloadRandomEnabled}" />
-            <TextBlock Grid.Row="1" Grid.Column="3" Text="{x:Static res:Strings.RangeMin}" Classes="label" Margin="0,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="4" Value="{Binding DownloadRandomMinKb}" Margin="0,8,0,0"
-                           IsEnabled="{Binding DownloadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
-                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-            <TextBlock Grid.Row="1" Grid.Column="5" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="6" Value="{Binding DownloadRandomMaxKb}" Margin="0,8,0,0"
-                           IsEnabled="{Binding DownloadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
-                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+            <WrapPanel Grid.Row="1" Grid.Column="2" Margin="12,0,0,0" ItemSpacing="4" LineSpacing="4">
+              <CheckBox Content="{x:Static res:Strings.RandomExtra}" IsChecked="{Binding DownloadRandomEnabled}" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{x:Static res:Strings.RangeMin}" Classes="label" />
+                <NumericUpDown Value="{Binding DownloadRandomMinKb}" IsEnabled="{Binding DownloadRandomEnabled}"
+                               Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                               Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+                <TextBlock Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,0,8,0" />
+                <NumericUpDown Value="{Binding DownloadRandomMaxKb}" IsEnabled="{Binding DownloadRandomEnabled}"
+                               Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                               Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+              </StackPanel>
+            </WrapPanel>
           </Grid>
           <TextBlock Text="{x:Static res:Strings.RandomExtraHint}" Classes="subtle" TextWrapping="Wrap" />
 
@@ -125,14 +138,13 @@
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" MinWidth="150" SharedSizeGroup="Label" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelFinished}" Classes="label" />
           <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="fraction" Value="{Binding FinishedPercent}" Maximum="100"
                          IsEnabled="{Binding !IsLocked}"
                          Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-          <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" Classes="subtle" VerticalAlignment="Center"
+          <TextBlock Grid.Row="0" Grid.Column="2" Classes="subtle" VerticalAlignment="Center" TextWrapping="Wrap"
                      Margin="12,0,0,0" Text="{x:Static res:Strings.FinishedHint}" />
 
           <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.LabelUpdateInterval}" Classes="label" Margin="0,8,8,0" />
@@ -141,21 +153,24 @@
                          Maximum="{x:Static vm:TorrentSettingsViewModel.MaxIntervalSeconds}"
                          IsEnabled="{Binding !IsLocked}"
                          Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-          <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Classes="subtle" VerticalAlignment="Center"
+          <TextBlock Grid.Row="1" Grid.Column="2" Classes="subtle" VerticalAlignment="Center" TextWrapping="Wrap"
                      Margin="12,8,0,0" Text="{x:Static res:Strings.UpdateIntervalHint}" />
 
-          <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.LabelStop}" Classes="label" Margin="0,8,8,0" />
-          <ComboBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" MinWidth="220" Margin="0,8,0,0"
-                    ItemsSource="{x:Static vm:TorrentSettingsViewModel.StopTypes}"
-                    SelectedItem="{Binding StopType}"
-                    ItemTemplate="{StaticResource DisplayNameTemplate}"
-                    IsEnabled="{Binding !IsLocked}" />
-          <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="12,8,0,0"
-                      IsVisible="{Binding IsStopValueVisible}">
-            <NumericUpDown Classes="fraction" Value="{Binding StopValue}" IsEnabled="{Binding !IsLocked}"
-                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
-            <TextBlock Text="{Binding StopValueUnit}" Classes="label" />
-          </StackPanel>
+          <Panel Grid.Row="2" Grid.Column="0" Classes="first-line" Margin="0,8,0,0">
+            <TextBlock Text="{x:Static res:Strings.LabelStop}" Classes="label" />
+          </Panel>
+          <WrapPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,0,0" ItemSpacing="12" LineSpacing="4">
+            <ComboBox MinWidth="220"
+                      ItemsSource="{x:Static vm:TorrentSettingsViewModel.StopTypes}"
+                      SelectedItem="{Binding StopType}"
+                      ItemTemplate="{StaticResource DisplayNameTemplate}"
+                      IsEnabled="{Binding !IsLocked}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsStopValueVisible}">
+              <NumericUpDown Classes="fraction" Value="{Binding StopValue}" IsEnabled="{Binding !IsLocked}"
+                             Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
+              <TextBlock Text="{Binding StopValueUnit}" Classes="label" />
+            </StackPanel>
+          </WrapPanel>
         </Grid>
       </Expander>
 
