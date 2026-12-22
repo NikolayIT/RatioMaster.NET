@@ -334,6 +334,17 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(ClientIdentitySource.Custom, third.Identity.Source);
         }
 
+        [Fact]
+        public void WhatIsTypedIntoACustomIdentityCannotBreakTheRequest()
+        {
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0", IdentityMode = IdentityMode.Custom, CustomPeerId = "-UT360S-a&b#c+\u00e9%7e", CustomKey = "A B" };
+
+            var identity = CreateFactory().Create(Descriptor, settings).Identity;
+
+            Assert.Equal("-UT360S-a%26b%23c%2B%E9%7e", identity.PeerId);
+            Assert.Equal("A%20B", identity.Key);
+        }
+
         private static byte[] Hash(int number)
         {
             var hash = new byte[20];

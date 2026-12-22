@@ -10,6 +10,9 @@ namespace RatioMaster.Core.Clients
     /// </summary>
     public static class PercentEncoding
     {
+        /// <summary>What can stand in a value of a query as it is, besides letters and digits; "&amp;" and "+" mean something else there.</summary>
+        private const string QuerySafe = "-_.!~*'():@/,;=$?";
+
         /// <summary>Percent-encodes the Latin-1 bytes of <paramref name="value"/>.</summary>
         public static string Encode(string value, bool upperCase = false, string unreserved = "")
         {
@@ -37,6 +40,34 @@ namespace RatioMaster.Core.Clients
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Brings a value somebody typed into the form it has in an announce, with the same bytes as <see cref="Decode"/> gets
+        /// from it: its %xx escapes stay as they are, and what cannot stand in a query becomes one.
+        /// </summary>
+        public static string EscapeTyped(string value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var builder = new StringBuilder(value.Length + 8);
+            for (var i = 0; i < value.Length; i++)
+            {
+                if (TryReadEscape(value, i, out _))
+                {
+                    builder.Append(value, i, 3);
+                    i += 2;
+                }
+                else if (char.IsAsciiLetterOrDigit(value[i]) || QuerySafe.Contains(value[i], StringComparison.Ordinal))
+                {
+                    builder.Append(value[i]);
+                }
+                else
+                {
+                    AppendByte(builder, (char)(byte)value[i], upperCase: true, unreserved: string.Empty);
+                }
+            }
+
+            return builder.ToString();
+        }
+
         /// <summary>Turns a percent-encoded value back into its bytes; anything that is not a %xx escape is one Latin-1 byte.</summary>
         public static byte[] Decode(string value)
         {
@@ -44,8 +75,7 @@ namespace RatioMaster.Core.Clients
             var bytes = new List<byte>(value.Length);
             for (var i = 0; i < value.Length; i++)
             {
-                if (value[i] == '%' && i + 2 < value.Length
-                    && byte.TryParse(value.AsSpan(i + 1, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var escaped))
+                if (TryReadEscape(value, i, out var escaped))
                 {
                     bytes.Add(escaped);
                     i += 2;
@@ -57,6 +87,13 @@ namespace RatioMaster.Core.Clients
             }
 
             return [.. bytes];
+        }
+
+        private static bool TryReadEscape(string value, int at, out byte escaped)
+        {
+            escaped = 0;
+            return value[at] == '%' && at + 2 < value.Length
+                && byte.TryParse(value.AsSpan(at + 1, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out escaped);
         }
 
         private static void AppendByte(StringBuilder builder, char ch, bool upperCase, string unreserved)

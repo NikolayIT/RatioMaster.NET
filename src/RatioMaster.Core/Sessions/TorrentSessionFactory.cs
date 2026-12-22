@@ -82,8 +82,8 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Puts what the user typed in over the values of an automatic identity.</summary>
         private static ClientIdentity Customize(ClientIdentity automatic, TorrentSettings settings) => new()
         {
-            PeerId = Or(settings.CustomPeerId, automatic.PeerId),
-            Key = Or(settings.CustomKey, automatic.Key),
+            PeerId = string.IsNullOrWhiteSpace(settings.CustomPeerId) ? automatic.PeerId : PercentEncoding.EscapeTyped(settings.CustomPeerId),
+            Key = string.IsNullOrWhiteSpace(settings.CustomKey) ? automatic.Key : PercentEncoding.EscapeTyped(settings.CustomKey),
             Port = Or(settings.CustomPort, automatic.Port),
             NumWant = Or(settings.CustomNumWant, automatic.NumWant),
             Source = ClientIdentitySource.Custom,

@@ -3,6 +3,7 @@ namespace RatioMaster.Core.Tests.Clients
     using System.Text;
 
     using RatioMaster.Core.Clients;
+    using RatioMaster.Core.Tracker;
 
     public class PercentEncodingTests
     {
@@ -49,6 +50,23 @@ namespace RatioMaster.Core.Tests.Clients
         {
             Assert.Equal("%00%ff", PercentEncoding.Encode(new byte[] { 0x00, 0xFF }));
             Assert.Equal("%00%FF", PercentEncoding.Encode(new byte[] { 0x00, 0xFF }, upperCase: true));
+        }
+
+        /// <summary>A typed peer ID has to reach the tracker with the bytes the listener answers with, whatever is in it.</summary>
+        [Theory]
+        [InlineData("-UT360S-%96%b8%7Eabc-_.!~*()", "-UT360S-%96%b8%7Eabc-_.!~*()")]
+        [InlineData("-UT360S-\u00e9", "-UT360S-%E9")]
+        [InlineData("a&b#c+d e", "a%26b%23c%2Bd%20e")]
+        [InlineData("100%", "100%25")]
+        [InlineData("%zz%4", "%25zz%254")]
+        [InlineData("{port}\t\"", "%7Bport%7D%09%22")]
+        public void ATypedValueIsEscapedWithoutChangingItsBytes(string typed, string expected)
+        {
+            var escaped = PercentEncoding.EscapeTyped(typed);
+
+            Assert.Equal(expected, escaped);
+            Assert.Equal(PercentEncoding.Decode(typed), PercentEncoding.Decode(escaped));
+            Assert.Equal(escaped, HttpRequestWriter.RequestTarget("http://t/a?peer_id=" + escaped)["/a?peer_id=".Length..]);
         }
 
         [Fact]
