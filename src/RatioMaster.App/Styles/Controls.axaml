@@ -293,8 +293,9 @@
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
 
-  <Style Selector="WrapPanel.dialog-buttons > Button">
+  <Style Selector=":is(Control).dialog-buttons Button">
     <Setter Property="MinWidth" Value="96" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
 
   <!-- ===== Status bar ======================================================= -->

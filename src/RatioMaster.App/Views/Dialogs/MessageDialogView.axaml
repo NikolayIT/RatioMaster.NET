@@ -5,7 +5,7 @@
              x:DataType="vm:MessageDialogViewModel">
   <StackPanel Margin="20" Spacing="20" MinWidth="360" MaxWidth="520">
     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-    <ItemsControl ItemsSource="{Binding Buttons}" HorizontalAlignment="Right">
+    <ItemsControl Classes="dialog-buttons" ItemsSource="{Binding Buttons}" HorizontalAlignment="Right">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <WrapPanel Classes="dialog-buttons" />
@@ -14,7 +14,6 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:DialogButton">
           <Button Content="{Binding Label}"
-                  MinWidth="96"
                   IsDefault="{Binding IsDefault}"
                   IsCancel="{Binding IsCancel}"
                   Command="{Binding $parent[ItemsControl].((vm:MessageDialogViewModel)DataContext).ChooseCommand}"

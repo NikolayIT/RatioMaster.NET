@@ -121,6 +121,7 @@
 - RM: A proxy password that begins or ends with a space is read correctly from a session of version 0.43
 - RM: "Finished (%)" does not show 100 for a torrent that is almost complete, which made it a seed once the box had been clicked
 - Global: The toolbar buttons that cannot be used are only grey. The box around them made them look pressed
+- Global: The texts of the buttons in the dialogs are in the middle of them
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---
