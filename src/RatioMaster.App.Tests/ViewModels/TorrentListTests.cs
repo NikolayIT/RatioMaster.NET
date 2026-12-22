@@ -13,6 +13,56 @@ namespace RatioMaster.App.Tests.ViewModels
     public sealed class TorrentListTests
     {
         [Fact]
+        public Task ACommandIsThereOnlyWhenItCanDoSomething() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var list = app.ViewModel;
+            Assert.Equal(string.Empty, Available(list));
+
+            var torrents = await app.AddAsync("one.iso", "two.iso");
+            list.SetSelection([]);
+            list.SelectedTorrent = null;
+            Assert.Equal("StartAll List", Available(list));
+
+            list.SelectedTorrent = torrents[0];
+            list.SetSelection([torrents[0]]);
+            Assert.Equal("Start StartAll Selection List", Available(list));
+
+            torrents[0].Start();
+            await TestApp.WaitUntilAsync(() => Available(list) == "Stop StartAll StopAll Selection List");
+            list.SetSelection([torrents[0], torrents[1]]);
+            Assert.Equal("Start Stop StartAll StopAll Selection List", Available(list));
+
+            await list.StopAllCommand.ExecuteAsync(null);
+            await TestApp.WaitUntilAsync(() => Available(list) == "Start StartAll Selection List");
+
+            await list.RemoveSelectedCommand.ExecuteAsync(null);
+            Assert.Equal(string.Empty, Available(list));
+        });
+
+        [Fact]
+        public Task ATorrentCanBeStoppedWhileAnotherIsStillStopping() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrents = await StartAsync(app, "one.iso", "two.iso");
+            var release = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? release.Task : Task.CompletedTask;
+
+            app.ViewModel.SetSelection([torrents[0]]);
+            var first = app.ViewModel.StopSelectedCommand.ExecuteAsync(null);
+            await TestApp.WaitUntilAsync(() => torrents[0].State == TorrentSessionState.Stopping);
+
+            app.ViewModel.SetSelection([torrents[1]]);
+            Assert.True(app.ViewModel.StopSelectedCommand.CanExecute(null));
+            var second = app.ViewModel.StopSelectedCommand.ExecuteAsync(null);
+            await TestApp.WaitUntilAsync(() => torrents[1].State == TorrentSessionState.Stopping);
+
+            release.SetResult();
+            await Task.WhenAll(first, second);
+            Assert.All(torrents, t => Assert.Equal(TorrentSessionState.Stopped, t.State));
+        });
+
+        [Fact]
         public Task RemovedTorrentsLeaveAtOnceAndQuittingWaitsForTheirGoodbye() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
@@ -121,6 +171,31 @@ namespace RatioMaster.App.Tests.ViewModels
 
             await TestApp.WaitUntilAsync(() => torrents.All(t => t.State == TorrentSessionState.Downloading));
             return torrents;
+        }
+
+        /// <summary>The commands that can be used now, those that always go together under one name.</summary>
+        private static string Available(MainWindowViewModel list)
+        {
+            var groups = new (string Name, System.Windows.Input.ICommand[] Commands)[]
+            {
+                ("Start", [list.StartSelectedCommand]),
+                ("Stop", [list.StopSelectedCommand, list.UpdateSelectedCommand]),
+                ("StartAll", [list.StartAllCommand]),
+                ("StopAll", [list.StopAllCommand, list.UpdateAllCommand]),
+                ("Selection", [list.RemoveSelectedCommand, list.RenameSelectedCommand, list.CopyInfoHashCommand, list.UseSelectedAsDefaultsCommand]),
+                ("List", [list.SaveSessionCommand, list.StopAllAndSaveSessionCommand, list.SetUploadSpeedForAllCommand, list.SetDownloadSpeedForAllCommand, list.ClearAllLogsCommand]),
+            };
+            var available = new List<string>();
+            foreach (var (name, commands) in groups)
+            {
+                Assert.Single(commands.Select(c => c.CanExecute(null)).Distinct());
+                if (commands[0].CanExecute(null))
+                {
+                    available.Add(name);
+                }
+            }
+
+            return string.Join(' ', available);
         }
     }
 }

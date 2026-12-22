@@ -87,6 +87,10 @@ namespace RatioMaster.App.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSelection))]
+        [NotifyCanExecuteChangedFor(nameof(RemoveSelectedCommand))]
+        [NotifyCanExecuteChangedFor(nameof(RenameSelectedCommand))]
+        [NotifyCanExecuteChangedFor(nameof(CopyInfoHashCommand))]
+        [NotifyCanExecuteChangedFor(nameof(UseSelectedAsDefaultsCommand))]
         private TorrentItemViewModel? selectedTorrent;
 
         [ObservableProperty]
@@ -166,6 +170,16 @@ namespace RatioMaster.App.ViewModels
 
         public bool HasTorrents => this.Torrents.Count > 0;
 
+        /// <summary>Gets a value indicating whether any of the selected torrents is not running.</summary>
+        public bool CanStartSelected { get; private set; }
+
+        /// <summary>Gets a value indicating whether any of the selected torrents is running, so it can be stopped or updated.</summary>
+        public bool CanStopSelected { get; private set; }
+
+        public bool CanStartAny { get; private set; }
+
+        public bool CanStopAny { get; private set; }
+
         public string VersionText => "v" + AppVersion.Public;
 
         public AppSettings Settings => this.settings;
@@ -204,6 +218,7 @@ namespace RatioMaster.App.ViewModels
             this.SelectedTorrents.Clear();
             this.SelectedTorrents.AddRange(selection);
             this.OnPropertyChanged(nameof(this.HasSelection));
+            this.UpdateCommands();
         }
 
         /// <summary>Adds torrents from paths, showing the Add dialog unless the user turned it off.</summary>
@@ -394,9 +409,11 @@ namespace RatioMaster.App.ViewModels
         /// which can take a minute on a tracker that does not answer.
         /// </summary>
         private static Task StopAllOfAsync(IEnumerable<TorrentItemViewModel> torrents) =>
-            Task.WhenAll(torrents.Where(t => t.IsRunning).Select(t => t.StopAsync()));
+            Task.WhenAll(torrents.Where(t => t.IsRunning).ToList().Select(t => t.StopAsync()));
 
         private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
+
+        private static bool CanBeStarted(TorrentItemViewModel torrent) => !torrent.IsRunning && torrent.State != TorrentSessionState.Stopping;
 
         private static string KeptAside(string error, string path) =>
             string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, error, Path.GetFileName(path) + ".broken");
@@ -465,7 +482,13 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.OnPropertyChanged(nameof(this.HasTorrents));
+            this.SaveSessionCommand.NotifyCanExecuteChanged();
+            this.StopAllAndSaveSessionCommand.NotifyCanExecuteChanged();
+            this.SetUploadSpeedForAllCommand.NotifyCanExecuteChanged();
+            this.SetDownloadSpeedForAllCommand.NotifyCanExecuteChanged();
+            this.ClearAllLogsCommand.NotifyCanExecuteChanged();
             this.RefreshView();
+            this.UpdateCommands();
             this.SaveLastSession();
         }
 
@@ -476,8 +499,8 @@ namespace RatioMaster.App.ViewModels
         }
 
         /// <summary>
-        /// Brings the filtered list in line with the states of the torrents: a list of the running ones must lose a torrent
-        /// that stops.
+        /// Brings the filtered list and the commands in line with the states of the torrents: a list of the running ones must
+        /// lose a torrent that stops, and a Stop button must not wait for the next second.
         /// </summary>
         private void FollowStateChanges()
         {
@@ -486,6 +509,8 @@ namespace RatioMaster.App.ViewModels
             {
                 this.RefreshView();
             }
+
+            this.UpdateCommands();
         }
 
         /// <summary>Follows a change of state once for all the torrents that change together.</summary>
@@ -499,6 +524,39 @@ namespace RatioMaster.App.ViewModels
                     this.stateChangeQueued = false;
                     this.FollowStateChanges();
                 });
+            }
+        }
+
+        private void UpdateCommands()
+        {
+            var canStart = this.Targets.Any(CanBeStarted);
+            if (canStart != this.CanStartSelected)
+            {
+                this.CanStartSelected = canStart;
+                this.StartSelectedCommand.NotifyCanExecuteChanged();
+            }
+
+            var canStop = this.Targets.Any(t => t.IsRunning);
+            if (canStop != this.CanStopSelected)
+            {
+                this.CanStopSelected = canStop;
+                this.StopSelectedCommand.NotifyCanExecuteChanged();
+                this.UpdateSelectedCommand.NotifyCanExecuteChanged();
+            }
+
+            var canStartAny = this.Torrents.Any(CanBeStarted);
+            if (canStartAny != this.CanStartAny)
+            {
+                this.CanStartAny = canStartAny;
+                this.StartAllCommand.NotifyCanExecuteChanged();
+            }
+
+            var canStopAny = this.Torrents.Any(t => t.IsRunning);
+            if (canStopAny != this.CanStopAny)
+            {
+                this.CanStopAny = canStopAny;
+                this.StopAllCommand.NotifyCanExecuteChanged();
+                this.UpdateAllCommand.NotifyCanExecuteChanged();
             }
         }
 
@@ -530,6 +588,8 @@ namespace RatioMaster.App.ViewModels
                 || torrent.DisplayName.Contains(this.SearchText, StringComparison.OrdinalIgnoreCase)
                 || torrent.TrackerUrl.Contains(this.SearchText, StringComparison.OrdinalIgnoreCase);
         }
+
+        partial void OnSelectedTorrentChanged(TorrentItemViewModel? value) => UpdateCommands();
 
         partial void OnFilterChanged(TorrentFilter value) => RefreshView();
 
@@ -688,7 +748,7 @@ namespace RatioMaster.App.ViewModels
 
         // ---- Per-torrent commands -------------------------------------------
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanStartSelected))]
         private void StartSelected()
         {
             foreach (var torrent in this.Targets.Where(t => t.CanStart))
@@ -697,10 +757,11 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        // A torrent whose tracker does not answer takes a while to stop, and the others can be stopped meanwhile.
+        [RelayCommand(CanExecute = nameof(CanStopSelected), AllowConcurrentExecutions = true)]
         private async Task StopSelectedAsync() => await StopAllOfAsync(this.Targets);
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanStopSelected))]
         private void UpdateSelected()
         {
             foreach (var torrent in this.Targets.Where(t => t.IsRunning))
@@ -709,7 +770,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private async Task RemoveSelectedAsync() => await this.RemoveAsync(this.Targets.ToList());
 
         /// <summary>
@@ -776,7 +837,7 @@ namespace RatioMaster.App.ViewModels
                 Strings.CommandRemove);
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private async Task RenameSelectedAsync()
         {
             if (this.SelectedTorrent is not { } torrent)
@@ -792,7 +853,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private async Task CopyInfoHashAsync()
         {
             if (this.SelectedTorrent is { } torrent)
@@ -801,7 +862,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void UseSelectedAsDefaults()
         {
             if (this.SelectedTorrent is not { } torrent)
@@ -819,7 +880,7 @@ namespace RatioMaster.App.ViewModels
 
         // ---- Bulk commands ---------------------------------------------------
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanStartAny))]
         private void StartAll()
         {
             foreach (var torrent in this.Torrents.Where(t => t.CanStart))
@@ -828,10 +889,10 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanStopAny), AllowConcurrentExecutions = true)]
         private async Task StopAllAsync() => await StopAllOfAsync(this.Torrents);
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanStopAny))]
         private void UpdateAll()
         {
             foreach (var torrent in this.Torrents.Where(t => t.IsRunning))
@@ -840,7 +901,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasTorrents))]
         private void ClearAllLogs()
         {
             foreach (var torrent in this.Torrents)
@@ -849,10 +910,10 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasTorrents))]
         private async Task SetUploadSpeedForAllAsync() => await this.SetSpeedForAllAsync(upload: true);
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasTorrents))]
         private async Task SetDownloadSpeedForAllAsync() => await this.SetSpeedForAllAsync(upload: false);
 
         private async Task SetSpeedForAllAsync(bool upload)
@@ -893,10 +954,10 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasTorrents))]
         private async Task SaveSessionAsync() => await this.SaveSessionAsync(stopFirst: false);
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasTorrents))]
         private async Task StopAllAndSaveSessionAsync() => await this.SaveSessionAsync(stopFirst: true);
 
         private async Task SaveSessionAsync(bool stopFirst)
