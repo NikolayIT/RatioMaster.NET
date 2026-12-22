@@ -176,6 +176,24 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.Equal(AppTheme.Dark, new SettingsStore(path + ".other").Load().Theme);
         }
 
+        /// <summary>A program that has a file open for writing lets Windows copy it, but not this program read it.</summary>
+        [Fact]
+        public void WhatIsWrittenAfterAFileCouldOnlyBeCopiedIsKept()
+        {
+            var store = new SettingsStore(this.Write("settings.json", """{ "theme": "Dark" }"""));
+            using (new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+            {
+                store.Load();
+                Assert.Equal(OperatingSystem.IsWindows() ? store.FilePath + ".broken" : null, store.LoadError?.Copy);
+            }
+
+            this.Write("settings.json", """{ "theme": "Light" }""");
+            store.Save(new AppSettings { Use24HourTime = true });
+
+            Assert.True(store.Load().Use24HourTime);
+            Assert.Equal(AppTheme.Light, new SettingsStore(store.FilePath + ".other").Load().Theme);
+        }
+
         [Fact]
         public void ACopyWithSomethingElseInItIsNotReplaced()
         {

@@ -86,6 +86,9 @@ namespace RatioMaster.Core.Settings
             try
             {
                 var copy = ConfigFile.SetAside(path);
+
+                // From one that could be copied only after all attempts to read it, this is what it held.
+                this.known ??= ConfigFile.Read(copy);
                 this.needsCopy = false;
                 return copy;
             }
