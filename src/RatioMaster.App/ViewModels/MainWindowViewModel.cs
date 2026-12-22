@@ -268,6 +268,7 @@ namespace RatioMaster.App.ViewModels
 
             var inList = this.ListKeys();
             var skipped = 0;
+            var toStart = new List<TorrentItemViewModel>();
             this.deferredListChanges++;
             try
             {
@@ -283,9 +284,11 @@ namespace RatioMaster.App.ViewModels
                     this.Torrents.Add(item);
                     if (request.StartImmediately)
                     {
-                        item.Start();
+                        toStart.Add(item);
                     }
                 }
+
+                this.StartTorrents(toStart);
             }
             finally
             {
@@ -756,6 +759,7 @@ namespace RatioMaster.App.ViewModels
             var inList = this.ListKeys();
             var skipped = 0;
             var problems = new List<string>();
+            var added = new List<TorrentItemViewModel>();
             this.deferredListChanges++;
             try
             {
@@ -773,15 +777,17 @@ namespace RatioMaster.App.ViewModels
 
                         var item = this.CreateItem(descriptor, this.settings.DefaultTorrentSettings, file.Name);
                         this.Torrents.Add(item);
-                        if (this.settings.StartTorrentsImmediately)
-                        {
-                            item.Start();
-                        }
+                        added.Add(item);
                     }
                     catch (TorrentFormatException ex)
                     {
                         problems.Add($"{Path.GetFileName(path)}: {ex.Message}");
                     }
+                }
+
+                if (this.settings.StartTorrentsImmediately)
+                {
+                    this.StartTorrents(added);
                 }
             }
             finally

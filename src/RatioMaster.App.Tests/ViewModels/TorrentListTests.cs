@@ -6,6 +6,7 @@ namespace RatioMaster.App.Tests.ViewModels
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.ViewModels.Dialogs;
     using RatioMaster.Core.Clients;
+    using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Tracker;
 
@@ -194,6 +195,23 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.All(torrents.Skip(1), t => Assert.False(t.IsRunning));
             var lines = Assert.Single(app.Notifications.Warnings).Split(Environment.NewLine);
             Assert.Equal(["Could not start torrent: two.iso: Upload (kB/s): enter a value.", "three.iso: Upload (kB/s): enter a value.", "four.iso: Upload (kB/s): enter a value.", "... (+1)"], lines);
+        });
+
+        /// <summary>The defaults were changed by hand, or come from an old version.</summary>
+        [Fact]
+        public Task ANewTorrentThatCannotStartIsNamedToo() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp(settings => settings with
+            {
+                AddTorrentsWithoutDialog = true,
+                StartTorrentsImmediately = true,
+                DefaultTorrentSettings = settings.DefaultTorrentSettings with { Proxy = new ProxySettings { Type = ProxyType.Socks5 } },
+            });
+
+            await app.ViewModel.AddTorrentsAsync([app.WriteTorrent("one.iso")], forceDialog: false);
+
+            Assert.False(Assert.Single(app.ViewModel.Torrents).IsRunning);
+            Assert.Equal("Could not start torrent: one.iso: Proxy \u2013 Host: enter a value.", Assert.Single(app.Notifications.Warnings));
         });
 
         [Fact]
