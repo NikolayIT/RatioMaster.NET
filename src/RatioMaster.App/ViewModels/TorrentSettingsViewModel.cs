@@ -118,6 +118,7 @@ namespace RatioMaster.App.ViewModels
         private decimal? nextUpdateDownloadMaxKb = 100m;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(DefaultNumWant))]
         private decimal? finishedPercent = 0m;
 
         [ObservableProperty]
@@ -208,9 +209,12 @@ namespace RatioMaster.App.ViewModels
 
         public bool CanRegenerateIdentity => !this.IsGeneratingIdentity && !this.IsLocked;
 
-        /// <summary>Gets the number of peers the client asks for by itself, shown in the box while it is empty.</summary>
+        /// <summary>
+        /// Gets the number of peers the client asks for by itself, shown in the box while it is empty. Some ask for fewer once
+        /// they seed.
+        /// </summary>
         public string DefaultNumWant => this.catalog.TryGet(this.ClientName, out var profile)
-            ? profile.DefaultNumWant.ToString(CultureInfo.CurrentCulture)
+            ? (this.FinishedPercent >= 100 && profile.SeedingNumWant is { } seeding ? seeding : profile.DefaultNumWant).ToString(CultureInfo.CurrentCulture)
             : string.Empty;
 
         /// <summary>

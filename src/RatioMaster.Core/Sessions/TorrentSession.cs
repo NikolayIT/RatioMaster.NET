@@ -182,6 +182,7 @@ namespace RatioMaster.Core.Sessions
             {
                 lock (this.gate)
                 {
+                    var announcing = this.identity.Current;
                     return new TorrentStats
                     {
                         State = this.state,
@@ -202,7 +203,8 @@ namespace RatioMaster.Core.Sessions
                             ? null
                             : TimeSpan.FromSeconds(Math.Max(0, this.currentInterval - this.elapsedInInterval)),
                         StopAfterRemaining = this.ComputeStopAfterRemaining(),
-                        Key = this.identity.Current.Key,
+                        Key = announcing.Key,
+                        NumWant = this.NumWantOf(announcing),
                     };
                 }
             }
@@ -680,7 +682,7 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Gets the numwant for the next announce: the identity's, unless that is still the client's own default and
+        /// Gets the numwant for an announce now: the identity's, unless that is still the client's own default and
         /// the client asks for fewer peers once it seeds (<see cref="ClientProfile.SeedingNumWant"/>). Call it inside the gate.
         /// </summary>
         private string NumWantOf(ClientIdentity announcing) =>

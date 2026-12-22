@@ -1630,6 +1630,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await session.StartAsync(Ct);
 
             Assert.Equal(expected, Assert.Single(tracker.Announces).Values.NumWant);
+            Assert.Equal(expected, session.Snapshot.NumWant);
         }
 
         [Fact]

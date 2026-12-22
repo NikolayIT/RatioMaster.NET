@@ -227,6 +227,7 @@ namespace RatioMaster.App.ViewModels
             this.StopAfterRemaining = stats.StopAfterRemaining;
             this.TotalRunningTime = stats.TotalRunningTime;
             this.KeyInUse = stats.Key;
+            this.NumWantInUse = stats.NumWant;
             this.KeepResumePoint(stats);
         }
 
@@ -250,6 +251,7 @@ namespace RatioMaster.App.ViewModels
             this.session = this.CreateSession();
             this.session.Start();
             this.State = TorrentSessionState.Starting;
+            this.NumWantInUse = this.session.Snapshot.NumWant;
         }
 
         [RelayCommand(CanExecute = nameof(IsRunning))]
@@ -381,7 +383,6 @@ namespace RatioMaster.App.ViewModels
             this.PeerIdInUse = session.Identity.PeerId;
             this.KeyInUse = session.Identity.Key;
             this.PortInUse = session.Identity.Port;
-            this.NumWantInUse = session.Identity.NumWant;
             return session;
         }
 

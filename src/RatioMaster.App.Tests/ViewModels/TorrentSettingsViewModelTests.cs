@@ -262,6 +262,15 @@ namespace RatioMaster.App.Tests.ViewModels
 
             Assert.True(raised);
             Assert.Equal(other.DefaultNumWant.ToString(CultureInfo.InvariantCulture), editor.DefaultNumWant);
+
+            // Vuze asks for fewer once it seeds.
+            editor.LoadFrom(new TorrentSettings { ClientName = "Vuze 5.7.6.0" });
+            Assert.Equal("75", editor.DefaultNumWant);
+            raised = false;
+            editor.FinishedPercent = 100;
+            Assert.True(raised);
+            Assert.Equal("37", editor.DefaultNumWant);
+            editor.LoadFrom(new TorrentSettings { ClientName = other.Name });
             Assert.Null(editor.NumWant);
         }
 

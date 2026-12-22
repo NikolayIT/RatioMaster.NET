@@ -48,6 +48,9 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets the tracker key the announces carry now, which changes while running for the clients that roll theirs.</summary>
         public string Key { get; init; } = string.Empty;
 
+        /// <summary>Gets the number of peers an announce asks for now, which some clients lower once they seed.</summary>
+        public string NumWant { get; init; } = string.Empty;
+
         public bool IsRunning => this.State is TorrentSessionState.Downloading or TorrentSessionState.Seeding
             or TorrentSessionState.Updating or TorrentSessionState.Starting;
     }
