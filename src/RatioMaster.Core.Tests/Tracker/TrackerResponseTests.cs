@@ -106,6 +106,18 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Equal(isAnswer, response.Dictionary is not null);
         }
 
+        [Theory]
+        [InlineData("<html>", true)]
+        [InlineData("\r\ndatabase error", true)]
+        [InlineData("denied", true)]
+        [InlineData("d8:intervali60e", false)]
+        [InlineData("d", false)]
+        [InlineData("de", false)]
+        [InlineData("\r\n", false)]
+        [InlineData("", false)]
+        public void ATextIsNoPartOfAnAnswer(string body, bool isPage) =>
+            Assert.Equal(isPage, TrackerResponse.Parse(Http(string.Empty, Encoding.ASCII.GetBytes(body))).IsPage);
+
         [Fact]
         public void TakesTheAnswerAfterInterimResponses()
         {
