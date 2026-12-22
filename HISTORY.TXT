@@ -18,7 +18,7 @@
 - RM: The TCP listener takes IPv6 connections as well, for the trackers that are reached over IPv6
 - RM: The TCP listener hangs up only after the peer has read its answer. It closed the connection with the rest of the peer's data unread, which resets it, and the peer could get the reset instead of the answer
 - RM: The TCP listener goes on after a connection that fails while it is accepted. It stopped answering for good, with its port still open
-- RM: A custom port that is no port number (70000, for example) no longer ends the torrent with "unexpected error"; it is announced as typed, and not listened on
+- RM: A custom port that is no port number (70000, for example) no longer ends the torrent with "unexpected error". A session that has one is loaded without it, and the port of the client is used
 - RM: Tracker answers packed with zstd are read, and deflate in the zlib format. BitComet 2.22 and rTorrent 0.16.25 say they accept zstd and Cloudflare then sends it, so the interval, seeds and leechers of the trackers behind it were lost
 - RM: Numbers from a tracker that make no sense are cut to the possible range (an interval of 4294967295 seconds became the shortest one), or taken as unknown when negative
 - RM: Tracker addresses with international letters are sent in their ASCII form, as every client does, and blanks around a tracker address no longer end up in the request
