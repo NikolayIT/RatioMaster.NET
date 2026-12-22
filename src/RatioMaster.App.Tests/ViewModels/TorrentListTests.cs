@@ -352,6 +352,24 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task AnEmptiedBoxStandsForWhatTheTorrentHas() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
+            await dialog.AddFilesAsync([app.WriteTorrent("one.iso", announce: "http://own.test/announce")]);
+            dialog.TrackerUrl = "udp://other.test:80";
+            Assert.NotNull(dialog.TrackerWarning);
+
+            dialog.TrackerUrl = " ";
+            dialog.DisplayName = string.Empty;
+            Assert.Null(dialog.TrackerWarning);
+
+            dialog.AddCommand.Execute(null);
+            var request = Assert.Single((await dialog.Result)!);
+            Assert.Equal(("one.iso", "http://own.test/announce"), (request.DisplayName, request.Descriptor.TrackerUrl));
+        });
+
+        [Fact]
         public Task TheAddDialogTakesATorrentOnceForEachTracker() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

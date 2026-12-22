@@ -96,7 +96,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             {
                 if (this.IsSingle)
                 {
-                    return Core.Tracker.TrackerUrl.Validate(this.TrackerUrl);
+                    return Core.Tracker.TrackerUrl.Validate(this.TrackerFor(this.Torrents[0]));
                 }
 
                 var unsupported = this.Torrents.Count(t => !Core.Tracker.TrackerUrl.IsValid(t.TrackerUrl));
@@ -158,6 +158,10 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.AddCommand.NotifyCanExecuteChanged();
         }
 
+        /// <summary>Gets the tracker the only torrent is added with: the one in the box, or its own when that was emptied.</summary>
+        private string TrackerFor(ParsedTorrentViewModel torrent) =>
+            string.IsNullOrWhiteSpace(this.TrackerUrl) ? torrent.File.PreferredAnnounce : this.TrackerUrl.Trim();
+
         /// <summary>Gives the only torrent the name and the tracker in the boxes; one that was emptied means the torrent's own.</summary>
         private void KeepEdits()
         {
@@ -165,7 +169,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             {
                 var torrent = this.Torrents[0];
                 torrent.Name = string.IsNullOrWhiteSpace(this.DisplayName) ? torrent.File.Name : this.DisplayName;
-                torrent.TrackerUrl = string.IsNullOrWhiteSpace(this.TrackerUrl) ? torrent.File.PreferredAnnounce : this.TrackerUrl.Trim();
+                torrent.TrackerUrl = this.TrackerFor(torrent);
             }
         }
 
