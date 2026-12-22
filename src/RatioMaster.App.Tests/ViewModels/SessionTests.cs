@@ -311,6 +311,28 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task StopAllAndSaveLeavesAloneWhatWasSavedThereSince() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var goodbye = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
+            var torrents = await app.AddAsync("one.iso", "two.iso");
+            torrents[0].Start();
+            await TestApp.WaitUntilAsync(() => torrents[0].State == TorrentSessionState.Downloading);
+            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            var stopping = app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+
+            app.ViewModel.SetSelection([torrents[0]]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+            await app.ViewModel.SaveSessionCommand.ExecuteAsync(null);
+            goodbye.SetResult();
+            await stopping;
+
+            Assert.Equal("two.iso", Assert.Single(SessionFile.Load(path).Torrents).Name);
+            Assert.Single(app.Notifications.Information);
+        });
+
+        [Fact]
         public Task SettingsThatCannotBeSavedAreReportedOnce() => UiThread.Run(() =>
         {
             using var app = new TestApp();

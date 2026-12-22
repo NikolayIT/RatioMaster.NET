@@ -68,6 +68,9 @@ namespace RatioMaster.App.ViewModels
         /// <summary>The stops of removed torrents that are still announcing; quitting waits for them.</summary>
         private readonly List<Task> removals = [];
 
+        /// <summary>How often each session file was saved, so that one is not written over later by what was asked for before.</summary>
+        private readonly Dictionary<string, int> sessionSaves = new(StringComparer.OrdinalIgnoreCase);
+
         private AppSettings settings;
 
         /// <summary>
@@ -1152,11 +1155,17 @@ namespace RatioMaster.App.ViewModels
             // The torrents that are in the list now. Saying goodbye to a tracker that does not answer takes a minute, in which
             // the user can remove them or close the program; that is why they are saved before it, too.
             var torrents = this.Torrents.ToList();
+            var number = this.sessionSaves[path] = this.sessionSaves.GetValueOrDefault(path) + 1;
             if (stopFirst)
             {
                 var stops = StopAllOfAsync(torrents);
                 Save(path, torrents);
                 await stops;
+                if (number != this.sessionSaves[path])
+                {
+                    // The user has saved another list there meanwhile.
+                    return;
+                }
             }
 
             if (Save(path, torrents) is { } error)
