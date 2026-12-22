@@ -782,7 +782,7 @@ namespace RatioMaster.Core.Sessions
 
                 if (changed)
                 {
-                    this.Adjusted?.Invoke(this, new EngineAdjustment { IntervalSeconds = clamped, Reason = "Tracker set the announce interval." });
+                    this.Adjusted?.Invoke(this, new EngineAdjustment { IntervalSeconds = clamped });
                 }
             }
 
