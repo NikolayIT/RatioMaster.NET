@@ -5,6 +5,9 @@ namespace RatioMaster.Core.Tests.Clients
 
     public class ClientProfileCatalogTests
     {
+        /// <summary>The start of a file with one client that lacks only its headers.</summary>
+        private const string Unfinished = """{ "clients": [ { "name": "A", "family": "A", "version": "1", "httpProtocol": "HTTP/1.1", "key": {}, "peerId": {}, "query": "q" """;
+
         private static readonly ClientProfileCatalog Catalog = ClientProfileCatalog.Load();
 
         [Fact]
@@ -394,6 +397,10 @@ namespace RatioMaster.Core.Tests.Clients
         [Theory]
         [InlineData("{ this is not json")]
         [InlineData("""{ "clients": [ { "name": "Broken 1.0", "family": "Broken" } ] }""")]
+        [InlineData("""{ "clients": [ null ] }""")]
+        [InlineData(Unfinished + """, "headers": [ null ] } ] }""")]
+        [InlineData(Unfinished + """, "headers": [], "memoryScan": { "processName": "x", "searchString": "" } } ] }""")]
+        [InlineData(Unfinished + """, "headers": [], "memoryScan": { "processName": null, "searchString": "x" } } ] }""")]
         public void LoadFallsBackToTheBuiltInCatalogWhenTheUserFileIsBroken(string userJson)
         {
             // A broken user file used to throw out of Load and crash the application at startup.
@@ -408,6 +415,24 @@ namespace RatioMaster.Core.Tests.Clients
                 Assert.NotNull(error);
                 Assert.Equal(Catalog.Profiles.Count, catalog.Profiles.Count);
                 Assert.Equal("qBittorrent 5.2.4", catalog.DefaultName);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        /// <summary>The file above is whole once it has headers, so what is refused there is what the test names.</summary>
+        [Fact]
+        public void AFileCanChooseTheDefaultClientAlone()
+        {
+            Assert.Equal("A", ClientProfileCatalog.Parse(Unfinished + """, "headers": [] } ] }""").DefaultName);
+
+            var path = Path.Combine(Path.GetTempPath(), "rm-clients-" + Guid.NewGuid().ToString("N") + ".json");
+            File.WriteAllText(path, """{ "default": "uTorrent 3.6.0", "clients": null }""");
+            try
+            {
+                Assert.Equal("uTorrent 3.6.0", ClientProfileCatalog.Load(path).DefaultName);
             }
             finally
             {

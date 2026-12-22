@@ -89,12 +89,12 @@ namespace RatioMaster.Core.Clients
 
         private static ClientProfileCatalog FromDocument(ClientCatalogDocument document)
         {
-            if (document.Clients.Count == 0)
+            if (document.Clients is not { Count: > 0 } entries)
             {
                 throw new InvalidOperationException(Strings.CatalogNoClients);
             }
 
-            var profiles = document.Clients.Select(c => c.ToProfile()).ToList();
+            var profiles = entries.Select(c => (c ?? new ClientProfileEntry()).ToProfile()).ToList();
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var profile in profiles)
             {
@@ -110,10 +110,10 @@ namespace RatioMaster.Core.Clients
 
         private static ClientCatalogDocument Merge(ClientCatalogDocument builtIn, ClientCatalogDocument user)
         {
-            var merged = new List<ClientProfileEntry>(builtIn.Clients);
-            foreach (var entry in user.Clients)
+            var merged = new List<ClientProfileEntry?>(builtIn.Clients ?? []);
+            foreach (var entry in user.Clients ?? [])
             {
-                var index = merged.FindIndex(c => string.Equals(c.Name, entry.Name, StringComparison.Ordinal));
+                var index = merged.FindIndex(c => string.Equals(c?.Name, entry?.Name, StringComparison.Ordinal));
                 if (index >= 0)
                 {
                     merged[index] = entry;

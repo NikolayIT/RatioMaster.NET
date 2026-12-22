@@ -60,7 +60,9 @@ namespace RatioMaster.Core.Clients
                 || this.Key is null
                 || this.PeerId is null
                 || this.Headers is null
-                || this.Query is null)
+                || this.Headers.Any(header => header is null)
+                || this.Query is null
+                || (this.MemoryScan is { } scan && (string.IsNullOrWhiteSpace(scan.ProcessName) || string.IsNullOrWhiteSpace(scan.SearchString))))
             {
                 throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, Strings.CatalogEntryIncomplete, this.Name ?? Strings.CatalogEntryUnnamed));
             }

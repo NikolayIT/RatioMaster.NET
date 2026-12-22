@@ -8,6 +8,7 @@ namespace RatioMaster.Core.Clients
     {
         public string? Default { get; set; }
 
-        public List<ClientProfileEntry> Clients { get; set; } = [];
+        /// <summary>Gets or sets the profiles. A file written by hand can have a null anywhere.</summary>
+        public List<ClientProfileEntry?>? Clients { get; set; }
     }
 }
