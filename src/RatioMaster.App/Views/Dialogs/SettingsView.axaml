@@ -29,40 +29,45 @@
           </Style>
         </TabControl.Styles>
 
+        <!-- Each page scrolls on its own: on a small screen the dialog is lower than they are. -->
         <TabItem Header="{x:Static res:Strings.TabGeneral}">
-          <StackPanel Spacing="10" Margin="16,14">
-            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelLanguage}" Classes="label" />
-              <ComboBox Grid.Row="0" Grid.Column="1" MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LanguageOption">
-                    <TextBlock Text="{Binding Name}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="subtle" TextWrapping="Wrap"
-                         Text="{x:Static res:Strings.LanguageRestartHint}" IsVisible="{Binding IsRestartNeeded}" />
-              <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.LabelTheme}" Classes="label" />
-              <ComboBox Grid.Row="2" Grid.Column="1" MinWidth="220" ItemsSource="{x:Static vm:SettingsViewModel.Themes}" SelectedItem="{Binding Theme}"
-                        ItemTemplate="{StaticResource DisplayNameTemplate}" />
-            </Grid>
-            <CheckBox Content="{x:Static res:Strings.OptionUse24HourClock}" IsChecked="{Binding Use24HourTime}" />
-            <CheckBox Content="{x:Static res:Strings.OptionCheckUpdates}" IsChecked="{Binding CheckForUpdatesOnStartup}" />
-            <CheckBox Content="{x:Static res:Strings.OptionRestoreSession}" IsChecked="{Binding RestoreLastSessionOnStartup}" />
-            <CheckBox Content="{x:Static res:Strings.OptionAddWithoutDialog}" IsChecked="{Binding AddTorrentsWithoutDialog}" />
-            <CheckBox Content="{x:Static res:Strings.OptionStartImmediately}" IsChecked="{Binding StartTorrentsImmediately}" />
-          </StackPanel>
+          <ScrollViewer>
+            <StackPanel Spacing="10" Margin="16,14">
+              <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelLanguage}" Classes="label" />
+                <ComboBox Grid.Row="0" Grid.Column="1" MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LanguageOption">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="subtle" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.LanguageRestartHint}" IsVisible="{Binding IsRestartNeeded}" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.LabelTheme}" Classes="label" />
+                <ComboBox Grid.Row="2" Grid.Column="1" MinWidth="220" ItemsSource="{x:Static vm:SettingsViewModel.Themes}" SelectedItem="{Binding Theme}"
+                          ItemTemplate="{StaticResource DisplayNameTemplate}" />
+              </Grid>
+              <CheckBox Content="{x:Static res:Strings.OptionUse24HourClock}" IsChecked="{Binding Use24HourTime}" />
+              <CheckBox Content="{x:Static res:Strings.OptionCheckUpdates}" IsChecked="{Binding CheckForUpdatesOnStartup}" />
+              <CheckBox Content="{x:Static res:Strings.OptionRestoreSession}" IsChecked="{Binding RestoreLastSessionOnStartup}" />
+              <CheckBox Content="{x:Static res:Strings.OptionAddWithoutDialog}" IsChecked="{Binding AddTorrentsWithoutDialog}" />
+              <CheckBox Content="{x:Static res:Strings.OptionStartImmediately}" IsChecked="{Binding StartTorrentsImmediately}" />
+            </StackPanel>
+          </ScrollViewer>
         </TabItem>
 
         <TabItem Header="{x:Static res:Strings.TabTray}">
-          <StackPanel Spacing="10" Margin="16,14">
-            <CheckBox Content="{x:Static res:Strings.OptionMinimizeToTray}" IsChecked="{Binding MinimizeToTray}" />
-            <CheckBox Content="{x:Static res:Strings.OptionCloseToTray}" IsChecked="{Binding CloseToTray}" />
-            <CheckBox Content="{x:Static res:Strings.OptionTrayTooltipList}" IsChecked="{Binding ShowTorrentListInTrayTooltip}" />
-            <CheckBox Content="{x:Static res:Strings.OptionStartMinimized}" IsChecked="{Binding StartMinimized}" />
-            <TextBlock Classes="subtle" TextWrapping="Wrap" Margin="0,8,0,0"
-                       Text="{x:Static res:Strings.TrayLinuxHint}" />
-          </StackPanel>
+          <ScrollViewer>
+            <StackPanel Spacing="10" Margin="16,14">
+              <CheckBox Content="{x:Static res:Strings.OptionMinimizeToTray}" IsChecked="{Binding MinimizeToTray}" />
+              <CheckBox Content="{x:Static res:Strings.OptionCloseToTray}" IsChecked="{Binding CloseToTray}" />
+              <CheckBox Content="{x:Static res:Strings.OptionTrayTooltipList}" IsChecked="{Binding ShowTorrentListInTrayTooltip}" />
+              <CheckBox Content="{x:Static res:Strings.OptionStartMinimized}" IsChecked="{Binding StartMinimized}" />
+              <TextBlock Classes="subtle" TextWrapping="Wrap" Margin="0,8,0,0"
+                         Text="{x:Static res:Strings.TrayLinuxHint}" />
+            </StackPanel>
+          </ScrollViewer>
         </TabItem>
 
         <TabItem Header="{x:Static res:Strings.TabTorrentDefaults}">
@@ -74,14 +79,16 @@
         </TabItem>
 
         <TabItem Header="{x:Static res:Strings.TabClients}">
-          <StackPanel Spacing="10" Margin="16,14">
-            <TextBlock Text="{Binding ClientSummary}" TextWrapping="Wrap" />
-            <SelectableTextBlock Text="{Binding UserClientsPath}" Classes="mono ltr" FontSize="12" TextWrapping="Wrap" />
-            <TextBlock Classes="subtle" TextWrapping="Wrap"
-                       Text="{x:Static res:Strings.ClientsFileHint}" />
-            <TextBlock Text="{x:Static res:Strings.ConfigFolder}" Classes="section" />
-            <SelectableTextBlock Text="{Binding ConfigDirectory}" Classes="mono ltr" FontSize="12" TextWrapping="Wrap" />
-          </StackPanel>
+          <ScrollViewer>
+            <StackPanel Spacing="10" Margin="16,14">
+              <TextBlock Text="{Binding ClientSummary}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding UserClientsPath}" Classes="mono ltr" FontSize="12" TextWrapping="Wrap" />
+              <TextBlock Classes="subtle" TextWrapping="Wrap"
+                         Text="{x:Static res:Strings.ClientsFileHint}" />
+              <TextBlock Text="{x:Static res:Strings.ConfigFolder}" Classes="section" />
+              <SelectableTextBlock Text="{Binding ConfigDirectory}" Classes="mono ltr" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+          </ScrollViewer>
         </TabItem>
 
       </TabControl>

@@ -1,5 +1,7 @@
 namespace RatioMaster.App.Views.Dialogs
 {
+    using System;
+
     using Avalonia.Controls;
     using Avalonia.Media;
     using RatioMaster.App.Services;
@@ -16,6 +18,17 @@ namespace RatioMaster.App.Views.Dialogs
             }
 
             this.DataContextChanged += (_, _) => this.Host.Content = this.DataContext;
+        }
+
+        /// <summary>Lets the dialog grow no larger than the screen its owner is on, so that its buttons stay in reach.</summary>
+        public void FitToScreenOf(Window owner)
+        {
+            if (ScreenFit.LargestSize(owner, owner.Position + new Avalonia.PixelPoint(80, 30)) is { } largest)
+            {
+                this.MaxWidth = Math.Min(this.MaxWidth, largest.Width);
+                this.MaxHeight = Math.Min(this.MaxHeight, largest.Height);
+                this.MinWidth = Math.Min(this.MinWidth, this.MaxWidth);
+            }
         }
     }
 }

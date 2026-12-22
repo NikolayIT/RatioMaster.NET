@@ -9,6 +9,13 @@
         CanMinimize="False"
         CanMaximize="False"
         Icon="avares://RatioMaster.NET/Assets/app.ico">
+  <Window.Styles>
+    <!-- A view with a size of its own gives way on a screen that is smaller (see FitToScreenOf). -->
+    <Style Selector=":is(UserControl)">
+      <Setter Property="MaxWidth" Value="{Binding $parent[Window].MaxWidth}" />
+      <Setter Property="MaxHeight" Value="{Binding $parent[Window].MaxHeight}" />
+    </Style>
+  </Window.Styles>
   <!-- The content view is resolved from the dialog's view model by the view locator. -->
   <ContentControl Name="Host" />
 </Window>

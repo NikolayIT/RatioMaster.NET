@@ -33,6 +33,7 @@ namespace RatioMaster.App.Services
             owner = owner.OwnedWindows.LastOrDefault(w => w is DialogWindow { IsVisible: true }) ?? owner;
 
             var window = new DialogWindow { DataContext = viewModel, Title = viewModel.Title };
+            window.FitToScreenOf(owner);
             void OnCloseRequested(object? sender, System.EventArgs e) => window.Close();
             viewModel.CloseRequested += OnCloseRequested;
             window.Closed += (_, _) => viewModel.CompleteWithDefault();

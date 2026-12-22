@@ -142,6 +142,9 @@ namespace RatioMaster.App.Views
         /// </summary>
         private static string ColumnName(DataGridColumn column) => column.Tag as string ?? column.Header?.ToString() ?? string.Empty;
 
+        /// <summary>Gets a point on the title bar of a window at <paramref name="position"/>.</summary>
+        private static PixelPoint TitleBarOf(PixelPoint position) => new(position.X + 80, position.Y + 30);
+
         // ---- Drag and drop ------------------------------------------------------
 
         private static void OnDragOver(object? sender, DragEventArgs e)
@@ -236,14 +239,24 @@ namespace RatioMaster.App.Views
                 this.Height = placement.Height;
             }
 
+            PixelPoint? position = null;
             if (placement is { X: { } x, Y: { } y } && this.IsOnScreen(new PixelPoint((int)x, (int)y)))
             {
+                position = new PixelPoint((int)x, (int)y);
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
-                this.Position = new PixelPoint((int)x, (int)y);
+                this.Position = position.Value;
             }
             else
             {
                 this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+
+            if (ScreenFit.LargestSize(this, position is { } p ? TitleBarOf(p) : null) is { } largest)
+            {
+                this.MinWidth = Math.Min(this.MinWidth, largest.Width);
+                this.MinHeight = Math.Min(this.MinHeight, largest.Height);
+                this.Width = Math.Min(this.Width, largest.Width);
+                this.Height = Math.Min(this.Height, largest.Height);
             }
 
             if (placement.IsMaximized)
@@ -257,8 +270,7 @@ namespace RatioMaster.App.Views
             try
             {
                 // The title bar must land on a monitor, otherwise the window would come back off-screen.
-                var probe = new PixelPoint(point.X + 80, point.Y + 30);
-                return this.Screens.All.Any(screen => screen.WorkingArea.Contains(probe));
+                return this.Screens.All.Any(screen => screen.WorkingArea.Contains(TitleBarOf(point)));
             }
             catch (Exception)
             {
