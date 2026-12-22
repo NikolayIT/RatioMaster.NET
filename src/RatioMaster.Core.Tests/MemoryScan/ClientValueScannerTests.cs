@@ -103,6 +103,27 @@ namespace RatioMaster.Core.Tests.MemoryScan
         }
 
         /// <summary>The peer id alone can be left in memory before a whole announce; the values are the whole announce's.</summary>
+        /// <summary>Remains of older announces lie about in a client's memory, often long before the one it sent last.</summary>
+        [Theory]
+        [InlineData(1000)]
+        [InlineData((64 * 1024) - 20)]
+        [InlineData(3 * 64 * 1024)]
+        public void GoesOnLookingForAWholeAnnounceBehindAPartOfOne(int between)
+        {
+            var part = MemoryWith("&peer_id=-UT360S-older&compact=1 ", padding: 10);
+            var whole = MemoryWith("&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF ", padding: between);
+            var profile = Catalog.GetByName("uTorrent 3.6.0");
+
+            var identity = new ClientValueScanner(new FakeProcessMemoryScanner([.. part, .. whole])).TryScan(profile, Fallback);
+            Assert.Equal("-UT360S-abc123", identity?.PeerId);
+            Assert.Equal("DEADBEEF", identity?.Key);
+
+            // The part is still better than nothing.
+            identity = new ClientValueScanner(new FakeProcessMemoryScanner([.. part, .. new byte[between]])).TryScan(profile, Fallback);
+            Assert.Equal("-UT360S-older", identity?.PeerId);
+            Assert.Equal("FALLBACK", identity?.Key);
+        }
+
         [Fact]
         public void DoesNotJoinWhatLiesOnBothSidesOfAGap()
         {

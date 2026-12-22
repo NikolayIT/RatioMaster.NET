@@ -117,23 +117,24 @@ namespace RatioMaster.Core.MemoryScan
         }
 
         /// <summary>
-        /// Gets the first announce in the client's memory. It can lie across two blocks, so the end of each block is
-        /// searched again with the next one, and an announce that runs into the end of a block waits for the rest of it:
-        /// taking what the first block has would put made-up values next to the client's own.
+        /// Gets the first announce in the client's memory that has a port and a key, or else the first one there is. It can
+        /// lie across two blocks, so the end of each block is searched again with the next one, and an announce that runs into
+        /// the end of a block waits for the rest of it: taking what the first block has would put made-up values next to the
+        /// client's own.
         /// </summary>
         private static string? FindAnnounce(ProcessMemorySession session, ClientMemoryScanSpec spec)
         {
             var block = new byte[BlockSize];
             var searched = new byte[OverlapSize + BlockSize];
             var kept = 0;
-            string? cutOff = null;
+            Announce? best = null;
             for (var offset = spec.StartOffset; offset < spec.MaxOffset; offset += BlockSize)
             {
                 if (!session.ReadAroundGaps(offset, block))
                 {
-                    if (cutOff is not null)
+                    if (best is { IsWhole: true })
                     {
-                        return cutOff;
+                        break;
                     }
 
                     kept = 0;
@@ -142,55 +143,50 @@ namespace RatioMaster.Core.MemoryScan
 
                 block.CopyTo(searched.AsSpan(kept));
                 var length = kept + BlockSize;
-                var announce = FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length), out var goesOn);
-                if (cutOff is not null)
+                if (FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length)) is { } found)
                 {
-                    return announce ?? cutOff;
+                    if (found is { IsWhole: true, GoesOn: false })
+                    {
+                        return found.Text;
+                    }
+
+                    // The one that went on at the end of the last block is the first in this one, as far as it goes.
+                    if (best is null or { GoesOn: true } || found.IsWhole)
+                    {
+                        best = found;
+                    }
                 }
 
-                if (announce is not null && !goesOn)
-                {
-                    return announce;
-                }
-
-                cutOff = announce;
                 kept = Math.Min(OverlapSize, length);
                 searched.AsSpan(length - kept, kept).CopyTo(searched);
             }
 
-            return cutOff;
+            return best?.Text;
         }
 
         /// <summary>
         /// Gets the first announce in the text that has a port and a key, or else the first one there is, so that all the
-        /// values come from one announce and none from another nearby. <paramref name="goesOn"/> says that it reaches the
-        /// end of the text, so the rest of it may still follow.
+        /// values come from one announce and none from another nearby.
         /// </summary>
-        private static string? FindAnnounce(string marker, string text, out bool goesOn)
+        private static Announce? FindAnnounce(string marker, string text)
         {
-            goesOn = false;
-            string? first = null;
+            Announce? first = null;
             for (var at = text.IndexOf(marker, StringComparison.Ordinal); at >= 0; at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                var announce = AnnounceAround(at, text, out var reachesTheEnd);
-                var isWhole = PortRegex().IsMatch(announce) && KeyRegex().IsMatch(announce);
-                if (first is null || isWhole)
+                var announce = AnnounceAround(at, text);
+                if (announce.IsWhole)
                 {
-                    first = announce;
-                    goesOn = reachesTheEnd;
+                    return announce;
                 }
 
-                if (isWhole)
-                {
-                    break;
-                }
+                first ??= announce;
             }
 
             return first;
         }
 
         /// <summary>Cuts out the announce that a position lies in: it has no spaces, control characters or bytes over 0x7e.</summary>
-        private static string AnnounceAround(int at, string text, out bool reachesTheEnd)
+        private static Announce AnnounceAround(int at, string text)
         {
             var start = at;
             while (start > 0 && text[start - 1] is > ' ' and <= '~')
@@ -204,8 +200,8 @@ namespace RatioMaster.Core.MemoryScan
                 end++;
             }
 
-            reachesTheEnd = end == text.Length;
-            return text[start..end] + " ";
+            var announce = text[start..end] + " ";
+            return new Announce(announce, PortRegex().IsMatch(announce) && KeyRegex().IsMatch(announce), end == text.Length);
         }
 
         private static ScanValues Extract(string text, ClientProfile profile, Action<string>? log)
@@ -297,6 +293,9 @@ namespace RatioMaster.Core.MemoryScan
             var since = this.clock.Now - checkedAt;
             return since >= TimeSpan.Zero && since < TimeSpan.FromSeconds(seconds);
         }
+
+        /// <summary>An announce found in the memory; one that goes on reaches the end of what was searched, and more of it may follow.</summary>
+        private sealed record Announce(string Text, bool IsWhole, bool GoesOn);
 
         private sealed record ScanValues(string? PeerId, string? Key, string? Port, string? NumWant);
     }
