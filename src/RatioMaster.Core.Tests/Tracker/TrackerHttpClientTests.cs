@@ -264,10 +264,12 @@ namespace RatioMaster.Core.Tests.Tracker
         }
 
         /// <summary>All of it passed for headers, which are kept for the Tracker tab.</summary>
-        [Fact]
-        public async Task StopsReadingWhatHasNoEndOfItsHeaders()
+        [Theory]
+        [InlineData("")]
+        [InlineData("HTTP/1.1 103 Early Hints\r\n\r\n")]
+        public async Task StopsReadingWhatHasNoEndOfItsHeaders(string interim)
         {
-            var transport = new ScriptedTransport(Encoding.ASCII.GetBytes("HTTP/1.0 200 OK\r\nX: " + new string('x', 20_000_000)));
+            var transport = new ScriptedTransport(Encoding.ASCII.GetBytes(interim + "HTTP/1.0 200 OK\r\nX: " + new string('x', 20_000_000)));
 
             var response = await new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
 

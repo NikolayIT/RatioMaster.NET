@@ -16,7 +16,7 @@ namespace RatioMaster.Core.Tracker
     {
         private const int ReadBufferSize = 32 * 1024;
 
-        /// <summary>The most that is read while the end of the headers has not come: servers send less than 1 KB of them.</summary>
+        /// <summary>The most that is read before the answer's body begins: servers send less than 1 KB of headers.</summary>
         private const int MaxHeaderLength = 64 * 1024;
 
         private readonly ITrackerTransport transport;
@@ -121,7 +121,8 @@ namespace RatioMaster.Core.Tracker
                     output.Write(buffer, 0, read);
                     var received = output.GetBuffer().AsSpan(0, (int)output.Length);
                     if (HttpMessageFraming.IsComplete(received)
-                        || (received.Length > MaxHeaderLength && HttpMessageFraming.FindBodyStart(received) < 0))
+                        || (received.Length > MaxHeaderLength
+                            && HttpMessageFraming.FindBodyStart(received[HttpMessageFraming.FinalResponseStart(received)..]) < 0))
                     {
                         break;
                     }
