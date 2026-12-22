@@ -104,6 +104,25 @@ namespace RatioMaster.Core.Tests.MemoryScan
 
         /// <summary>The peer id alone can be left in memory before a whole announce; the values are the whole announce's.</summary>
         [Fact]
+        public void DoesNotJoinWhatLiesOnBothSidesOfAGap()
+        {
+            const int block = 64 * 1024;
+            const int page = 4 * 1024;
+            var memory = new byte[2 * block];
+            const string before = "&peer_id=-UT360S-abc123&port=54321";
+            Encoding.ASCII.GetBytes(before).CopyTo(memory, block - page - before.Length);
+            Encoding.ASCII.GetBytes("&key=STRANGER&numwant=5 ").CopyTo(memory, block);
+            var scanner = new ClientValueScanner(new FakeProcessMemoryScanner(memory) { Gap = (block - page, block) });
+
+            var identity = scanner.TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal("54321", identity.Port);
+            Assert.Equal("FALLBACK", identity.Key);
+            Assert.Equal("200", identity.NumWant);
+        }
+
+        [Fact]
         public void PrefersAnAnnounceThatHasAPortAndAKey()
         {
             var memory = MemoryWith("&peer_id=-UT360S-leftover\0 GET /announce?info_hash=%aa&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF&numwant=175 HTTP/1.1");

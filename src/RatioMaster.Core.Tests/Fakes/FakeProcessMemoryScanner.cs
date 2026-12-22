@@ -13,6 +13,9 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets or sets how much of the memory from its start is not mapped: reading any of it fails, as in Windows.</summary>
         public int Unmapped { get; set; }
 
+        /// <summary>Gets or sets a range of the memory that is not mapped either.</summary>
+        public (int From, int To) Gap { get; set; }
+
         /// <summary>Gets how many times the client's process was looked for.</summary>
         public int Opens { get; private set; }
 
@@ -23,14 +26,14 @@ namespace RatioMaster.Core.Tests.Fakes
         {
             this.Opens++;
             this.Opening?.Invoke();
-            return this.CanOpen ? new Session(memory, this.Unmapped) : null;
+            return this.CanOpen ? new Session(memory, this.Unmapped, this.Gap) : null;
         }
 
-        private sealed class Session(byte[] memory, int unmapped) : ProcessMemorySession
+        private sealed class Session(byte[] memory, int unmapped, (int From, int To) gap) : ProcessMemorySession
         {
             public override int Read(long address, byte[] buffer)
             {
-                if (address >= memory.Length || address < unmapped)
+                if (address >= memory.Length || address < unmapped || (address < gap.To && address + buffer.Length > gap.From))
                 {
                     return 0;
                 }

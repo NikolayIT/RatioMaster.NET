@@ -129,8 +129,7 @@ namespace RatioMaster.Core.MemoryScan
             string? cutOff = null;
             for (var offset = spec.StartOffset; offset < spec.MaxOffset; offset += BlockSize)
             {
-                var read = session.ReadAroundGaps(offset, block);
-                if (read <= 0)
+                if (!session.ReadAroundGaps(offset, block))
                 {
                     if (cutOff is not null)
                     {
@@ -141,8 +140,8 @@ namespace RatioMaster.Core.MemoryScan
                     continue;
                 }
 
-                block.AsSpan(0, read).CopyTo(searched.AsSpan(kept));
-                var length = kept + read;
+                block.CopyTo(searched.AsSpan(kept));
+                var length = kept + BlockSize;
                 var announce = FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length), out var goesOn);
                 if (cutOff is not null)
                 {

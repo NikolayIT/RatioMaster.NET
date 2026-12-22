@@ -12,32 +12,32 @@ namespace RatioMaster.Core.MemoryScan
         public abstract int Read(long address, byte[] buffer);
 
         /// <summary>
-        /// Reads like <see cref="Read"/>, and also what can be read of a block with gaps in it: one page that is not
-        /// mapped fails the read of the whole block, and a program's memory often ends in the middle of one. The gaps
-        /// read as zeros. Returns 0 when nothing in the block can be read.
+        /// Fills the buffer like <see cref="Read"/>, and also with what can be read of a block with gaps in it: one page that
+        /// is not mapped fails the read of the whole block, and a program's memory often ends in the middle of one. The gaps
+        /// read as zeros, at the end of the block too, so that nothing before a gap seems to go on after it. Returns false when
+        /// nothing in the block can be read.
         /// </summary>
-        public int ReadAroundGaps(long address, byte[] buffer)
+        public bool ReadAroundGaps(long address, byte[] buffer)
         {
             ArgumentNullException.ThrowIfNull(buffer);
-            var read = this.Read(address, buffer);
-            if (read == buffer.Length)
+            if (this.Read(address, buffer) == buffer.Length)
             {
-                return read;
+                return true;
             }
 
             Array.Clear(buffer);
-            var end = 0;
+            var hasRead = false;
             for (var offset = 0; offset < buffer.Length; offset += PageSize)
             {
                 var count = Math.Min(this.Read(address + offset, this.page), buffer.Length - offset);
                 if (count > 0)
                 {
                     this.page.AsSpan(0, count).CopyTo(buffer.AsSpan(offset));
-                    end = offset + count;
+                    hasRead = true;
                 }
             }
 
-            return end;
+            return hasRead;
         }
 
         public virtual void Dispose() => GC.SuppressFinalize(this);
