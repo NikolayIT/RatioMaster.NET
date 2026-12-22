@@ -20,8 +20,6 @@ namespace RatioMaster.App.ViewModels
     {
         private readonly TorrentSessionFactory factory;
         private readonly IUiDispatcher dispatcher;
-        private readonly IClipboardService clipboard;
-        private readonly IUrlLauncher launcher;
 
         private TorrentSession? session;
         private TorrentSettings settings;
@@ -106,7 +104,6 @@ namespace RatioMaster.App.ViewModels
             TorrentSessionFactory factory,
             IUiDispatcher dispatcher,
             IClipboardService clipboard,
-            IUrlLauncher launcher,
             IFileDialogService files)
         {
             this.Descriptor = descriptor;
@@ -114,11 +111,8 @@ namespace RatioMaster.App.ViewModels
             this.displayName = displayName;
             this.factory = factory;
             this.dispatcher = dispatcher;
-            this.clipboard = clipboard;
-            this.launcher = launcher;
             this.trackerUrl = descriptor.TrackerUrl;
             this.progress = Math.Clamp(settings.FinishedPercent, 0, 100);
-            this.AddedAt = DateTimeOffset.Now;
 
             this.Log = new LogViewModel(displayName, files, clipboard);
             this.Tracker = new TrackerHistoryViewModel();
@@ -146,8 +140,6 @@ namespace RatioMaster.App.ViewModels
         public TrackerHistoryViewModel Tracker { get; }
 
         public TorrentSettingsViewModel Settings { get; }
-
-        public DateTimeOffset AddedAt { get; }
 
         public string InfoHashHex => Convert.ToHexString(this.Descriptor.InfoHash);
 
@@ -274,21 +266,6 @@ namespace RatioMaster.App.ViewModels
 
         [RelayCommand(CanExecute = nameof(IsRunning))]
         public void UpdateNow() => this.session?.RequestUpdate();
-
-        [RelayCommand]
-        public async Task CopyInfoHashAsync() => await this.clipboard.SetTextAsync(this.InfoHashHex);
-
-        [RelayCommand]
-        public async Task CopyTrackerUrlAsync() => await this.clipboard.SetTextAsync(this.TrackerUrl);
-
-        [RelayCommand]
-        public async Task OpenContainingFolderAsync()
-        {
-            if (this.Descriptor.FilePath is { Length: > 0 } path)
-            {
-                await this.launcher.RevealFileAsync(path);
-            }
-        }
 
         [RelayCommand]
         public void Remove() => this.RemoveRequested?.Invoke(this, EventArgs.Empty);

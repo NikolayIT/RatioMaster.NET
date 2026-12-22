@@ -11,11 +11,5 @@ namespace RatioMaster.App.Tests.Fakes
             this.Opened.Add(url);
             return Task.CompletedTask;
         }
-
-        public Task RevealFileAsync(string path)
-        {
-            this.Opened.Add(path);
-            return Task.CompletedTask;
-        }
     }
 }

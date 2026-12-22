@@ -1,14 +1,7 @@
 namespace RatioMaster.App.Services
 {
     using System;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.IO;
-    using System.Threading.Tasks;
 
-    using Avalonia.Controls;
-    using Avalonia.Controls.Notifications;
-    using Avalonia.Platform.Storage;
     using Avalonia.Threading;
     using RatioMaster.App.Services.Abstractions;
 
@@ -21,10 +14,6 @@ namespace RatioMaster.App.Services
         /// </summary>
         private readonly Dispatcher dispatcher = Dispatcher.UIThread;
 
-        public bool IsOnUiThread => this.dispatcher.CheckAccess();
-
         public void Post(Action action) => this.dispatcher.Post(action);
-
-        public Task InvokeAsync(Action action) => this.dispatcher.InvokeAsync(action).GetTask();
     }
 }

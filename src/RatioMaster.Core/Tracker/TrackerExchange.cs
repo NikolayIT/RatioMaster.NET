@@ -9,8 +9,6 @@ namespace RatioMaster.Core.Tracker
 
         public required string RequestUrl { get; init; }
 
-        public string? RequestText { get; init; }
-
         public string? ResponseHeaders { get; init; }
 
         public int? Interval { get; init; }

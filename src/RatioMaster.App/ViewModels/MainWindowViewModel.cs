@@ -554,7 +554,7 @@ namespace RatioMaster.App.ViewModels
 
         private TorrentItemViewModel CreateItem(TorrentDescriptor descriptor, TorrentSettings settings, string displayName)
         {
-            var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.launcher, this.files);
+            var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.files);
             item.RemoveRequested += async (s, _) => await this.RemoveAsync((TorrentItemViewModel)s!);
             item.SettingsChanged += (_, _) => this.sessionSaveDue = true;
             return item;
