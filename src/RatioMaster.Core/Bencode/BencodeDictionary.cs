@@ -9,6 +9,9 @@ namespace RatioMaster.Core.Bencode
     /// </summary>
     public sealed class BencodeDictionary : BencodeValue, IReadOnlyDictionary<string, BencodeValue>
     {
+        /// <summary>The longest text made of a value; what a tracker has to say is a line or two.</summary>
+        private const int MaxDisplayLength = 1000;
+
         private readonly SortedDictionary<string, BencodeValue> items = new(StringComparer.Ordinal);
 
         public int Count => this.items.Count;
@@ -19,17 +22,20 @@ namespace RatioMaster.Core.Bencode
 
         public BencodeValue this[string key] => this.items[key];
 
+        /// <summary>Gets a value as a text for people to read: on one line, and cut when it is very long.</summary>
         public static string DisplayText(BencodeValue value)
         {
             ArgumentNullException.ThrowIfNull(value);
-            return value switch
+            var text = value switch
             {
-                BencodeString s => s.Text,
+                BencodeString s => s.DisplayText,
                 BencodeInteger i => i.ToString(),
                 BencodeList l => "[" + string.Join(", ", l.Select(DisplayText)) + "]",
                 BencodeDictionary d => "{" + string.Join(", ", d.Select(p => p.Key + ": " + DisplayText(p.Value))) + "}",
                 _ => value.ToString() ?? string.Empty,
             };
+            text = text.Length > MaxDisplayLength ? text[..MaxDisplayLength] + "..." : text;
+            return string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c));
         }
 
         public bool ContainsKey(string key) => this.items.ContainsKey(key);
@@ -68,7 +74,7 @@ namespace RatioMaster.Core.Bencode
         /// <summary>Latin-1 text of a string entry, or null when missing or not a string.</summary>
         public string? GetLatin1Text(string key) => this.GetString(key)?.Text;
 
-        /// <summary>Text of an entry as the old app displayed response values, or null when missing.</summary>
+        /// <summary>The <see cref="DisplayText"/> of an entry, or null when missing.</summary>
         public string? GetDisplayText(string key) => this.TryGetValue(key, out var v) ? DisplayText(v) : null;
 
         public override void WriteTo(Stream stream)

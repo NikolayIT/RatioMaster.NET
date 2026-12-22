@@ -2,6 +2,7 @@ namespace RatioMaster.Core.Bencode
 {
     using System.Globalization;
     using System.Text;
+    using System.Text.Unicode;
 
     /// <summary>A bencode byte string. Bencode strings are raw bytes; text views are provided for convenience.</summary>
     public sealed class BencodeString : BencodeValue, IEquatable<BencodeString>
@@ -39,6 +40,9 @@ namespace RatioMaster.Core.Bencode
 
         /// <summary>Gets UTF-8 view, which is what torrent files use for names and paths.</summary>
         public string Utf8Text => Encoding.UTF8.GetString(this.bytes);
+
+        /// <summary>Gets the text for people to read: UTF-8, or Latin-1 when the bytes are not that.</summary>
+        public string DisplayText => Utf8.IsValid(this.bytes) ? this.Utf8Text : this.Text;
 
         /// <summary>Creates a string whose bytes are the Latin-1 encoding of <paramref name="text"/>.</summary>
         public static BencodeString FromLatin1(string text) => new(Encoding.Latin1.GetBytes(text));

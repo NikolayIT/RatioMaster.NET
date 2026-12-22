@@ -65,6 +65,12 @@ namespace RatioMaster.Core.Tests.Bencode
             Assert.Equal("[1, b]", dict.GetDisplayText("l"));
             Assert.Equal("{k: v}", dict.GetDisplayText("d"));
             Assert.Null(dict.GetDisplayText("missing"));
+
+            // Trackers write in UTF-8, or in Latin-1 when they are old.
+            dict.Set("utf8", "\u0422\u043E\u0440\u0435\u043D\u0442\u044A\u0442\r\n\u043B\u0438\u043F\u0441\u0432\u0430").Set("latin1", BencodeString.FromLatin1("cl\u00E9 inconnue"));
+            Assert.Equal("\u0422\u043E\u0440\u0435\u043D\u0442\u044A\u0442  \u043B\u0438\u043F\u0441\u0432\u0430", dict.GetDisplayText("utf8"));
+            Assert.Equal("cl\u00E9 inconnue", dict.GetDisplayText("latin1"));
+            Assert.Equal(1003, dict.Set("long", new string('x', 5000)).GetDisplayText("long")?.Length);
         }
 
         [Fact]
