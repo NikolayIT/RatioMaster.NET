@@ -408,7 +408,7 @@ namespace RatioMaster.Core.Sessions
                 : peer.Port.ToString(CultureInfo.InvariantCulture) == announced.Port;
 
         /// <summary>Formats a stop-condition threshold the way the user typed it: whole numbers without decimals.</summary>
-        private static string Threshold(double value, string format = "0") => value.ToString(format, CultureInfo.CurrentCulture);
+        private static string Threshold(double value) => value.ToString("0.######", CultureInfo.CurrentCulture);
 
         /// <summary>Waits for the runs before to be through, though no longer than their stopped announces can take.</summary>
         private async Task WaitForRunsBeforeAsync(CancellationToken cancellationToken)
@@ -1043,11 +1043,11 @@ namespace RatioMaster.Core.Sessions
                 case StopConditionType.DownloadedAboveMb when this.downloaded > (long)(stop.Value * 1024 * 1024):
                     return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonDownloadedAbove, Threshold(stop.Value));
                 case StopConditionType.LeecherSeederRatioBelow when this.seeders is { } sd and > 0 && this.leechers is { } lc && lc / (double)sd < stop.Value:
-                    return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonRatioBelow, Threshold(stop.Value, "0.###"));
+                    return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonRatioBelow, Threshold(stop.Value));
 
                 // By the amounts of the stopped announce: the tracker is the one to see the ratio.
                 case StopConditionType.UploadDownloadRatioAtLeast when stop.Value > 0 && this.ComputeRatio(announced.Uploaded, announced.Downloaded) is { } ratio && ratio >= stop.Value:
-                    return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonUploadDownloadRatioAtLeast, Threshold(stop.Value, "0.###"));
+                    return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonUploadDownloadRatioAtLeast, Threshold(stop.Value));
                 default:
                     return null;
             }

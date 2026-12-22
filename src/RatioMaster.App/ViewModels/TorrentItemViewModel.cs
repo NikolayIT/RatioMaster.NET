@@ -180,18 +180,17 @@ namespace RatioMaster.App.ViewModels
         {
             get
             {
-                var value = this.settings.Stop.Value;
-                var whole = value.ToString("0", CultureInfo.CurrentCulture);
+                var value = this.settings.Stop.Value.ToString("0.######", CultureInfo.CurrentCulture);
                 return this.settings.Stop.Type switch
                 {
                     StopConditionType.Never => Strings.StopSummaryNever,
-                    StopConditionType.AfterSeconds => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryAfterSeconds, whole),
-                    StopConditionType.SeedersBelow => string.Format(CultureInfo.CurrentCulture, Strings.StopSummarySeedersBelow, whole),
-                    StopConditionType.LeechersBelow => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryLeechersBelow, whole),
-                    StopConditionType.UploadedAboveMb => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryUploadedAbove, whole),
-                    StopConditionType.DownloadedAboveMb => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryDownloadedAbove, whole),
-                    StopConditionType.UploadDownloadRatioAtLeast => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryUploadDownloadRatioAtLeast, value.ToString("0.###", CultureInfo.CurrentCulture)),
-                    _ => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryRatioBelow, value.ToString("0.###", CultureInfo.CurrentCulture)),
+                    StopConditionType.AfterSeconds => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryAfterSeconds, value),
+                    StopConditionType.SeedersBelow => string.Format(CultureInfo.CurrentCulture, Strings.StopSummarySeedersBelow, value),
+                    StopConditionType.LeechersBelow => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryLeechersBelow, value),
+                    StopConditionType.UploadedAboveMb => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryUploadedAbove, value),
+                    StopConditionType.DownloadedAboveMb => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryDownloadedAbove, value),
+                    StopConditionType.UploadDownloadRatioAtLeast => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryUploadDownloadRatioAtLeast, value),
+                    _ => string.Format(CultureInfo.CurrentCulture, Strings.StopSummaryRatioBelow, value),
                 };
             }
         }

@@ -783,6 +783,20 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Null(session.Snapshot.NextUpdateIn);
         }
 
+        /// <summary>A quarter of a megabyte was called "0 MB".</summary>
+        [Fact]
+        public async Task TheReasonToStopHasTheDecimalsOfTheLimit()
+        {
+            var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.UploadedAboveMb, Value = 0.25 } };
+            var (session, _) = this.Create(settings);
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 5);
+
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.Contains($"{0.25} MB", session.Snapshot.StopReason, StringComparison.Ordinal);
+        }
+
         [Fact]
         public async Task StopsWhenSeedersDropBelowTheLimit()
         {
