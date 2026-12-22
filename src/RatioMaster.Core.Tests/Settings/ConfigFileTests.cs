@@ -110,6 +110,49 @@ namespace RatioMaster.Core.Tests.Settings
         }
 
         [Fact]
+        public void AFileThatCouldNotBeCopiedAndWasMovedAwayIsWrittenAnew()
+        {
+            var store = new SettingsStore(this.Write("settings.json", "{"));
+            Directory.CreateDirectory(store.FilePath + ".broken");
+            store.Load();
+            Assert.NotNull(store.LoadError);
+
+            File.Delete(store.FilePath);
+            store.Save(new AppSettings { Theme = AppTheme.Dark });
+
+            Assert.Equal(AppTheme.Dark, store.Load().Theme);
+        }
+
+        /// <summary>
+        /// A copy of the program that does not react lets another one start. When it comes to again, it saves what it has, and
+        /// the other one writes over that as soon as it is alone.
+        /// </summary>
+        [Fact]
+        public void WhatAnotherCopyHasWrittenMeanwhileIsKept()
+        {
+            var first = new SettingsStore(this.Write("settings.json", "{}"));
+            first.Load();
+            first.SaveLastSession(new SessionDocument { Torrents = [new SessionEntry { Name = "a" }] });
+            var second = new SettingsStore(first.FilePath);
+            second.Load();
+            second.LoadLastSession(out _);
+
+            first.Save(new AppSettings { Theme = AppTheme.Dark });
+            first.SaveLastSession(new SessionDocument { Torrents = [new SessionEntry { Name = "a" }, new SessionEntry { Name = "b" }] });
+            for (var i = 0; i < 2; i++)
+            {
+                second.Save(new AppSettings { Use24HourTime = true });
+                second.SaveLastSession(new SessionDocument());
+            }
+
+            var session = Path.Combine(this.directory, AppPaths.LastSessionFileName);
+            Assert.Empty(SessionFile.Load(session).Torrents);
+            Assert.Equal(["a", "b"], SessionFile.Load(session + ".other").Torrents.Select(t => t.Name));
+            Assert.Equal(AppTheme.Dark, new SettingsStore(first.FilePath + ".other").Load().Theme);
+            Assert.True(second.Load().Use24HourTime);
+        }
+
+        [Fact]
         public async Task AFileAnotherProgramReadsForAMomentIsWaitedFor()
         {
             var store = new SettingsStore(this.Write("settings.json", """{ "theme": "Dark" }"""));

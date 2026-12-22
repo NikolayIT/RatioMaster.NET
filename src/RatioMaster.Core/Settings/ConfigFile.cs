@@ -52,10 +52,10 @@ namespace RatioMaster.Core.Settings
             }
         }
 
-        /// <summary>Keeps a copy of a file that could not be read, before something is written over it. Returns the copy's path.</summary>
-        public static string SetAside(string path)
+        /// <summary>Keeps a copy of a file before something is written over it that does not have what is in it. Returns the copy's path.</summary>
+        public static string SetAside(string path, string extension = ".broken")
         {
-            var copy = path + ".broken";
+            var copy = path + extension;
             File.Copy(path, copy, overwrite: true);
             return copy;
         }
