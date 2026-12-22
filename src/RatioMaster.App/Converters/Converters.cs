@@ -5,6 +5,7 @@ namespace RatioMaster.App.Converters
 
     using Avalonia.Controls;
     using Avalonia.Data.Converters;
+    using Avalonia.Styling;
     using RatioMaster.Core.Logging;
     using RatioMaster.Core.Sessions;
 
@@ -32,9 +33,12 @@ namespace RatioMaster.App.Converters
         public static FuncValueConverter<string?, string> OrDash { get; } =
             new(value => string.IsNullOrWhiteSpace(value) ? Formatting.Unknown : value);
 
-        /// <summary>Gets the brush for a session state, resolved from the current theme.</summary>
-        public static FuncValueConverter<TorrentSessionState, object?> StatusBrush { get; } =
-            new(state => Resource(state switch
+        /// <summary>
+        /// Gets the brush for a session state in a theme. The theme is bound as well, so that the colours follow when it is
+        /// switched while the row is on the screen.
+        /// </summary>
+        public static ThemedBrushConverter<TorrentSessionState> StatusBrush { get; } =
+            new(state => state switch
             {
                 TorrentSessionState.Downloading => "StatusDownloadingBrush",
                 TorrentSessionState.Seeding => "StatusSeedingBrush",
@@ -43,7 +47,7 @@ namespace RatioMaster.App.Converters
                 TorrentSessionState.Stopped => "StatusStoppedBrush",
                 TorrentSessionState.Error => "StatusErrorBrush",
                 _ => "StatusIdleBrush",
-            }));
+            });
 
         /// <summary>Gets the icon geometry for a session state.</summary>
         public static FuncValueConverter<TorrentSessionState, object?> StatusIcon { get; } =
@@ -56,17 +60,17 @@ namespace RatioMaster.App.Converters
                 _ => "IconCircle",
             }));
 
-        /// <summary>Gets the brush for a log level.</summary>
-        public static FuncValueConverter<LogLevel, object?> LogBrush { get; } =
-            new(level => Resource(level switch
+        /// <summary>Gets the brush for a log level in a theme.</summary>
+        public static ThemedBrushConverter<LogLevel> LogBrush { get; } =
+            new(level => level switch
             {
                 LogLevel.Warning => "LogWarningBrush",
                 LogLevel.Error => "LogErrorBrush",
                 _ => "LogInfoBrush",
-            }));
+            });
 
-        private static object? Resource(string key) =>
-            Avalonia.Application.Current?.TryFindResource(key, Avalonia.Application.Current.ActualThemeVariant, out var value) == true
+        internal static object? Resource(string key, ThemeVariant? theme = null) =>
+            Avalonia.Application.Current is { } app && app.TryFindResource(key, theme ?? app.ActualThemeVariant, out var value)
                 ? value
                 : null;
     }

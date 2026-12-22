@@ -210,8 +210,14 @@
                   <!-- A grid rather than a stack panel, so a long status (an error) is trimmed with an ellipsis. -->
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" VerticalAlignment="Center">
                     <PathIcon Grid.Column="0" Width="11" Height="11"
-                              Data="{Binding State, Converter={x:Static conv:Converters.StatusIcon}}"
-                              Foreground="{Binding State, Converter={x:Static conv:Converters.StatusBrush}}" />
+                              Data="{Binding State, Converter={x:Static conv:Converters.StatusIcon}}">
+                      <PathIcon.Foreground>
+                        <MultiBinding Converter="{x:Static conv:Converters.StatusBrush}">
+                          <Binding Path="State" />
+                          <Binding Path="$self.ActualThemeVariant" />
+                        </MultiBinding>
+                      </PathIcon.Foreground>
+                    </PathIcon>
                     <TextBlock Grid.Column="1" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{Binding StatusText}" />
                   </Grid>

@@ -29,8 +29,13 @@
       <ListBox Name="Lines" Classes="log" ItemsSource="{Binding Entries}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="logging:LogEntry">
-            <TextBlock TextWrapping="NoWrap"
-                       Foreground="{Binding Level, Converter={x:Static conv:Converters.LogBrush}}">
+            <TextBlock TextWrapping="NoWrap">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static conv:Converters.LogBrush}">
+                  <Binding Path="Level" />
+                  <Binding Path="$self.ActualThemeVariant" />
+                </MultiBinding>
+              </TextBlock.Foreground>
               <Run Text="{Binding Time, Converter={x:Static conv:LogTimeConverter.Instance}, Mode=OneWay}"
                    Foreground="{DynamicResource LogTimeBrush}" />
               <Run Text="{Binding Text}" />
