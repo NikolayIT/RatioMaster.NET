@@ -79,10 +79,16 @@ namespace RatioMaster.App
                     };
                 }
 
-                desktop.MainWindow = window;
-                if (viewModel.Settings.StartMinimized)
+                // Minimized means to the tray when that is where the window goes when it is minimized; there it is not even
+                // shown.
+                var startMinimized = viewModel.Settings.StartMinimized;
+                if (!startMinimized || !viewModel.Settings.MinimizeToTray)
                 {
-                    window.StartMinimized();
+                    desktop.MainWindow = window;
+                    if (startMinimized)
+                    {
+                        window.StartMinimized();
+                    }
                 }
 
                 _ = viewModel.InitializeAsync();
