@@ -11,7 +11,7 @@ namespace RatioMaster.Core.Tests.Networking
 
     public class TrackerTransportTlsTests
     {
-        private static CancellationToken Timeout => new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token;
+        private static CancellationToken Timeout => new CancellationTokenSource(TimeSpan.FromMinutes(1)).Token;
 
         [Fact]
         public async Task WrapsConnectionInTlsWhenCertificateErrorsAreIgnored()

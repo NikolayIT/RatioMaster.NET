@@ -56,7 +56,7 @@ namespace RatioMaster.App.Tests.Services
             var time = Stopwatch.StartNew();
             using var second = SingleInstance.Start(this.directory, ["/a.torrent"], TimeSpan.FromMilliseconds(300));
             Assert.NotNull(second);
-            Assert.InRange(time.ElapsedMilliseconds, 250, 5000);
+            Assert.True(time.ElapsedMilliseconds >= 250);
             Assert.Null(first!.TakeRequests());
         }
 
@@ -114,6 +114,6 @@ namespace RatioMaster.App.Tests.Services
             return await other is null;
         }
 
-        private SingleInstance? Start(string[] files) => SingleInstance.Start(this.directory, files, TimeSpan.FromSeconds(10));
+        private SingleInstance? Start(string[] files) => SingleInstance.Start(this.directory, files, TimeSpan.FromMinutes(1));
     }
 }

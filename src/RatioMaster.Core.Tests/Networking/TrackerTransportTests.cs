@@ -10,7 +10,7 @@ namespace RatioMaster.Core.Tests.Networking
     {
         private static readonly TrackerTransport Transport = TrackerTransport.Instance;
 
-        private static CancellationToken Timeout => new CancellationTokenSource(TimeSpan.FromSeconds(15)).Token;
+        private static CancellationToken Timeout => new CancellationTokenSource(TimeSpan.FromMinutes(1)).Token;
 
         [Fact]
         public async Task ConnectsDirectlyAndTransfersData()

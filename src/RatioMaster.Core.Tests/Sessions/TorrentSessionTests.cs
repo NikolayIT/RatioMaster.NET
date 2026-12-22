@@ -1416,7 +1416,7 @@ namespace RatioMaster.Core.Tests.Sessions
             var (session, tracker) = this.Create(configureTracker: t => t.AnnounceError = new InvalidOperationException("boom"));
 
             session.Start();
-            await WaitUntilAsync(() => session.State == TorrentSessionState.Error, TimeSpan.FromSeconds(10));
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Error, TimeSpan.FromMinutes(1));
             await session.StopAsync();
 
             Assert.Equal(TorrentSessionState.Error, session.State);
@@ -1472,13 +1472,13 @@ namespace RatioMaster.Core.Tests.Sessions
                 if (trackerEvent == TrackerEvent.Stopped)
                 {
                     stoppedAsked.SetResult();
-                    await trackerAnswers.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+                    await trackerAnswers.Task.WaitAsync(TimeSpan.FromMinutes(1), CancellationToken.None);
                     cancelled = token.IsCancellationRequested;
                 }
             });
             session.LogEmitted += (_, e) => logs.Add(e);
             session.Start();
-            await stoppedAsked.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+            await stoppedAsked.Task.WaitAsync(TimeSpan.FromMinutes(1), Ct);
 
             var stopping = session.StopAsync();
             trackerAnswers.SetResult();
@@ -1495,13 +1495,13 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var (session, tracker) = this.Create();
             session.Start();
-            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromMinutes(1));
 
             await Task.WhenAll(session.StopAsync(), session.StopAsync());
             Assert.Equal(1, tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
 
             session.Start();
-            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromMinutes(1));
             await session.StopAsync();
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
@@ -1523,7 +1523,7 @@ namespace RatioMaster.Core.Tests.Sessions
                 Assert.Equal(session.Descriptor.TotalLength, stats.Left);
 
                 release.TrySetResult();
-                await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+                await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromMinutes(1));
                 await this.TickAsync(session, 2);
                 await session.StopAsync();
                 release = new TaskCompletionSource();
@@ -1537,11 +1537,11 @@ namespace RatioMaster.Core.Tests.Sessions
             var (session, tracker) = this.Create(settings);
 
             session.Start();
-            await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromSeconds(10));
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromMinutes(1));
 
             session.Start();
-            await WaitUntilAsync(() => tracker.Announces.Count(a => a.Event == TrackerEvent.Started) == 2, TimeSpan.FromSeconds(10));
-            await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromSeconds(10));
+            await WaitUntilAsync(() => tracker.Announces.Count(a => a.Event == TrackerEvent.Started) == 2, TimeSpan.FromMinutes(1));
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromMinutes(1));
             await session.StopAsync();
 
             Assert.Equal(2, tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));

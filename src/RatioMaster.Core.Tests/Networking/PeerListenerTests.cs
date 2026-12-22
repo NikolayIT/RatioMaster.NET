@@ -292,7 +292,7 @@ namespace RatioMaster.Core.Tests.Networking
             // zero-byte read or, on Windows, as a connection reset. Both mean no handshake was returned.
             var response = new byte[68];
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(5));
+            cts.CancelAfter(TimeSpan.FromMinutes(1));
             try
             {
                 var read = await stream.ReadAsync(response, cts.Token);

@@ -78,7 +78,7 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(1, torrents[2].Index);
             Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
 
-            var quit = app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
+            var quit = app.ViewModel.ShutdownAsync(TimeSpan.FromMinutes(1));
             await TestApp.WaitUntilAsync(() => app.Tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped) == 3);
             await Task.Delay(100, TestContext.Current.CancellationToken);
             Assert.False(quit.IsCompleted);

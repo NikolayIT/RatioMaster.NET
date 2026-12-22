@@ -75,6 +75,6 @@ namespace RatioMaster.Core.Tests.Updates
             Assert.DoesNotContain(Environment.UserName, UpdateChecker.UserAgent, StringComparison.OrdinalIgnoreCase);
         }
 
-        private static HttpClient Client() => new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static HttpClient Client() => new() { Timeout = TimeSpan.FromMinutes(1) };
     }
 }

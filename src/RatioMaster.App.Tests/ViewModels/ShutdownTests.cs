@@ -9,6 +9,9 @@ namespace RatioMaster.App.Tests.ViewModels
     /// <summary>What happens to the torrents when the program ends, by itself or by the system (issue #58).</summary>
     public sealed class ShutdownTests
     {
+        /// <summary>Far more than is needed, for when the computer that runs the tests is busy.</summary>
+        private static readonly TimeSpan Patience = TimeSpan.FromMinutes(1);
+
         [Fact]
         public Task WhenTheSystemEndsTheProgramTheTorrentsSayGoodbyeFirst() => UiThread.Run(async () =>
         {
@@ -21,7 +24,7 @@ namespace RatioMaster.App.Tests.ViewModels
             await TestApp.WaitUntilAsync(() => app.ViewModel.Torrents.All(t => t.State == TorrentSessionState.Downloading));
 
             // Holds up the UI thread, so nothing in it may need that thread.
-            app.ViewModel.ShutdownNow(TimeSpan.FromSeconds(10));
+            app.ViewModel.ShutdownNow(Patience);
 
             Assert.Equal(3, app.Tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
             Assert.All(app.ViewModel.Torrents, t => Assert.Equal(TorrentSessionState.Stopped, t.State));
@@ -42,16 +45,16 @@ namespace RatioMaster.App.Tests.ViewModels
             var saidGoodbye = false;
             app.BeforeSaving = () =>
             {
-                saidGoodbye = SpinWait.SpinUntil(() => app.Tracker.Announces.Any(a => a.Event == TrackerEvent.Stopped), TimeSpan.FromSeconds(10));
+                saidGoodbye = SpinWait.SpinUntil(() => app.Tracker.Announces.Any(a => a.Event == TrackerEvent.Stopped), Patience);
             };
 
             if (bySystem)
             {
-                app.ViewModel.ShutdownNow(TimeSpan.FromSeconds(10));
+                app.ViewModel.ShutdownNow(Patience * 2);
             }
             else
             {
-                await app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
+                await app.ViewModel.ShutdownAsync(Patience * 2);
             }
 
             Assert.True(saidGoodbye);
@@ -68,7 +71,7 @@ namespace RatioMaster.App.Tests.ViewModels
             await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
 
             // Without a limit on the time this takes, which the disk has a say in: what counts is that the tracker has not.
-            using var patience = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+            using var patience = new CancellationTokenSource(Patience);
             using var answer = patience.Token.Register(() => release.TrySetResult());
             var time = Stopwatch.StartNew();
             app.ViewModel.ShutdownNow(TimeSpan.FromMilliseconds(300));
@@ -92,7 +95,7 @@ namespace RatioMaster.App.Tests.ViewModels
                 return torrent.Progress > 0;
             });
 
-            await app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
+            await app.ViewModel.ShutdownAsync(Patience);
 
             Assert.Equal(1, app.Tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
             var saved = Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);

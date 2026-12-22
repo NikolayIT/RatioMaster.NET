@@ -367,7 +367,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
             var profile = Catalog.GetByName("uTorrent 3.6.0");
 
             var older = Task.Run(() => scanner.TryScan(profile, Fallback), Ct);
-            Assert.True(process.Entered.Wait(TimeSpan.FromSeconds(10), Ct));
+            Assert.True(process.Entered.Wait(TimeSpan.FromMinutes(1), Ct));
             client.CanOpen = true;
             Assert.NotNull(scanner.TryScan(profile, Fallback, ignoreRecentMiss: true));
             process.Release.Set();
@@ -387,7 +387,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
             var profile = Catalog.GetByName("uTorrent 3.6.0");
 
             var older = Task.Run(() => scanner.TryScan(profile, Fallback), Ct);
-            Assert.True(process.Entered.Wait(TimeSpan.FromSeconds(10), Ct));
+            Assert.True(process.Entered.Wait(TimeSpan.FromMinutes(1), Ct));
             client.CanOpen = false;
             Assert.Null(scanner.TryScan(profile, Fallback, ignoreRecentMiss: true));
             process.Release.Set();
