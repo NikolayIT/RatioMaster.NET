@@ -212,6 +212,22 @@ namespace RatioMaster.App.Tests.Services
             Assert.False(instance.IsFolderTaken);
         }
 
+        /// <summary>The notice said that a lock file could not be found, which is not what the matter was.</summary>
+        [Fact]
+        public void AFolderThatCannotBeWrittenToIsReportedAsSuch()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                // What may be done in a folder is set in another way there.
+                return;
+            }
+
+            Directory.CreateDirectory(this.directory);
+            using var protection = new WriteProtection(this.directory);
+            using var instance = this.Start([]);
+            Assert.Throws<UnauthorizedAccessException>(instance!.Hold);
+        }
+
         [Fact]
         public void TheCommandLineGivesFullPaths()
         {

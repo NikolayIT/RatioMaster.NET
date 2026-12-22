@@ -263,7 +263,7 @@ namespace RatioMaster.App.Services
             {
                 return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1);
             }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException) when (File.Exists(path))
             {
                 // It belongs to root when the program once ran with sudo, which it takes to read the memory of a client. A
                 // file that can only be read can be locked as well.
