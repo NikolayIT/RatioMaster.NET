@@ -106,6 +106,20 @@ namespace RatioMaster.App.ViewModels
             this.ScrollToEnd();
         }
 
+        /// <summary>Copies some of the lines.</summary>
+        public async Task CopyAsync(IEnumerable<LogEntry> lines) => await this.clipboard.SetTextAsync(TextOf(lines));
+
+        private static string TextOf(IEnumerable<LogEntry> lines)
+        {
+            var builder = new StringBuilder();
+            foreach (var line in lines)
+            {
+                builder.Append(CultureInfo.InvariantCulture, $"[{line.Time:yyyy-MM-dd HH:mm:ss}] ").AppendLine(line.Text);
+            }
+
+            return builder.ToString();
+        }
+
         private static string Sanitize(string name)
         {
             foreach (var invalid in Path.GetInvalidFileNameChars())
@@ -139,7 +153,7 @@ namespace RatioMaster.App.ViewModels
         }
 
         [RelayCommand]
-        private async Task CopyAllAsync() => await this.clipboard.SetTextAsync(this.BuildText());
+        private async Task CopyAllAsync() => await this.CopyAsync(this.all);
 
         [RelayCommand]
         private async Task SaveAsync()
@@ -152,23 +166,12 @@ namespace RatioMaster.App.ViewModels
 
             try
             {
-                await File.WriteAllTextAsync(path, this.BuildText());
+                await File.WriteAllTextAsync(path, TextOf(this.all));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
             }
-        }
-
-        private string BuildText()
-        {
-            var builder = new StringBuilder(this.all.Count * 64);
-            foreach (var entry in this.all)
-            {
-                builder.Append(CultureInfo.InvariantCulture, $"[{entry.Time:yyyy-MM-dd HH:mm:ss}] ").AppendLine(entry.Text);
-            }
-
-            return builder.ToString();
         }
     }
 }

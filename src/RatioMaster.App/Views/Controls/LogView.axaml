@@ -34,7 +34,8 @@
     </Border>
 
     <Panel>
-      <ListBox Name="Lines" Classes="log" ItemsSource="{Binding Entries}">
+      <!-- The mode has to come before the items: they bring a selection with them that sets it, also over a style. -->
+      <ListBox Name="Lines" Classes="log" SelectionMode="Multiple" ItemsSource="{Binding Entries}" KeyDown="OnLinesKeyDown">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="logging:LogEntry">
             <TextBlock TextWrapping="NoWrap">

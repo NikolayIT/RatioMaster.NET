@@ -1,6 +1,8 @@
 namespace RatioMaster.App.Tests.Views
 {
     using Avalonia.Controls;
+    using Avalonia.Headless;
+    using Avalonia.Input;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
 
@@ -42,6 +44,29 @@ namespace RatioMaster.App.Tests.Views
             Assert.True(IsAtTheEnd(view));
             other.FilterText = "1";
             Assert.True(IsAtTheEnd(view));
+            window.Close();
+        });
+
+        [Fact]
+        public Task TheSelectedLinesCanBeCopied() => UiThread.Run(() =>
+        {
+            var clipboard = new FakeClipboardService();
+            var log = new LogViewModel("one", new FakeFileDialogService(), clipboard, new FakeNotificationService());
+            Add(log, 6);
+            var view = new LogView { DataContext = log };
+            var window = new Window { Width = 600, Height = 300, Content = view };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var lines = view.GetVisualDescendants().OfType<ListBox>().Single();
+            lines.Selection.Select(4);
+            lines.Selection.Select(1);
+            lines.ContainerFromIndex(1)!.Focus();
+            window.KeyPressQwerty(PhysicalKey.C, RawInputModifiers.Control);
+            Assert.Equal(["[1970-01-01 00:00:00] line 1", "[1970-01-01 00:00:00] line 4"], clipboard.Text!.TrimEnd().Split(Environment.NewLine));
+
+            log.CopyAllCommand.Execute(null);
+            Assert.Equal(6, clipboard.Text!.TrimEnd().Split(Environment.NewLine).Length);
             window.Close();
         });
 

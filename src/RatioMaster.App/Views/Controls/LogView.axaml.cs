@@ -1,12 +1,15 @@
 namespace RatioMaster.App.Views.Controls
 {
     using System;
+    using System.Linq;
 
     using Avalonia;
     using Avalonia.Controls;
+    using Avalonia.Input;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
     using RatioMaster.App.ViewModels;
+    using RatioMaster.Core.Logging;
 
     public partial class LogView : UserControl
     {
@@ -46,6 +49,16 @@ namespace RatioMaster.App.Views.Controls
                 {
                     this.ScrollToEnd();
                 }
+            }
+        }
+
+        /// <summary>Copies the selected lines; the Copy button takes the whole log.</summary>
+        private async void OnLinesKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (this.viewModel is { } log && Application.Current?.PlatformSettings?.HotkeyConfiguration.Copy.Any(copy => copy.Matches(e)) == true)
+            {
+                e.Handled = true;
+                await log.CopyAsync(this.Lines.Selection.SelectedItems.OfType<LogEntry>());
             }
         }
 

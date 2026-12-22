@@ -320,7 +320,6 @@
   <Style Selector="ListBox.log">
     <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="SelectionMode" Value="Multiple" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0,2" />
   </Style>
