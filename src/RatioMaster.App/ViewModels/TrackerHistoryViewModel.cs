@@ -10,7 +10,11 @@ namespace RatioMaster.App.ViewModels
     /// <summary>The Tracker tab: the recent announce and scrape round-trips with their request and response.</summary>
     public sealed partial class TrackerHistoryViewModel : ViewModelBase
     {
-        private const int MaxExchanges = 500;
+        /// <summary>
+        /// Two days of announces every half an hour. Each takes a few kilobytes, which counts for those who run a thousand
+        /// torrents for weeks.
+        /// </summary>
+        private const int MaxExchanges = 100;
 
         private readonly ConcurrentQueue<TrackerExchange> pending = new();
 

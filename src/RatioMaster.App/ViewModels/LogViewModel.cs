@@ -21,7 +21,11 @@ namespace RatioMaster.App.ViewModels
     /// </summary>
     public sealed partial class LogViewModel : ViewModelBase
     {
-        private const int MaxLines = 10_000;
+        /// <summary>
+        /// The lines of about a week with an announce every half an hour. A log takes a few hundred kilobytes with that many,
+        /// which counts for those who run a thousand torrents for weeks.
+        /// </summary>
+        private const int MaxLines = 2_000;
 
         private readonly ConcurrentQueue<LogEntry> pending = new();
         private readonly List<LogEntry> all = new(1024);

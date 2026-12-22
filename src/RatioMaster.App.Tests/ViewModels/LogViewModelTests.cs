@@ -48,6 +48,14 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(3, requests);
         }
 
+        [Fact]
+        public void OnlyTheLatestLinesAreKept()
+        {
+            this.Add(2_500);
+            Assert.Equal(2_000, this.log.Entries.Count);
+            Assert.Equal("line 2500", this.log.Entries[^1].Text);
+        }
+
         private void Add(int count)
         {
             for (var i = 1; i <= count; i++)
