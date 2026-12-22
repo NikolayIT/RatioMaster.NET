@@ -134,7 +134,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
         public void ReadsAnAnnounceInAnyOrder(string parameters)
         {
             var client = Catalog.GetByName("uTorrent 3.6.0");
-            foreach (var marker in new[] { "peer_id=-XX1000-", "info_hash=", "&key=", "/announce?", "GET /announce?" })
+            foreach (var marker in new[] { "peer_id=-XX1000-", "info_hash=", "&key=", "/announce?", "GET /announce?", "/announce", "GET /ann" })
             {
                 foreach (var address in new[] { "GET /announce?", "GET /announce?uid=7&key=PRIVATE1&port=1&numwant=3&" })
                 {
@@ -147,6 +147,25 @@ namespace RatioMaster.Core.Tests.MemoryScan
                     Assert.Equal(("-XX1000-abc123", "DEADBEEF", "54321", "175"), (identity.PeerId, identity.Key, identity.Port, identity.NumWant));
                 }
             }
+        }
+
+        /// <summary>Two addresses can lie side by side with nothing in between.</summary>
+        [Theory]
+        [InlineData("&peer_id=-UT360S-", "&port=54321&key=DEADBEEF&numwant=175&compact=1", "-UT360S-abc123")]
+        [InlineData("-UT360S-", "&port=54321&key=DEADBEEF&numwant=175&compact=1", "-UT360S-abc123")]
+        [InlineData("/announce", "&port=54321&key=DEADBEEF&numwant=175&compact=1", "-UT360S-abc123")]
+        [InlineData("/announce", "&port=1&key=AAAAAAAA", "-UT360S-second")]
+        public void ReadsTheFirstWholeAnnounceOfTwoSideBySide(string marker, string rest, string peerId)
+        {
+            var client = Catalog.GetByName("uTorrent 3.6.0");
+            client = client with { MemoryScan = client.MemoryScan! with { SearchString = marker } };
+            var memory = MemoryWith("GET /announce?info_hash=%aa&peer_id=-UT360S-abc123" + rest
+                + "http://two.example/announce?info_hash=%bb&peer_id=-UT360S-second&port=54321&key=DEADBEEF&numwant=175 HTTP/1.1");
+
+            var identity = new ClientValueScanner(new FakeProcessMemoryScanner(memory)).TryScan(client, Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal((peerId, "DEADBEEF", "54321", "175"), (identity.PeerId, identity.Key, identity.Port, identity.NumWant));
         }
 
         /// <summary>A key in the address of a tracker is the user's private one, and must not go to other trackers.</summary>

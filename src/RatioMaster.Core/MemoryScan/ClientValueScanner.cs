@@ -174,15 +174,33 @@ namespace RatioMaster.Core.MemoryScan
                 at >= 0 && best is not { Worth: Announce.Whole };
                 at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                // Behind the "?" that a marker can have in it, for one is where the announce begins.
-                var announce = AnnounceAt(at + marker.LastIndexOf('?') + 1, text, keyLength);
-                if (announce is not null && (best is null || announce.Worth > best.Worth))
+                foreach (var place in PlacesInAnnounce(marker, at, text))
                 {
-                    best = announce;
+                    var announce = AnnounceAt(place, text, keyLength);
+                    if (announce is not null && (best is null || announce.Worth > best.Worth))
+                    {
+                        best = announce;
+                    }
                 }
             }
 
             return best;
+        }
+
+        /// <summary>
+        /// Gets where the announce that a marker was found in can be. The marker can be any part of its address: "?info_hash=",
+        /// "&amp;peer_id=", or "/announce", which the "?" is still to come after. That one may belong to the next address, though,
+        /// which can follow without anything in between.
+        /// </summary>
+        private static int[] PlacesInAnnounce(string marker, int at, string text)
+        {
+            if (marker.LastIndexOf('?') is var last and >= 0)
+            {
+                return [at + last + 1];
+            }
+
+            var end = EndOfPart(text, at + marker.Length);
+            return end < text.Length && text[end] == '?' ? [at, end + 1] : [at];
         }
 
         /// <summary>
@@ -200,11 +218,7 @@ namespace RatioMaster.Core.MemoryScan
                 start--;
             }
 
-            var end = place;
-            while (end < text.Length && IsPartOfQuery(text[end]))
-            {
-                end++;
-            }
+            var end = EndOfPart(text, place);
 
             // Every parameter gets a "&" before it, also the first one, which has a "?" there.
             var query = "&" + text[start..end] + " ";
@@ -218,6 +232,17 @@ namespace RatioMaster.Core.MemoryScan
                 ? key.Length == keyLength ? Announce.Whole : Announce.WithKey
                 : 0;
             return new Announce(own.Value, worth, end == text.Length);
+        }
+
+        /// <summary>Gets where the part of an address that goes on at a place ends: at a "?" or at the end of the address.</summary>
+        private static int EndOfPart(string text, int place)
+        {
+            while (place < text.Length && IsPartOfQuery(text[place]))
+            {
+                place++;
+            }
+
+            return place;
         }
 
         /// <summary>Tells whether a character can be in the part of an address behind the "?".</summary>
