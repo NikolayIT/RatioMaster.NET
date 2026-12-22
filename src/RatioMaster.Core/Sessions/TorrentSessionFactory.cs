@@ -56,7 +56,7 @@ namespace RatioMaster.Core.Sessions
         /// running client even when a search a moment ago found nothing: the user may just have started it.
         /// </summary>
         public ClientIdentity CreateIdentity(TorrentSettings settings, Action<string>? log = null) =>
-            this.BuildIdentity(settings, log, ignoreRecentMiss: true);
+            this.BuildIdentity(settings, log, ignoreRecentMiss: true).Current;
 
         /// <summary>
         /// Creates a session for a torrent with the given settings. While another row of the same torrent runs with the
@@ -69,24 +69,25 @@ namespace RatioMaster.Core.Sessions
 
             var profile = this.catalog.GetByName(settings.ClientName);
             var torrent = profile.Name + " " + Convert.ToHexString(descriptor.InfoHash);
-            var shared = this.FindShared(torrent);
-            SessionIdentity identity;
-            if (shared is not null && settings.IdentityMode == IdentityMode.Automatic)
-            {
-                identity = shared;
-            }
-            else
-            {
-                // Torrents started together look for the running client once, not once each.
-                identity = new SessionIdentity(this.BuildIdentity(settings, log, ignoreRecentMiss: false, shared?.Current), this.clock.Now);
-            }
 
+            // Torrents started together look for the running client once, not once each.
+            var identity = this.BuildIdentity(settings, log, ignoreRecentMiss: false, this.FindShared(torrent));
             var session = new TorrentSession(descriptor, profile, identity, settings, this.tracker, this.localIpProvider, this.random, this.clock, this.listeners);
             this.Track(torrent, session);
             return session;
         }
 
         private static string Or(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+        /// <summary>Puts what the user typed in over the values of an automatic identity.</summary>
+        private static ClientIdentity Customize(ClientIdentity automatic, TorrentSettings settings) => new()
+        {
+            PeerId = Or(settings.CustomPeerId, automatic.PeerId),
+            Key = Or(settings.CustomKey, automatic.Key),
+            Port = Or(settings.CustomPort, automatic.Port),
+            NumWant = Or(settings.CustomNumWant, automatic.NumWant),
+            Source = ClientIdentitySource.Custom,
+        };
 
         /// <summary>Gets the identity made up for, or copied from the client to, a row of the torrent that is running.</summary>
         private SessionIdentity? FindShared(string torrent)
@@ -143,12 +144,22 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        /// <summary>Builds an identity from the settings; <paramref name="shared"/> fills what a custom one leaves blank.</summary>
-        private ClientIdentity BuildIdentity(TorrentSettings settings, Action<string>? log, bool ignoreRecentMiss, ClientIdentity? shared = null)
+        /// <summary>
+        /// Builds the identity for some settings: the <paramref name="shared"/> one, or else one of its own, with what the user
+        /// typed in over it.
+        /// </summary>
+        private SessionIdentity BuildIdentity(TorrentSettings settings, Action<string>? log, bool ignoreRecentMiss, SessionIdentity? shared = null)
         {
             ArgumentNullException.ThrowIfNull(settings);
+            var automatic = shared ?? new SessionIdentity(this.MakeIdentity(settings, log, ignoreRecentMiss), this.clock.Now);
+            return settings.IdentityMode == IdentityMode.Custom ? new SessionIdentity(automatic, values => Customize(values, settings)) : automatic;
+        }
+
+        /// <summary>Makes up an identity or, when it is for an automatic one, copies that of the running client.</summary>
+        private ClientIdentity MakeIdentity(TorrentSettings settings, Action<string>? log, bool ignoreRecentMiss)
+        {
             var profile = this.catalog.GetByName(settings.ClientName);
-            var generated = shared ?? this.generator.Generate(profile);
+            var generated = this.generator.Generate(profile);
 
             // One port for all of a client's torrents, kept from run to run, as a real client listens on one port. A
             // port typed in still wins, and one copied out of the running client below replaces it.
@@ -158,19 +169,7 @@ namespace RatioMaster.Core.Sessions
                 generated = generated with { Port = this.Ports.GetOrPick(profile.Name, () => picked) };
             }
 
-            if (settings.IdentityMode == IdentityMode.Custom)
-            {
-                return new ClientIdentity
-                {
-                    PeerId = Or(settings.CustomPeerId, generated.PeerId),
-                    Key = Or(settings.CustomKey, generated.Key),
-                    Port = Or(settings.CustomPort, generated.Port),
-                    NumWant = Or(settings.CustomNumWant, generated.NumWant),
-                    Source = ClientIdentitySource.Custom,
-                };
-            }
-
-            if (this.scanner.TryScan(profile, generated, log, ignoreRecentMiss) is { } copied)
+            if (settings.IdentityMode == IdentityMode.Automatic && this.scanner.TryScan(profile, generated, log, ignoreRecentMiss) is { } copied)
             {
                 this.Ports.Remember(profile.Name, copied.Port);
                 return copied;

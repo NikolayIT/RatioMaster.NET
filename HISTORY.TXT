@@ -95,6 +95,7 @@
 - RM: "Answer incoming peer handshakes" works at once when it is switched on or off while the torrent runs. Peers were still answered until the torrent stopped
 - RM: A small torrent that is started at 99.99% no longer announces that it is complete without having downloaded anything. What was left of it was rounded down to nothing
 - RM: The General tab shows the number of peers Vuze asks for while it seeds, which is 37. It showed the 75 of a download
+- RM: A key that is left blank in a custom identity is the client's own, which makes a new one every ten minutes when it is uTorrent or BitTorrent. The first one was announced for as long as the torrent ran
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

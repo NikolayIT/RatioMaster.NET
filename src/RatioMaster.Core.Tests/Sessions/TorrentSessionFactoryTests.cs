@@ -260,6 +260,43 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Single(tracker.Announces.Select(a => a.Values.PeerId).Distinct());
         }
 
+        /// <summary>A key left blank is the client's own, which goes on making new ones; only a typed one stays.</summary>
+        [Fact]
+        public async Task AKeyLeftBlankInACustomIdentityFollowsTheOneOfTheTorrent()
+        {
+            var clock = new FakeClock();
+            var tracker = new FakeTrackerClient();
+            var factory = CreateFactory(tracker: tracker, clock: clock);
+            var automatic = new TorrentSettings { ClientName = "uTorrent 3.6.0", UseTcpListener = false };
+            var blank = automatic with { IdentityMode = IdentityMode.Custom, CustomNumWant = "50" };
+            var alone = Descriptor with { InfoHash = Hash(7) };
+            TorrentSession[] rows =
+            [
+                factory.Create(Descriptor, automatic),
+                factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, blank),
+                factory.Create(Descriptor with { TrackerUrl = "http://third.test/announce" }, blank with { CustomKey = "MINE" }),
+                factory.Create(alone, blank),
+            ];
+            foreach (var row in rows)
+            {
+                await row.StartAsync(Ct);
+            }
+
+            clock.Advance(TimeSpan.FromMinutes(11));
+            foreach (var row in rows)
+            {
+                row.RequestUpdate();
+                await row.TickAsync(Ct);
+            }
+
+            var keys = tracker.Announces.Select(a => a.Values.Key).ToList();
+            Assert.Equal([keys[0], keys[0], "MINE", keys[3]], keys.Take(4));
+            Assert.Equal([keys[4], keys[4], "MINE", keys[7]], keys.Skip(4));
+            Assert.NotEqual(keys[0], keys[4]);
+            Assert.NotEqual(keys[3], keys[7]);
+            Assert.Equal(["200", "50", "50", "50"], tracker.Announces.Take(4).Select(a => a.Values.NumWant));
+        }
+
         [Fact]
         public async Task ATorrentGetsANewIdentityOnceAllOfItsRowsHaveStopped()
         {

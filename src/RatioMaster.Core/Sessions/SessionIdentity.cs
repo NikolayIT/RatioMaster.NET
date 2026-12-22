@@ -11,19 +11,38 @@ namespace RatioMaster.Core.Sessions
     internal sealed class SessionIdentity
     {
         private readonly Lock gate = new();
+        private readonly Func<ClientIdentity, ClientIdentity> customize;
+        private readonly SessionIdentity? automatic;
         private ClientIdentity current;
         private DateTimeOffset keyMadeAt;
 
         public SessionIdentity(ClientIdentity identity, DateTimeOffset now)
         {
             this.current = identity ?? throw new ArgumentNullException(nameof(identity));
+            this.customize = values => values;
             this.keyMadeAt = now;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SessionIdentity"/> class for an identity the user typed in: what they
+        /// left blank is that of <paramref name="automatic"/>, a new key it gets later included.
+        /// </summary>
+        public SessionIdentity(SessionIdentity automatic, Func<ClientIdentity, ClientIdentity> customize)
+        {
+            this.automatic = automatic ?? throw new ArgumentNullException(nameof(automatic));
+            this.customize = customize ?? throw new ArgumentNullException(nameof(customize));
+            this.current = automatic.Current;
         }
 
         public ClientIdentity Current
         {
             get
             {
+                if (this.automatic is not null)
+                {
+                    return this.customize(this.automatic.Current);
+                }
+
                 lock (this.gate)
                 {
                     return this.current;
@@ -41,6 +60,11 @@ namespace RatioMaster.Core.Sessions
             ArgumentNullException.ThrowIfNull(profile);
             ArgumentNullException.ThrowIfNull(random);
             ArgumentNullException.ThrowIfNull(clock);
+            if (this.automatic is not null)
+            {
+                return this.customize(this.automatic.ForAnnounce(profile, random, clock));
+            }
+
             lock (this.gate)
             {
                 // Read in here: two rows that announce at the same moment would otherwise see each other's time as a clock
