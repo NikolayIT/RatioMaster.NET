@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>実行中の {0} からコピーしました。</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>ランダムな値を生成しました（クライアントが実行されていません）。</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>ランダムな値を生成しました。</value>
   </data>

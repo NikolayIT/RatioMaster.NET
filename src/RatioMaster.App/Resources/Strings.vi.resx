@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Đã sao chép từ {0} đang chạy.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Đã tạo giá trị ngẫu nhiên (client không chạy).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Đã tạo giá trị ngẫu nhiên.</value>
   </data>

@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Nukopijuota iš veikiančio kliento {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Sugeneruotos atsitiktinės reikšmės (klientas neveikia).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Sugeneruotos atsitiktinės reikšmės.</value>
   </data>

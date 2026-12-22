@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>U kopjuan nga {0} në ekzekutim.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>U gjeneruan vlera të rastësishme (klienti nuk është në ekzekutim).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>U gjeneruan vlera të rastësishme.</value>
   </data>

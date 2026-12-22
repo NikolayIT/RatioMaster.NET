@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Overgenomen van de actieve client {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Willekeurige waarden gegenereerd (de client is niet actief).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Willekeurige waarden gegenereerd.</value>
   </data>

@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Çalışan {0} istemcisinden kopyalandı.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Rastgele değerler oluşturuldu (istemci çalışmıyor).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Rastgele değerler oluşturuldu.</value>
   </data>

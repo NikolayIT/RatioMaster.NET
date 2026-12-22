@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Átmásolva a futó {0} kliensből.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Véletlenszerű értékek generálva (a kliens nem fut).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Véletlenszerű értékek generálva.</value>
   </data>

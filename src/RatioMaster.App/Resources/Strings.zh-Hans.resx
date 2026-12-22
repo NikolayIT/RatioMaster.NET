@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>已从正在运行的 {0} 复制。</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>已生成随机值（客户端未运行）。</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>已生成随机值。</value>
   </data>

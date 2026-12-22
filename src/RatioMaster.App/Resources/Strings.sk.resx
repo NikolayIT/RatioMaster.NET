@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Skopírované zo spusteného klienta {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Boli vygenerované náhodné hodnoty (klient nie je spustený).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Boli vygenerované náhodné hodnoty.</value>
   </data>

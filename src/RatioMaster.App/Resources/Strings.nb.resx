@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Kopiert fra kjørende {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Genererte tilfeldige verdier (klienten kjører ikke).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Genererte tilfeldige verdier.</value>
   </data>

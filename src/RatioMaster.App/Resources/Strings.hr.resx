@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Kopirano iz pokrenutog klijenta {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Generirane su nasumične vrijednosti (klijent nije pokrenut).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Generirane su nasumične vrijednosti.</value>
   </data>

@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Αντιγράφηκαν από το {0} που εκτελείται.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Δημιουργήθηκαν τυχαίες τιμές (το πρόγραμμα-πελάτης δεν εκτελείται).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Δημιουργήθηκαν τυχαίες τιμές.</value>
   </data>

@@ -490,9 +490,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>הערכים הועתקו מ-{0} הפועל.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>נוצרו ערכים אקראיים (הלקוח אינו פועל).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>נוצרו ערכים אקראיים.</value>
   </data>

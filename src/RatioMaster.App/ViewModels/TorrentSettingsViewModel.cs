@@ -479,10 +479,12 @@ namespace RatioMaster.App.ViewModels
             {
                 TorrentSettings settings;
                 ClientIdentity identity;
+                string? searchResult;
                 do
                 {
+                    searchResult = null;
                     settings = this.ToSettings() with { IdentityMode = IdentityMode.Automatic };
-                    identity = await Task.Run(() => this.factory.CreateIdentity(settings));
+                    identity = await Task.Run(() => this.factory.CreateIdentity(settings, message => searchResult = message));
                 }
                 while (this.ClientName != settings.ClientName && changes == this.identityChanges); // another one was picked while it searched
 
@@ -497,13 +499,11 @@ namespace RatioMaster.App.ViewModels
                 this.Key = identity.Key;
                 this.Port = ParseWhole(identity.Port, 1, MaxPort);
                 this.NumWant = ParseWhole(identity.NumWant, 0, MaxNumber);
-                this.IdentityStatus = identity.Source switch
-                {
-                    ClientIdentitySource.CopiedFromProcess => string.Format(CultureInfo.CurrentCulture, Strings.IdentityCopied, this.ClientName),
-                    _ => this.ProfileSupportsScanning()
-                        ? Strings.IdentityGeneratedNotRunning
-                        : Strings.IdentityGenerated,
-                };
+
+                // Why nothing was copied is the last thing the search says; there is none for most clients, and on macOS.
+                this.IdentityStatus = identity.Source == ClientIdentitySource.CopiedFromProcess
+                    ? string.Format(CultureInfo.CurrentCulture, Strings.IdentityCopied, this.ClientName)
+                    : $"{Strings.IdentityGenerated} {searchResult}".TrimEnd();
             }
             catch (Exception ex)
             {
@@ -514,7 +514,5 @@ namespace RatioMaster.App.ViewModels
                 this.IsGeneratingIdentity = false;
             }
         }
-
-        private bool ProfileSupportsScanning() => this.catalog.TryGet(this.ClientName, out var profile) && profile.CanScanMemory;
     }
 }

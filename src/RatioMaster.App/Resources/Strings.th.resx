@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>คัดลอกมาจาก {0} ที่กำลังทำงานอยู่</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>สร้างค่าแบบสุ่มแล้ว (ไคลเอนต์ไม่ได้ทำงานอยู่)</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>สร้างค่าแบบสุ่มแล้ว</value>
   </data>

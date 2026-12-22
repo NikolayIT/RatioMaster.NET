@@ -490,9 +490,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>تم النسخ من {0} قيد التشغيل.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>تم إنشاء قيم عشوائية (العميل ليس قيد التشغيل).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>تم إنشاء قيم عشوائية.</value>
   </data>

@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Kopirano iz zagnanega odjemalca {0}.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Ustvarjene so bile naključne vrednosti (odjemalec ni zagnan).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Ustvarjene so bile naključne vrednosti.</value>
   </data>

@@ -366,6 +366,30 @@ namespace RatioMaster.App.Tests.ViewModels
         }
 
         [Fact]
+        public async Task RegenerateSaysWhyNothingWasCopied()
+        {
+            Assert.Equal(
+                "Generated random values. No uTorrent process found. Make sure the torrent client is running.",
+                await RegenerateAsync(new FakeProcessMemoryScanner([], canOpen: false)));
+            Assert.Equal(
+                "Generated random values. Search failed. Make sure uTorrent 3.6.0 is running with at least one active torrent.",
+                await RegenerateAsync(new FakeProcessMemoryScanner(new byte[100])));
+
+            // Whether it runs is not known on macOS, and is of no use for most clients.
+            Assert.Equal("Generated random values.", await RegenerateAsync(NullProcessMemoryScanner.Instance));
+            Assert.Equal("Generated random values.", await RegenerateAsync(new FakeProcessMemoryScanner([], canOpen: false), "qBittorrent 5.2.4"));
+
+            static async Task<string> RegenerateAsync(IProcessMemoryScanner memory, string client = "uTorrent 3.6.0")
+            {
+                var catalog = ClientProfileCatalog.Load();
+                var factory = new TorrentSessionFactory(catalog, new FakeTrackerClient(), new ClientValueScanner(memory), new FakeLocalIpProvider(), new DeterministicRandomSource(1));
+                var editor = new TorrentSettingsViewModel(catalog, factory, new TorrentSettings { ClientName = client });
+                await editor.RegenerateIdentityCommand.ExecuteAsync(null);
+                return editor.IdentityStatus;
+            }
+        }
+
+        [Fact]
         public async Task AnIdentityThatComesTooLateIsDropped()
         {
             var scanner = new FakeProcessMemoryScanner([], canOpen: false);

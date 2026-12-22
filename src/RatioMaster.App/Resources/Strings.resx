@@ -634,10 +634,6 @@
     <value>Copied from the running {0}.</value>
     <comment>{0} = client name such as uTorrent 3.6.0.</comment>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Generated random values (the client is not running).</value>
-    <comment>Shown after Regenerate when the real client could not be read.</comment>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Generated random values.</value>
   </data>

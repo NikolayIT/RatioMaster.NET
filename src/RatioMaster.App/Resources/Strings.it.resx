@@ -486,9 +486,6 @@
   <data name="IdentityCopied" xml:space="preserve">
     <value>Valori copiati da {0} in esecuzione.</value>
   </data>
-  <data name="IdentityGeneratedNotRunning" xml:space="preserve">
-    <value>Generati valori casuali (il client non è in esecuzione).</value>
-  </data>
   <data name="IdentityGenerated" xml:space="preserve">
     <value>Generati valori casuali.</value>
   </data>
