@@ -82,6 +82,29 @@ namespace RatioMaster.App.Tests.ViewModels
             release.TrySetResult();
         });
 
+        /// <summary>The tray menu is there until the last torrent has said goodbye; one that is started now never would.</summary>
+        [Fact]
+        public Task NothingIsStartedFromTheTrayWhileTheProgramEnds() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var goodbye = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
+            var torrents = await app.AddAsync("one.iso", "two.iso");
+            torrents[0].Start();
+            await TestApp.WaitUntilAsync(() => torrents[0].State == TorrentSessionState.Downloading);
+            Assert.True(app.ViewModel.StartAllCommand.CanExecute(null));
+            Assert.True(app.ViewModel.ShowAboutCommand.CanExecute(null));
+
+            var ended = app.ViewModel.ShutdownAsync(Patience);
+            Assert.False(app.ViewModel.StartAllCommand.CanExecute(null));
+            Assert.False(app.ViewModel.ShowAboutCommand.CanExecute(null));
+            app.ViewModel.StartAllCommand.Execute(null);
+
+            goodbye.SetResult();
+            await ended;
+            Assert.All(torrents, t => Assert.False(t.IsRunning));
+        });
+
         [Fact]
         public Task ExitStopsTheTorrentsAndSavesWhereTheyGotTo() => UiThread.Run(async () =>
         {

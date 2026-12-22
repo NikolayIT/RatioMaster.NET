@@ -87,6 +87,9 @@ namespace RatioMaster.App.ViewModels
         /// <summary>The torrents the filter and the search let through when the list was last filtered.</summary>
         private HashSet<TorrentItemViewModel> listed = [];
 
+        /// <summary>Set when the program is quitting. Its tray menu is there until the last torrent has said goodbye.</summary>
+        private bool ending;
+
         private bool settingsSaveFailed;
         private bool stateChangeQueued;
 
@@ -190,6 +193,8 @@ namespace RatioMaster.App.ViewModels
         public string VersionText => "v" + AppVersion.Public;
 
         public AppSettings Settings => this.settings;
+
+        private bool CanShowAbout => !this.ending;
 
         private IReadOnlyList<TorrentItemViewModel> Targets =>
             this.SelectedTorrents.Count > 0 ? this.SelectedTorrents : this.SelectedTorrent is { } one ? [one] : [];
@@ -333,7 +338,7 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Stops every torrent (sending the stopped announce) and persists state. Called when quitting.</summary>
         public async Task ShutdownAsync(TimeSpan timeout)
         {
-            this.timer.Stop();
+            this.BeginEnding();
 
             // Before the files, as in ShutdownNow.
             using var cts = new CancellationTokenSource(timeout);
@@ -376,7 +381,7 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         public void ShutdownNow(TimeSpan timeout)
         {
-            this.timer.Stop();
+            this.BeginEnding();
 
             // The trackers first: the system waits only a few seconds, and when it ends all programs at once the disk can be
             // so busy that writing the files takes as long.
@@ -499,6 +504,14 @@ namespace RatioMaster.App.ViewModels
             return torrent;
         }
 
+        private void BeginEnding()
+        {
+            this.timer.Stop();
+            this.ending = true;
+            this.UpdateCommands();
+            this.ShowAboutCommand.NotifyCanExecuteChanged();
+        }
+
         private string BuildTrayToolTip(int running, long up, long down)
         {
             var header = string.Format(CultureInfo.CurrentCulture, Strings.TrayTooltip, running, Formatting.Speed(up), Formatting.Speed(down));
@@ -610,7 +623,7 @@ namespace RatioMaster.App.ViewModels
                 this.UpdateSelectedCommand.NotifyCanExecuteChanged();
             }
 
-            var canStartAny = this.Torrents.Any(CanBeStarted);
+            var canStartAny = !this.ending && this.Torrents.Any(CanBeStarted);
             if (canStartAny != this.CanStartAny)
             {
                 this.CanStartAny = canStartAny;
@@ -833,6 +846,11 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Starts torrents; those whose settings are not complete are named instead of being left out in silence.</summary>
         private void StartTorrents(IEnumerable<TorrentItemViewModel> torrents)
         {
+            if (this.ending)
+            {
+                return;
+            }
+
             var problems = new List<string>();
             foreach (var torrent in torrents.Where(CanBeStarted).ToList())
             {
@@ -1211,7 +1229,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanShowAbout))]
         private async Task ShowAboutAsync() => await this.dialogs.ShowAsync(new AboutViewModel(this.launcher) { Title = Strings.AboutRatioMaster });
 
         [RelayCommand]
