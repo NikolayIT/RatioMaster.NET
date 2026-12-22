@@ -40,7 +40,7 @@
     <comment>{0} = host, {1} = port, {2} = number of attempts; always 5 in practice, {3} = system error text.</comment>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server's answer is not a tracker's: {0}</value>
+    <value>The server did not answer like a tracker: {0}</value>
     <comment>Reason an announce failed: a web page or an error page answered instead of the tracker. {0} = HTTP status line in English such as "HTTP/1.1 403 Forbidden", sometimes with the server's text after it.</comment>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
@@ -60,7 +60,7 @@
     <comment>Reason an announce failed.</comment>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
     <comment>Reason an announce failed. {0} = HTTP or SOCKS5. "Type" is the field of that name in the proxy settings.</comment>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">

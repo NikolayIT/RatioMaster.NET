@@ -35,7 +35,7 @@
     <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server's answer is not a tracker's: {0}</value>
+    <value>The server did not answer like a tracker: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
     <value>The proxy refused the connection: {0}</value>
@@ -50,7 +50,7 @@
     <value>A SOCKS5 user name or password can have at most 255 characters.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
     <value>The proxy closed the connection without an answer. Check the proxy type.</value>

@@ -273,7 +273,7 @@ namespace RatioMaster.Core.Tests.Networking
             var error = await Assert.ThrowsAsync<ProxyException>(async () =>
                 await Transport.ConnectAsync("host.test", 80, useTls: false, ignoreCertificateErrors: false, proxy, Timeout));
 
-            Assert.Equal($"The proxy did not answer like a {expected} proxy. Check the proxy type.", error.Message);
+            Assert.Equal($"The proxy does not seem to use {expected}. Check the proxy type.", error.Message);
         }
 
         [Fact]

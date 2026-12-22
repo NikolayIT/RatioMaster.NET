@@ -63,11 +63,11 @@ namespace RatioMaster.Core.Tests.Tracker
             var error = await Assert.ThrowsAsync<TrackerException>(async () =>
                 await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Started, ProxySettings.None, false, Ct));
 
-            Assert.Equal("Announce to http://tracker.test/announce failed: The server's answer is not a tracker's: " + expected, error.Message);
+            Assert.Equal("Announce to http://tracker.test/announce failed: The server did not answer like a tracker: " + expected, error.Message);
             Assert.NotNull(error.Exchange);
             Assert.True(error.Exchange.WasAnswered);
             Assert.Equal("started", error.Exchange.Kind);
-            Assert.Equal("The server's answer is not a tracker's: " + expected, error.Exchange.Result);
+            Assert.Equal("The server did not answer like a tracker: " + expected, error.Exchange.Result);
             Assert.Equal(head, error.Exchange.ResponseHeaders);
         }
 
@@ -119,7 +119,7 @@ namespace RatioMaster.Core.Tests.Tracker
             var outcome = await client.ScrapeAsync(Profile, "http://tracker.test/announce", "%01", InfoHash, ProxySettings.None, false, Ct);
 
             Assert.Null(outcome.Response);
-            Assert.Equal("The server's answer is not a tracker's: HTTP/1.1 404 Not Found", outcome.Exchange.Result);
+            Assert.Equal("The server did not answer like a tracker: HTTP/1.1 404 Not Found", outcome.Exchange.Result);
         }
 
         [Fact]

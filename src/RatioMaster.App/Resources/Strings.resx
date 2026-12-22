@@ -551,7 +551,7 @@
     <comment>Short label before the maximum value of a range.</comment>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
     <comment>Under the upload and download speed rows of the settings. "+ random" is the check box next to each speed (RandomExtra), min and max are the boxes after it (RangeMin, RangeMax). "It" is the speed on the left.</comment>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
@@ -603,7 +603,7 @@
     <comment>Radio button: type the values yourself.</comment>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
     <comment>Under the box for a custom peer ID. {0} is always 20; {1} is how long the typed one is.</comment>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">

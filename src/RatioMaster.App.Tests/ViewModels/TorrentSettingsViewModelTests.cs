@@ -273,7 +273,7 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Null(editor.PeerIdWarning);
 
             editor.UseAutomaticIdentity = false;
-            Assert.Equal("A peer ID is 20 bytes long, this one is 8. Trackers refuse it.", editor.PeerIdWarning);
+            Assert.Equal("A peer ID is 20 bytes long; this one is 8. Trackers refuse it.", editor.PeerIdWarning);
             Assert.True(editor.IsValid);
 
             editor.PeerId = "%2dqB5240%2dabcdefghijkl";

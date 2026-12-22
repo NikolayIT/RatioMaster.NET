@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Začasno ustavi pošiljanje, ko sledilnik ne javlja nobene pijavke</value>
@@ -463,7 +463,7 @@
     <value>Ročno</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
     <value>Leave a box empty to use the client's own value.</value>
