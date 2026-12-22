@@ -101,7 +101,7 @@ namespace RatioMaster.App
 
                 viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop, QuitTimeout);
                 viewModel.RestoreRequested += (_, _) => this.Restore(window);
-                desktop.ShutdownRequested += this.OnShutdownRequested;
+                desktop.ShutdownRequested += (_, e) => this.OnShutdownRequested(desktop, e);
                 if (!OperatingSystem.IsWindows())
                 {
                     this.endSignals = new EndSignals(() => Dispatcher.UIThread.Post(async () => await this.ShutdownAsync(desktop, EndTimeout)));
@@ -211,12 +211,21 @@ namespace RatioMaster.App
         }
 
         /// <summary>
-        /// The computer shuts down or the user signs out (or picks Quit on macOS, which looks the same). The system waits
-        /// a few seconds for the answer to this, and ends the program right after it, so there is no time to answer first
-        /// and stop the torrents after. Refusing, as the program used to, kept the computer on (issue #58).
+        /// The computer shuts down or the user signs out. The system waits a few seconds for the answer to this, and ends the
+        /// program right after it, so there is no time to answer first and stop the torrents after. Refusing, as the program
+        /// used to, kept the computer on (issue #58).
         /// </summary>
-        private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)
+        private void OnShutdownRequested(IClassicDesktopStyleApplicationLifetime desktop, ShutdownRequestedEventArgs e)
         {
+            // Quit in the menu of the program or of its icon in the Dock on macOS, or Command+Q: that is File > Exit, and
+            // there is no hurry.
+            if (OperatingSystem.IsMacOS() && !ShutdownOrigin.IsSystem(e))
+            {
+                e.Cancel = true;
+                Dispatcher.UIThread.Post(async () => await this.ShutdownAsync(desktop, QuitTimeout));
+                return;
+            }
+
             this.shuttingDown = true;
             this.mainViewModel?.ShutdownNow(EndTimeout);
         }

@@ -143,8 +143,8 @@ namespace RatioMaster.App.Views
         {
             this.SavePlacement();
 
-            // The end of the session of the user (and Quit on macOS) is not the user closing the window: hiding it in
-            // the tray instead would keep the computer from shutting down (issue #58). See App.OnShutdownRequested.
+            // The end of the session of the user is not the user closing the window: hiding it in the tray instead would keep
+            // the computer from shutting down (issue #58). See App.OnShutdownRequested.
             var isEnding = e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown;
             if (!e.IsProgrammatic && !isEnding && this.ViewModel is { } viewModel)
             {
