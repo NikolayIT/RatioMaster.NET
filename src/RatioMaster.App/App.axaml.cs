@@ -72,7 +72,7 @@ namespace RatioMaster.App
                 // Hiding the last window must not quit the app (close-to-tray).
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-                this.services = BuildServices(out var catalogWarning);
+                this.services = BuildServices(this.Instance, out var catalogWarning);
                 var settingsStore = this.services.GetRequiredService<ISettingsStore>();
                 ImportLegacySettingsOnce(settingsStore);
 
@@ -163,14 +163,14 @@ namespace RatioMaster.App
             }
         }
 
-        private static ServiceProvider BuildServices(out string? catalogWarning)
+        private static ServiceProvider BuildServices(SingleInstance? instance, out string? catalogWarning)
         {
             var services = new ServiceCollection();
 
             var catalog = ClientProfileCatalog.Load(AppPaths.UserClientsFile, out catalogWarning);
 
             services.AddSingleton(catalog);
-            services.AddSingleton<ISettingsStore>(_ => new SettingsStore());
+            services.AddSingleton<ISettingsStore>(_ => new SettingsStore { BeforeWriting = instance is null ? null : instance.Hold });
             services.AddSingleton<ILocalIpProvider>(LocalIpProvider.Instance);
             services.AddSingleton<ITrackerClient>(_ => new TrackerClient());
             services.AddSingleton(_ => new ClientValueScanner());

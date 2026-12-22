@@ -3,6 +3,8 @@ namespace RatioMaster.App.Tests.Services
     using System.Diagnostics;
 
     using RatioMaster.App.Services;
+    using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Settings;
 
     public sealed class SingleInstanceTests : IDisposable
     {
@@ -58,6 +60,37 @@ namespace RatioMaster.App.Tests.Services
             Assert.NotNull(second);
             Assert.True(time.ElapsedMilliseconds >= 250);
             Assert.Null(first!.TakeRequests());
+        }
+
+        /// <summary>The first one comes to again, and both would write over each other's settings and torrents.</summary>
+        [Fact]
+        public void TheSecondProgramSavesNothingUntilTheFirstHasEnded()
+        {
+            var first = this.Start([]);
+            using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
+            var store = new SettingsStore(Path.Combine(this.directory, "settings.json")) { BeforeWriting = second!.Hold };
+
+            Assert.Throws<IOException>(() => store.Save(new AppSettings()));
+            Assert.Throws<IOException>(() => store.SaveLastSession(new SessionDocument()));
+            Assert.Empty(Directory.GetFiles(this.directory, "*.json"));
+
+            first!.Dispose();
+            store.Save(new AppSettings());
+            store.SaveLastSession(new SessionDocument());
+            Assert.Equal(2, Directory.GetFiles(this.directory, "*.json").Length);
+            Assert.Throws<IOException>(first.Hold);
+        }
+
+        [Fact]
+        public async Task TheSecondProgramTakesTheFolderOverWhenTheFirstHasEnded()
+        {
+            var first = this.Start([]);
+            using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
+            Assert.Null(second!.TakeRequests());
+
+            first!.Dispose();
+            Assert.Null(second.TakeRequests());
+            Assert.True(await this.IsHeldAsync(second));
         }
 
         /// <summary>The program was started with sudo once, and the file belongs to root since.</summary>

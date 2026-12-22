@@ -20,6 +20,12 @@ namespace RatioMaster.Core.Settings
 
         public FileProblem? LoadError { get; private set; }
 
+        /// <summary>
+        /// Gets what is called before anything is written. It throws when the folder is another program's, which would lose its
+        /// settings and torrents.
+        /// </summary>
+        public Action? BeforeWriting { get; init; }
+
         /// <summary>Loads the settings, returning defaults when the file is missing or cannot be read.</summary>
         public AppSettings Load()
         {
@@ -31,6 +37,7 @@ namespace RatioMaster.Core.Settings
         public void Save(AppSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
+            this.BeforeWriting?.Invoke();
             this.settingsFile.Write(JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings));
         }
 
@@ -39,6 +46,7 @@ namespace RatioMaster.Core.Settings
         public void SaveLastSession(SessionDocument session)
         {
             ArgumentNullException.ThrowIfNull(session);
+            this.BeforeWriting?.Invoke();
             this.lastSessionFile.Write(SessionFile.Serialize(session));
         }
     }

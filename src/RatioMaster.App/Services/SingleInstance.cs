@@ -20,6 +20,9 @@ namespace RatioMaster.App.Services
 
         private readonly string directory;
         private readonly string name;
+
+        /// <summary>The window asks for the lock when it saves, and the look for requests in the background.</summary>
+        private readonly Lock gate = new();
         private FileStream? held;
 
         private SingleInstance(string directory)
@@ -35,7 +38,7 @@ namespace RatioMaster.App.Services
         /// <summary>
         /// Gets the instance that may run, or null when another one runs and has taken over <paramref name="files"/>. One that
         /// is just quitting is waited for. When the other one does not react within <paramref name="patience"/>, or the folder
-        /// cannot be written to, this one runs as well.
+        /// cannot be written to, this one runs as well, but saves nothing until it can <see cref="Hold"/> the folder.
         /// </summary>
         public static SingleInstance? Start(string directory, IReadOnlyList<string> files, TimeSpan patience)
         {
@@ -82,11 +85,30 @@ namespace RatioMaster.App.Services
         }
 
         /// <summary>
+        /// Makes sure that the folder is this program's, which it has to be before anything in it is written. Throws while it is
+        /// another one's, or cannot be written to.
+        /// </summary>
+        public void Hold()
+        {
+            lock (this.gate)
+            {
+                if (this.held is null)
+                {
+                    Directory.CreateDirectory(this.directory);
+                    this.held = this.OpenLock();
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets the files another start of the program wants opened, none when it was started without any, or null when there
         /// was no other start.
         /// </summary>
         public IReadOnlyList<string>? TakeRequests()
         {
+            // The program that did not react may have ended by now.
+            this.TryHold();
+
             List<string>? files = null;
             try
             {
@@ -107,8 +129,11 @@ namespace RatioMaster.App.Services
 
         public void Dispose()
         {
-            this.held?.Dispose();
-            this.held = null;
+            lock (this.gate)
+            {
+                this.held?.Dispose();
+                this.held = null;
+            }
         }
 
         private static void TryDelete(string path)
@@ -169,7 +194,7 @@ namespace RatioMaster.App.Services
         {
             try
             {
-                this.held = this.OpenLock();
+                this.Hold();
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
