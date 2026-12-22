@@ -98,7 +98,7 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="1000*" MinWidth="100" MaxWidth="228" />
+          <ColumnDefinition Width="1000*" MinWidth="100" MaxWidth="248" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 

@@ -157,7 +157,7 @@
     <value>Beállítások (Ctrl+,)</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
-    <value>Keresés a torrentek között (Ctrl+F)</value>
+    <value>Torrentek keresése (Ctrl+F)</value>
   </data>
   <data name="FilterAll" xml:space="preserve">
     <value>Összes</value>
