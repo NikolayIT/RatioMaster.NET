@@ -84,7 +84,7 @@
 - Global: The box with the maximum of the random speeds is visible in every language. In 26 of them it was cut off in the settings, or not there at all
 - Global: The button that skips a new version is no longer cut off in Greek, Norwegian, Romanian and Swedish
 - Global: The links in the About window are no longer cut off in the languages with longer words
-- Global: The headers of the list are shown in full in every language. The last one was cut short in eight of them, and so were those of the columns that are switched on in the View menu
+- Global: The headers of the list are shown in full in every language. The last one was cut short in eight of them, and so were those of the columns that are switched on in the View menu, and the one the list is sorted by
 - Global: The columns of the list fit their headers also after the language was changed. The widths for the language before were kept as if they had been set by hand
 - RM: The list has room for the longest state of every language, for a speed of 1000 kB/s in Arabic and Turkish, and for a ratio of 1000 and more. They were cut short
 - Global: The numbers in the list stay readable in a narrow window. The columns were squeezed until 1482 seeds were shown as "1..."; now they keep the room for their headers and values, and the list scrolls sideways. So does the Tracker tab, where nothing was left for the result

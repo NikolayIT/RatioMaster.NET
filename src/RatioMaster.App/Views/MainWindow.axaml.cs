@@ -297,6 +297,9 @@ namespace RatioMaster.App.Views
                 sorts.Clear();
                 e.Handled = true;
             }
+
+            // The arrow in the header takes its room from the text.
+            this.FitColumns();
         }
 
         // ---- Toolbar ----------------------------------------------------------
@@ -552,8 +555,13 @@ namespace RatioMaster.App.Views
             },
             DispatcherPriority.Loaded);
 
-        /// <summary>Goes by the width a column wants, and not by the one it has where the window is too narrow for all of them.</summary>
-        private bool HasDefaultWidth(DataGridColumn column) => column.Width.Value.Equals(this.defaultColumnWidths[column].Value);
+        /// <summary>
+        /// Gets a value indicating whether nobody has set the width of a column. Goes by the one it wants, and not by the one it
+        /// has where the window is too narrow for all of them.
+        /// </summary>
+        private bool HasDefaultWidth(DataGridColumn column) =>
+            column.Width.Value.Equals(this.defaultColumnWidths[column].Value)
+                || (this.fittedColumnWidths.TryGetValue(column, out var fitted) && column.Width.Value.Equals(fitted));
 
         /// <summary>
         /// Gets the width of the longest a column usually shows: the names of the states, a client like most of them, and

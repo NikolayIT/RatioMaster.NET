@@ -1,5 +1,7 @@
 namespace RatioMaster.App.Tests.Views
 {
+    using System.ComponentModel;
+
     using Avalonia;
     using Avalonia.Controls;
     using Avalonia.Headless;
@@ -63,6 +65,29 @@ namespace RatioMaster.App.Tests.Views
             Assert.Empty(HeadersCutShort(window));
             Assert.All(columns.Skip(1), column => Assert.Equal(column.Width.Value, column.ActualWidth));
             window.Close();
+        });
+
+        /// <summary>The arrow beside the text took its room.</summary>
+        [Theory]
+        [InlineData(2400)]
+        [InlineData(900)]
+        public Task TheHeaderTheListIsSortedByIsShownInFull(double width) => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("a.iso");
+            var window = Show(app.ViewModel, width);
+            var declared = new MainWindow().TorrentGrid.Columns.ToDictionary(column => (string)column.Tag!, column => column.Width);
+            foreach (var column in window.TorrentGrid.Columns.Where(column => column.IsVisible))
+            {
+                column.Sort(ListSortDirection.Ascending);
+                Dispatcher.UIThread.RunJobs();
+                var sorted = window.GetVisualDescendants().OfType<DataGridColumnHeader>().Single(header => header.Classes.Contains(":sortascending"));
+                Assert.Equal(column.Header, sorted.Content);
+                Assert.Empty(HeadersCutShort(window));
+            }
+
+            window.Close();
+            Assert.All(app.ViewModel.Settings.Columns, column => Assert.Equal(declared[column.Name].IsStar ? 0 : declared[column.Name].Value, column.Width));
         });
 
         [Fact]
