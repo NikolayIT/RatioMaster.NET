@@ -15,6 +15,7 @@ namespace RatioMaster.Core.Tracker
             this.Incomplete = incomplete;
         }
 
+        /// <summary>Gets why the tracker refused the scrape, or null when it did not.</summary>
         public string? FailureReason { get; }
 
         /// <summary>Gets the seeders.</summary>
@@ -25,14 +26,13 @@ namespace RatioMaster.Core.Tracker
         /// <summary>Gets the leechers.</summary>
         public int? Incomplete { get; }
 
-        public bool HasFailure => !string.IsNullOrEmpty(this.FailureReason);
+        public bool HasFailure => this.FailureReason is not null;
 
         public static ScrapeResponse Parse(BencodeDictionary dictionary, ReadOnlySpan<byte> infoHash)
         {
             ArgumentNullException.ThrowIfNull(dictionary);
 
-            var failure = dictionary.GetDisplayText("failure reason");
-            if (failure is not null)
+            if (AnnounceResponse.FailureReasonOf(dictionary) is { } failure)
             {
                 return new ScrapeResponse(failure, null, null, null);
             }

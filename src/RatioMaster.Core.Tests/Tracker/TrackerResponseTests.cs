@@ -188,6 +188,23 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Equal("torrent not registered", announce.FailureReason);
         }
 
+        /// <summary>It passed for a normal answer.</summary>
+        [Theory]
+        [InlineData("")]
+        [InlineData(" \n")]
+        public void ARefusalWithoutAReasonIsStillOne(string reason)
+        {
+            var dictionary = new BencodeDictionary().Set("failure reason", reason);
+
+            var announce = AnnounceResponse.Parse(dictionary);
+            var scrape = ScrapeResponse.Parse(dictionary, new byte[20]);
+
+            Assert.True(announce.HasFailure);
+            Assert.True(scrape.HasFailure);
+            Assert.Equal("failure reason: \"\"", announce.FailureReason);
+            Assert.Equal("failure reason: \"\"", scrape.FailureReason);
+        }
+
         [Fact]
         public void ParsesCompactPeers()
         {

@@ -14,7 +14,7 @@ namespace RatioMaster.Core.Tracker
 
         private AnnounceResponse(BencodeDictionary dictionary)
         {
-            this.FailureReason = dictionary.GetDisplayText("failure reason");
+            this.FailureReason = FailureReasonOf(dictionary);
             this.WarningMessage = dictionary.GetDisplayText("warning message");
             this.Interval = dictionary.GetCount("interval");
             this.MinInterval = dictionary.GetCount("min interval") ?? dictionary.GetCount("min_interval");
@@ -32,6 +32,7 @@ namespace RatioMaster.Core.Tracker
             ];
         }
 
+        /// <summary>Gets why the tracker refused the announce, or null when it did not.</summary>
         public string? FailureReason { get; }
 
         public string? WarningMessage { get; }
@@ -55,13 +56,19 @@ namespace RatioMaster.Core.Tracker
         /// <summary>Gets what else is in the answer, as "key: value".</summary>
         public IReadOnlyList<string> ExtraValues { get; }
 
-        public bool HasFailure => !string.IsNullOrEmpty(this.FailureReason);
+        public bool HasFailure => this.FailureReason is not null;
 
         public static AnnounceResponse Parse(BencodeDictionary dictionary)
         {
             ArgumentNullException.ThrowIfNull(dictionary);
             return new AnnounceResponse(dictionary);
         }
+
+        /// <summary>Gets the reason of a refusal, or null when it is none. One without words is still one, as in the clients.</summary>
+        internal static string? FailureReasonOf(BencodeDictionary dictionary) =>
+            dictionary.GetDisplayText("failure reason") is not { } reason ? null
+            : string.IsNullOrWhiteSpace(reason) ? "failure reason: \"\""
+            : reason;
 
         private static List<TrackerPeer> ParsePeers(BencodeDictionary dictionary)
         {
