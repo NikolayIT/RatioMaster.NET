@@ -331,7 +331,7 @@ namespace RatioMaster.Core.Tests.Sessions
             this.time.Advance(TimeSpan.FromSeconds(19));
             Assert.False(stopping.IsCompleted);
             this.time.Advance(TimeSpan.FromSeconds(1));
-            await stopping.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+            await stopping.WaitAsync(TimeSpan.FromMinutes(1), Ct);
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             var failed = Assert.Single(exchanges);

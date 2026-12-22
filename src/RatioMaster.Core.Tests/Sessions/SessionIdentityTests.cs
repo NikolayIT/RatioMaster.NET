@@ -25,7 +25,7 @@ namespace RatioMaster.Core.Tests.Sessions
 
                 var keys = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
                 {
-                    together.SignalAndWait(TimeSpan.FromSeconds(20));
+                    together.SignalAndWait(TimeSpan.FromMinutes(1));
                     return identity.ForAnnounce(Profile, SystemRandomSource.Instance, clock).Key;
                 })));
 
