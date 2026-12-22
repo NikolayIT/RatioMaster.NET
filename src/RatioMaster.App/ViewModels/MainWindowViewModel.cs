@@ -4,6 +4,7 @@ namespace RatioMaster.App.ViewModels
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
     using System.Collections.Specialized;
+    using System.Diagnostics;
     using System.Globalization;
     using System.IO;
     using System.Linq;
@@ -323,9 +324,8 @@ namespace RatioMaster.App.ViewModels
         public async Task ShutdownAsync(TimeSpan timeout)
         {
             this.timer.Stop();
-            this.SaveLastSession();
-            this.SaveSettings();
 
+            // Before the files, as in ShutdownNow.
             using var cts = new CancellationTokenSource(timeout);
             var stops = this.Torrents.Select(async t =>
             {
@@ -338,7 +338,10 @@ namespace RatioMaster.App.ViewModels
                 {
                     // Never block quitting on a stubborn tracker.
                 }
-            });
+            }).ToList();
+
+            this.SaveLastSession();
+            this.SaveSettings();
 
             try
             {
@@ -364,11 +367,17 @@ namespace RatioMaster.App.ViewModels
         public void ShutdownNow(TimeSpan timeout)
         {
             this.timer.Stop();
+
+            // The trackers first: the system waits only a few seconds, and when it ends all programs at once the disk can be
+            // so busy that writing the files takes as long.
+            var started = Stopwatch.GetTimestamp();
+            Task[] stops = [.. this.Torrents.Select(t => t.StopInBackgroundAsync()), .. this.removals];
             this.SaveLastSession();
             this.SaveSettings();
             try
             {
-                Task.WaitAll([.. this.Torrents.Select(t => t.StopInBackgroundAsync()), .. this.removals], timeout);
+                var left = timeout - Stopwatch.GetElapsedTime(started);
+                Task.WaitAll(stops, left > TimeSpan.Zero ? left : TimeSpan.Zero);
             }
             catch (AggregateException)
             {

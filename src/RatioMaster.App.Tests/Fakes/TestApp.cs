@@ -33,6 +33,9 @@ namespace RatioMaster.App.Tests.Fakes
 
         public SettingsStore Store { get; }
 
+        /// <summary>Gets or sets what happens before the settings are saved (a slow disk).</summary>
+        public Action? BeforeSaving { get; set; }
+
         public string LastSessionFile => Path.Combine(this.Folder, "config", AppPaths.LastSessionFileName);
 
         public FakeTrackerClient Tracker { get; } = new();
@@ -121,7 +124,7 @@ namespace RatioMaster.App.Tests.Fakes
                 new DeterministicRandomSource(1));
             return new MainWindowViewModel(
                 factory,
-                this.Store,
+                new StoreOnDisk(this),
                 this.Dialogs,
                 this.Files,
                 this.Clipboard,
@@ -130,6 +133,21 @@ namespace RatioMaster.App.Tests.Fakes
                 new AvaloniaDispatcher(),
                 new FakeLocalIpProvider(),
                 new UpdateChecker(new HttpClient(this.UpdateServer)));
+        }
+
+        private sealed class StoreOnDisk(TestApp app) : ISettingsStore
+        {
+            public string FilePath => app.Store.FilePath;
+
+            public string? LoadError => app.Store.LoadError;
+
+            public AppSettings Load() => app.Store.Load();
+
+            public void Save(AppSettings settings)
+            {
+                app.BeforeSaving?.Invoke();
+                app.Store.Save(settings);
+            }
         }
     }
 }

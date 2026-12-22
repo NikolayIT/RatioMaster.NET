@@ -28,6 +28,35 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(3, SessionFile.Load(app.LastSessionFile).Torrents.Count);
         });
 
+        /// <summary>The disk is busy when the system ends all programs, and the system does not wait for long.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public Task TheTorrentsSayGoodbyeBeforeTheFilesAreWritten(bool bySystem) => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
+
+            var saidGoodbye = false;
+            app.BeforeSaving = () =>
+            {
+                saidGoodbye = SpinWait.SpinUntil(() => app.Tracker.Announces.Any(a => a.Event == TrackerEvent.Stopped), TimeSpan.FromSeconds(10));
+            };
+
+            if (bySystem)
+            {
+                app.ViewModel.ShutdownNow(TimeSpan.FromSeconds(10));
+            }
+            else
+            {
+                await app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
+            }
+
+            Assert.True(saidGoodbye);
+        });
+
         [Fact]
         public Task ATrackerThatDoesNotAnswerDoesNotHoldUpTheSystem() => UiThread.Run(async () =>
         {
@@ -38,12 +67,16 @@ namespace RatioMaster.App.Tests.ViewModels
             torrent.Start();
             await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
 
+            // Without a limit on the time this takes, which the disk has a say in: what counts is that the tracker has not.
+            using var patience = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+            using var answer = patience.Token.Register(() => release.TrySetResult());
             var time = Stopwatch.StartNew();
             app.ViewModel.ShutdownNow(TimeSpan.FromMilliseconds(300));
 
-            Assert.InRange(time.ElapsedMilliseconds, 250, 5000);
+            Assert.False(release.Task.IsCompleted);
+            Assert.True(time.ElapsedMilliseconds >= 250);
             Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
-            release.SetResult();
+            release.TrySetResult();
         });
 
         [Fact]
