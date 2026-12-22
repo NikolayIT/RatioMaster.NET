@@ -336,8 +336,8 @@ namespace RatioMaster.App.ViewModels
             CustomKey = NullIfBlank(this.Key),
             CustomPort = this.Port is { } port ? ToWhole(port).ToString(CultureInfo.InvariantCulture) : null,
             CustomNumWant = this.NumWant is { } numWant ? ToWhole(numWant).ToString(CultureInfo.InvariantCulture) : null,
-            UploadRateBytes = (long)(Math.Clamp(this.UploadKb ?? 0, 0, MaxNumber) * 1024m),
-            DownloadRateBytes = (long)(Math.Clamp(this.DownloadKb ?? 0, 0, MaxNumber) * 1024m),
+            UploadRateBytes = ToBytes(Math.Clamp(this.UploadKb ?? 0, 0, MaxNumber)),
+            DownloadRateBytes = ToBytes(Math.Clamp(this.DownloadKb ?? 0, 0, MaxNumber)),
             UploadRandomEnabled = this.UploadRandomEnabled,
             UploadRandomMinKb = ToWhole(this.UploadRandomMinKb),
             UploadRandomMaxKb = ToWhole(this.UploadRandomMaxKb),
@@ -368,6 +368,12 @@ namespace RatioMaster.App.ViewModels
                 Password = this.ProxyPassword,
             },
         };
+
+        /// <summary>
+        /// Gets a speed in bytes per second. The boxes show six decimals of it in kilobytes, which is a little less than it is:
+        /// cutting the bytes off would make it one lower each time what they show is typed in again, and 0 in the end.
+        /// </summary>
+        internal static long ToBytes(decimal kilobytes) => (long)Math.Round(kilobytes * 1024m);
 
         /// <summary>Tells the form and the commands when a change made the settings valid or invalid.</summary>
         protected override void OnPropertyChanged(PropertyChangedEventArgs e)

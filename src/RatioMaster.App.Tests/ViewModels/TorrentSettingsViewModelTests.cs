@@ -2,6 +2,7 @@ namespace RatioMaster.App.Tests.ViewModels
 {
     using System.Globalization;
 
+    using RatioMaster.App.Converters;
     using RatioMaster.App.ViewModels;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.MemoryScan;
@@ -335,6 +336,22 @@ namespace RatioMaster.App.Tests.ViewModels
 
             editor.PeerId = string.Empty;
             Assert.Null(editor.PeerIdWarning);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(1023)]
+        [InlineData(1025)]
+        [InlineData(123_456_789)]
+        public void ASpeedIsTheSameAfterItsTextWasTypedInAgain(long bytes)
+        {
+            var editor = CreateEditor(new TorrentSettings { UploadRateBytes = bytes, DownloadRateBytes = bytes });
+            Assert.True(NumberText.TryParse(NumberText.Format(editor.UploadKb!.Value), out var typed));
+
+            editor.UploadKb = editor.DownloadKb = typed;
+
+            Assert.Equal(bytes, editor.ToSettings().UploadRateBytes);
+            Assert.Equal(bytes, editor.ToSettings().DownloadRateBytes);
         }
 
         [Fact]

@@ -319,13 +319,13 @@ namespace RatioMaster.App.ViewModels
             var settings = this.settings;
             if (uploadKb is { } up)
             {
-                settings = settings with { UploadRateBytes = (long)(up * 1024) };
+                settings = settings with { UploadRateBytes = TorrentSettingsViewModel.ToBytes(up) };
                 this.Settings.UploadKb = up;
             }
 
             if (downloadKb is { } down)
             {
-                settings = settings with { DownloadRateBytes = (long)(down * 1024) };
+                settings = settings with { DownloadRateBytes = TorrentSettingsViewModel.ToBytes(down) };
                 this.Settings.DownloadKb = down;
             }
 
