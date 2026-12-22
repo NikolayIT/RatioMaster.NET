@@ -15,7 +15,7 @@ namespace RatioMaster.App.Services
     {
         /// <summary>
         /// Reads the files that can be read, and says what is wrong with each of the others. Only what is wanted of each one is
-        /// kept: a large torrent has megabytes of hashes, and a folder can have thousands of them.
+        /// kept: a torrent can have thousands of files in it, and a folder thousands of torrents.
         /// </summary>
         public static Task<(List<T> Torrents, List<string> Problems)> ReadAsync<T>(IReadOnlyList<string> paths, Func<TorrentFile, T> select) => Task.Run(() =>
         {

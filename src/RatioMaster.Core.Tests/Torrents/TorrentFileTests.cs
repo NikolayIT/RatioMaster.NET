@@ -70,7 +70,7 @@ namespace RatioMaster.Core.Tests.Torrents
             var torrent = TorrentFile.Parse(data);
 
             Assert.Equal(SHA1.HashData(infoBytes), torrent.InfoHash.ToArray());
-            Assert.NotEqual(SHA1.HashData(torrent.Info.ToBytes()), torrent.InfoHash.ToArray());
+            Assert.NotEqual(SHA1.HashData(BencodeParser.ParseDictionary(data).GetDictionary("info")!.ToBytes()), torrent.InfoHash.ToArray());
             Assert.Equal("abc", torrent.Name);
             Assert.Equal(5, torrent.TotalLength);
         }

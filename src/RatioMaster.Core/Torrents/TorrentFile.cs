@@ -25,9 +25,8 @@ namespace RatioMaster.Core.Torrents
             long pieceLength,
             int pieceCount)
         {
+            // Neither of the dictionaries is kept: a large torrent has megabytes of hashes in them, and nobody needs those.
             this.Path = path;
-            this.Root = root;
-            this.Info = info;
             this.infoHash = infoHash;
             this.InfoHashHex = Convert.ToHexString(infoHash);
             this.Announce = announce;
@@ -50,10 +49,6 @@ namespace RatioMaster.Core.Torrents
 
         /// <summary>Gets the local path the file was loaded from, when known.</summary>
         public string? Path { get; }
-
-        public BencodeDictionary Root { get; }
-
-        public BencodeDictionary Info { get; }
 
         /// <summary>Gets SHA-1 of the raw "info" bytes exactly as they appear in the file.</summary>
         public ReadOnlySpan<byte> InfoHash => this.infoHash;
