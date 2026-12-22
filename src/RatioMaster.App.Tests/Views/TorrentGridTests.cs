@@ -106,6 +106,35 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        [Fact]
+        public Task ATorrentTheFilterHidesIsNotSelected() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            var window = Show(app.ViewModel);
+            Assert.Same(torrent, app.ViewModel.SelectedTorrent);
+
+            app.ViewModel.Filter = TorrentFilter.Running;
+            Dispatcher.UIThread.RunJobs();
+            AssertNothingSelected("the filter");
+
+            await app.AddAsync("two.iso");
+            Dispatcher.UIThread.RunJobs();
+            AssertNothingSelected("adding one");
+
+            app.ViewModel.Filter = TorrentFilter.All;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, app.ViewModel.TorrentsView.Count);
+            window.Close();
+
+            void AssertNothingSelected(string after)
+            {
+                Assert.True(app.ViewModel.SelectedTorrent is null, $"{app.ViewModel.SelectedTorrent?.DisplayName} is selected after {after}.");
+                Assert.False(app.ViewModel.RemoveSelectedCommand.CanExecute(null));
+                Assert.False(app.ViewModel.StartSelectedCommand.CanExecute(null));
+            }
+        });
+
         private static IEnumerable<object?> HeadersCutShort(MainWindow window) =>
             window.GetVisualDescendants().OfType<DataGridColumnHeader>()
                 .Where(header => header.IsVisible && header.GetVisualDescendants().OfType<TextBlock>().Any(t => t.TextLayout.TextLines.Any(line => line.HasCollapsed)))

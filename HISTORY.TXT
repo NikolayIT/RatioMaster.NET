@@ -113,6 +113,7 @@
 - Global: A filter on the log does not keep lines on the screen that are too old to be in the log any more
 - Global: Clearing the log also clears the lines of the last second, which came back
 - Global: The log does not say that nothing was logged when only no line matches the filter
+- Global: A torrent that is added while the filter hides it is not selected any more, as "Remove" and the other commands worked on it unseen
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

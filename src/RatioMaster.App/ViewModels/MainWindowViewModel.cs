@@ -199,6 +199,9 @@ namespace RatioMaster.App.ViewModels
 
         public AppSettings Settings => this.settings;
 
+        /// <summary>Gets the torrents the filter lets through. Only one of them may be selected, as that is what the commands work on.</summary>
+        private IEnumerable<TorrentItemViewModel> Shown => this.TorrentsView.OfType<TorrentItemViewModel>();
+
         private bool CanShowAbout => !this.ending;
 
         private IReadOnlyList<TorrentItemViewModel> Targets =>
@@ -301,7 +304,7 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.ReportAlreadyInList(skipped);
-            this.SelectedTorrent ??= this.Torrents.LastOrDefault();
+            this.SelectedTorrent ??= this.Shown.LastOrDefault();
         }
 
         /// <summary>
@@ -814,7 +817,7 @@ namespace RatioMaster.App.ViewModels
 
             this.ReportProblems(Strings.CouldNotAddTorrent, problems);
             this.ReportAlreadyInList(skipped);
-            this.SelectedTorrent ??= this.Torrents.LastOrDefault();
+            this.SelectedTorrent ??= this.Shown.LastOrDefault();
         }
 
         /// <summary>
@@ -961,7 +964,7 @@ namespace RatioMaster.App.ViewModels
                 // The list selects the row after a removed one by itself.
                 if (this.SelectedTorrent is { } selected && targets.Contains(selected))
                 {
-                    this.SelectedTorrent = this.Torrents.FirstOrDefault();
+                    this.SelectedTorrent = this.Shown.FirstOrDefault();
                 }
             }
             finally
@@ -1218,7 +1221,7 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.ReportAlreadyInList(skipped);
-            this.SelectedTorrent ??= this.Torrents.FirstOrDefault();
+            this.SelectedTorrent ??= this.Shown.FirstOrDefault();
 
             if (missing > 0)
             {
