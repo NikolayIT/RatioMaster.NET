@@ -597,7 +597,9 @@ namespace RatioMaster.App.ViewModels
             }
 
             // One of those out of reach was added by hand: it would come back a second time with the next start.
-            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => string.Equals(t.Descriptor.FilePath, entry.TorrentPath, StringComparison.OrdinalIgnoreCase)));
+            // On Linux, a.torrent and A.torrent are two files.
+            var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => string.Equals(t.Descriptor.FilePath, entry.TorrentPath, comparison)));
 
             this.OnPropertyChanged(nameof(this.HasTorrents));
             this.SaveSessionCommand.NotifyCanExecuteChanged();

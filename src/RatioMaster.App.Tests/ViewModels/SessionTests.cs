@@ -107,6 +107,23 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task OnlyLinuxTellsPathsApartByTheirCase() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var path = Path.Combine(app.Folder, "drive", "Film.torrent");
+            var other = Path.Combine(app.Folder, "drive", "film.torrent");
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [new SessionEntry { Name = "Film", TorrentPath = path }] });
+            await app.ViewModel.InitializeAsync();
+            Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
+            File.Move(app.WriteTorrent("film.iso"), other);
+
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            await app.ViewModel.AddTorrentsAsync([other], forceDialog: false);
+
+            Assert.Equal(OperatingSystem.IsLinux() ? [other, path] : [other], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TorrentPath));
+        });
+
+        [Fact]
         public Task ALastSessionThatCannotBeReadIsKeptAside() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
