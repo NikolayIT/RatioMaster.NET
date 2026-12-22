@@ -4,8 +4,10 @@ namespace RatioMaster.App.Tests.ViewModels
 
     using RatioMaster.App.ViewModels;
     using RatioMaster.Core.Clients;
+    using RatioMaster.Core.MemoryScan;
     using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Tests.Fakes;
 
     public sealed class TorrentSettingsViewModelTests
     {
@@ -291,6 +293,22 @@ namespace RatioMaster.App.Tests.ViewModels
             editor.IsRunning = true;
             Assert.False(editor.CanEditIdentity);
             Assert.False(editor.CanRegenerateIdentity);
+        }
+
+        [Fact]
+        public async Task RegenerateGivesTheValuesOfTheClientThatIsShown()
+        {
+            var scanner = new FakeProcessMemoryScanner([], canOpen: false);
+            var catalog = ClientProfileCatalog.Load();
+            var factory = new TorrentSessionFactory(catalog, new FakeTrackerClient(), new ClientValueScanner(scanner), new FakeLocalIpProvider(), new DeterministicRandomSource(1));
+            var editor = new TorrentSettingsViewModel(catalog, factory) { ClientFamily = "uTorrent" };
+            await editor.RegenerateIdentityCommand.ExecuteAsync(null);
+            Assert.StartsWith("-UT", editor.PeerId, StringComparison.Ordinal);
+
+            // Another client is picked while the memory of the first one is searched, which can take seconds.
+            scanner.Opening = () => editor.ClientFamily = "qBittorrent";
+            await editor.RegenerateIdentityCommand.ExecuteAsync(null);
+            Assert.StartsWith("-qB", editor.PeerId, StringComparison.Ordinal);
         }
 
         private static TorrentSettingsViewModel CreateEditor(TorrentSettings? settings = null) => new(ClientProfileCatalog.Load(), settings: settings);

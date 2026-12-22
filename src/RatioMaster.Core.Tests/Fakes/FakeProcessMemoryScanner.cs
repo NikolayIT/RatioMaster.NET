@@ -16,9 +16,13 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets how many times the client's process was looked for.</summary>
         public int Opens { get; private set; }
 
+        /// <summary>Gets or sets what happens while the client's process is looked for.</summary>
+        public Action? Opening { get; set; }
+
         public ProcessMemorySession? Open(string processName)
         {
             this.Opens++;
+            this.Opening?.Invoke();
             return this.CanOpen ? new Session(memory, this.Unmapped) : null;
         }
 

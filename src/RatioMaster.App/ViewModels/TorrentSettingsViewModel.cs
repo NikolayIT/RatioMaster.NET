@@ -452,8 +452,14 @@ namespace RatioMaster.App.ViewModels
             this.IdentityStatus = Strings.IdentityGenerating;
             try
             {
-                var settings = this.ToSettings() with { IdentityMode = IdentityMode.Automatic };
-                var identity = await Task.Run(() => this.factory.CreateIdentity(settings));
+                TorrentSettings settings;
+                ClientIdentity identity;
+                do
+                {
+                    settings = this.ToSettings() with { IdentityMode = IdentityMode.Automatic };
+                    identity = await Task.Run(() => this.factory.CreateIdentity(settings));
+                }
+                while (this.ClientName != settings.ClientName); // another one was picked while it searched
 
                 this.PeerId = identity.PeerId;
                 this.Key = identity.Key;
