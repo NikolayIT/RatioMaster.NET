@@ -379,6 +379,19 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
+        /// <summary>
+        /// Sees to it that nothing begins any more, and no dialog opens. Called when quitting before the window is hidden, as
+        /// that ends the dialog that is open, and what waited for its answer goes on at once.
+        /// </summary>
+        public void BeginEnding()
+        {
+            this.timer.Stop();
+            this.ending = true;
+            this.UpdateCommands();
+            this.ShowAboutCommand.NotifyCanExecuteChanged();
+            this.OpenSettingsCommand.NotifyCanExecuteChanged();
+        }
+
         /// <summary>Stops every torrent (sending the stopped announce) and persists state. Called when quitting.</summary>
         public async Task ShutdownAsync(TimeSpan timeout)
         {
@@ -573,15 +586,6 @@ namespace RatioMaster.App.ViewModels
         {
             this.secondsSinceLocalIp = 0;
             this.LocalIpText = await Task.Run(async () => await this.localIp.GetLocalIpAsync());
-        }
-
-        private void BeginEnding()
-        {
-            this.timer.Stop();
-            this.ending = true;
-            this.UpdateCommands();
-            this.ShowAboutCommand.NotifyCanExecuteChanged();
-            this.OpenSettingsCommand.NotifyCanExecuteChanged();
         }
 
         private string BuildTrayToolTip(int running, long up, long down)

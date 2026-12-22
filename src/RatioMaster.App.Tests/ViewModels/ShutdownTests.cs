@@ -127,6 +127,19 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Empty(app.Dialogs.Messages);
         });
 
+        /// <summary>The window is hidden, which ends the dialog, and the question about the session came up in its place.</summary>
+        [Fact]
+        public Task TheDialogThatEndsWithTheProgramIsTheLast() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            app.Dialogs.OnShow = _ => app.ViewModel.BeginEnding();
+
+            await app.ViewModel.OpenFilesAsync([app.WriteTorrent("one.iso"), Path.Combine(app.Folder, "a.session")]);
+
+            Assert.Single(app.Dialogs.Shown);
+            Assert.Empty(app.Dialogs.Messages);
+        });
+
         [Fact]
         public Task ExitStopsTheTorrentsAndSavesWhereTheyGotTo() => UiThread.Run(async () =>
         {

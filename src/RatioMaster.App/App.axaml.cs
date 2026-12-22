@@ -326,6 +326,7 @@ namespace RatioMaster.App
             if (this.mainViewModel is { } viewModel)
             {
                 // The torrents may need a few seconds to say goodbye; nobody has to look at that.
+                viewModel.BeginEnding();
                 this.services?.GetRequiredService<IMainWindowProvider>().Window?.Hide();
                 try
                 {
