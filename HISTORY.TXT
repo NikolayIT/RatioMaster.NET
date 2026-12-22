@@ -68,6 +68,7 @@
 - RM: A torrent that starts right after the last one on its port has stopped always gets the port. Windows can take a few milliseconds to free one, and the torrent then ran without answering incoming peers
 - Global: A torrent shows 100% only when it is complete. 99.95% was rounded up, so a large torrent stood at 100% for a while and was still downloading
 - Global: The Tracker tab shows the whole time also in regional formats with AM and PM, which were cut off
+- Global: The filter box of the log has room for what is typed into it. It was as wide as the word "Filter"
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---
