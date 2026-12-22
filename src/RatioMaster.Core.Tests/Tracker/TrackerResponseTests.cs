@@ -225,19 +225,36 @@ namespace RatioMaster.Core.Tests.Tracker
         }
 
         [Fact]
-        public void CollectsExtraKeysForLogging()
+        public void CollectsTheOtherValuesForLogging()
         {
             var body = new BencodeDictionary()
                 .Set("interval", 1800)
                 .Set("min interval", 900)
                 .Set("tracker id", "abc")
+                .Set("peers", "123456")
                 .ToBytes();
             var announce = AnnounceResponse.Parse(TrackerResponse.Parse(Http(string.Empty, body)).Dictionary!);
 
             Assert.Equal(900, announce.MinInterval);
             Assert.Equal("abc", announce.TrackerId);
-            Assert.True(announce.ExtraKeys.ContainsKey("interval"));
-            Assert.False(announce.ExtraKeys.ContainsKey("peers"));
+            Assert.Equal(["interval: 1800", "min interval: 900", "tracker id: abc"], announce.ExtraValues);
+        }
+
+        /// <summary>Each of them becomes a line of the log, and an answer has room for a hundred thousand.</summary>
+        [Fact]
+        public void DoesNotCollectMoreValuesThanAreWorthReading()
+        {
+            var dictionary = new BencodeDictionary().Set("\n" + new string('k', 100_000), 1);
+            for (var i = 0; i < 1000; i++)
+            {
+                dictionary.Set("x" + i, i);
+            }
+
+            var values = AnnounceResponse.Parse(dictionary).ExtraValues;
+
+            Assert.Equal(50, values.Count);
+            Assert.StartsWith(" kkk", values[0], StringComparison.Ordinal);
+            Assert.InRange(values[0].Length, 1000, 1010);
         }
 
         [Fact]

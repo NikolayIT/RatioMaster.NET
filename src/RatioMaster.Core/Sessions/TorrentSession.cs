@@ -913,9 +913,9 @@ namespace RatioMaster.Core.Sessions
                 this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogTrackerWarning, warning));
             }
 
-            foreach (var (key, value) in response.ExtraKeys)
+            foreach (var value in response.ExtraValues)
             {
-                this.Log(LogLevel.Info, $"{key}: {value}");
+                this.Log(LogLevel.Info, value);
             }
 
             if (response.Interval is { } interval)

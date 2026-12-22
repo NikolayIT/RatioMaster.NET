@@ -2,12 +2,16 @@ namespace RatioMaster.Core.Tracker
 {
     using System.Buffers.Binary;
     using System.Net;
+    using System.Text;
 
     using RatioMaster.Core.Bencode;
 
     /// <summary>The interpreted content of a tracker announce response.</summary>
     public sealed class AnnounceResponse
     {
+        /// <summary>The most values that are logged one by one; trackers send about ten.</summary>
+        private const int MaxExtraValues = 50;
+
         private AnnounceResponse(BencodeDictionary dictionary)
         {
             this.FailureReason = dictionary.GetDisplayText("failure reason");
@@ -19,9 +23,13 @@ namespace RatioMaster.Core.Tracker
             this.Downloaded = dictionary.GetCount("downloaded");
             this.TrackerId = dictionary.GetLatin1Text("tracker id");
             this.Peers = ParsePeers(dictionary);
-            this.ExtraKeys = dictionary.Keys
-                .Where(k => k is not ("failure reason" or "warning message" or "peers" or "peers6"))
-                .ToDictionary(k => k, k => BencodeDictionary.DisplayText(dictionary[k]), StringComparer.Ordinal);
+            this.ExtraValues =
+            [
+                .. dictionary
+                    .Where(p => p.Key is not ("failure reason" or "warning message" or "peers" or "peers6"))
+                    .Take(MaxExtraValues)
+                    .Select(p => BencodeDictionary.DisplayText(new BencodeString(Encoding.Latin1.GetBytes(p.Key))) + ": " + BencodeDictionary.DisplayText(p.Value)),
+            ];
         }
 
         public string? FailureReason { get; }
@@ -44,7 +52,8 @@ namespace RatioMaster.Core.Tracker
 
         public IReadOnlyList<TrackerPeer> Peers { get; }
 
-        public IReadOnlyDictionary<string, string> ExtraKeys { get; }
+        /// <summary>Gets what else is in the answer, as "key: value".</summary>
+        public IReadOnlyList<string> ExtraValues { get; }
 
         public bool HasFailure => !string.IsNullOrEmpty(this.FailureReason);
 
