@@ -126,6 +126,10 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
+  <Style Selector="Border.toolbar.icons-only Button.toolbar TextBlock">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
   <Style Selector="PathIcon.toolbar">
     <Setter Property="Width" Value="16" />
     <Setter Property="Height" Value="16" />

@@ -36,6 +36,9 @@ namespace RatioMaster.App.Views
         private MainWindowViewModel? viewModel;
         private double detailsPaneHeight = 300;
 
+        /// <summary>What the buttons of the toolbar need with their texts.</summary>
+        private double toolbarButtonsWidth;
+
         /// <summary>What the window goes back to when it is neither minimized nor maximized.</summary>
         private PixelPoint? normalPosition;
         private Size? normalSize;
@@ -70,6 +73,8 @@ namespace RatioMaster.App.Views
             this.TorrentGrid.Sorting += this.OnGridSorting;
             this.DetailsSplitter.DragCompleted += this.OnDetailsSplitterDragCompleted;
             this.ContentGrid.SizeChanged += (_, _) => this.ApplyDetailsPaneHeight();
+            this.Toolbar.SizeChanged += (_, _) => this.FitToolbar();
+            this.FilterBox.SizeChanged += (_, _) => this.FitToolbar();
             this.SearchBox.KeyDown += this.OnSearchBoxKeyDown;
             this.DataContextChanged += this.OnDataContextChanged;
             this.PropertyChanged += this.OnWindowPropertyChanged;
@@ -82,6 +87,8 @@ namespace RatioMaster.App.Views
         private MainWindowViewModel? ViewModel => this.viewModel;
 
         private RowDefinition DetailsRow => this.ContentGrid.RowDefinitions[2];
+
+        private ColumnDefinition SearchColumn => this.ToolbarGrid.ColumnDefinitions[3];
 
         private DataGridColumn NameColumn => this.TorrentGrid.Columns[0];
 
@@ -235,6 +242,24 @@ namespace RatioMaster.App.Views
                 sorts.Clear();
                 e.Handled = true;
             }
+        }
+
+        // ---- Toolbar ----------------------------------------------------------
+
+        /// <summary>
+        /// Shows the buttons without their texts where there is no room for all of the toolbar. The tooltips still say what
+        /// each of them does, and screen readers know their names.
+        /// </summary>
+        private void FitToolbar()
+        {
+            const string iconsOnly = "icons-only";
+            if (!this.Toolbar.Classes.Contains(iconsOnly))
+            {
+                this.toolbarButtonsWidth = this.ToolbarButtons.DesiredSize.Width;
+            }
+
+            var needed = this.toolbarButtonsWidth + this.FilterBox.DesiredSize.Width + this.SearchColumn.MaxWidth + this.ToolbarEnd.DesiredSize.Width;
+            this.Toolbar.Classes.Set(iconsOnly, needed > this.ToolbarGrid.Bounds.Width);
         }
 
         // ---- Details pane -----------------------------------------------------
