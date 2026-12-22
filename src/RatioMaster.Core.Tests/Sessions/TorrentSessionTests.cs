@@ -1282,6 +1282,28 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Fact]
+        public async Task IsStartingFromTheMomentItIsStarted()
+        {
+            var release = new TaskCompletionSource();
+            var (session, _) = this.Create(QuietSettings(), configureTracker: t => t.BeforeAnswer = (_, _) => release.Task);
+
+            for (var run = 1; run <= 2; run++)
+            {
+                session.Start();
+                var stats = session.Snapshot;
+                Assert.Equal(TorrentSessionState.Starting, stats.State);
+                Assert.Equal(0, stats.FinishedPercent);
+                Assert.Equal(session.Descriptor.TotalLength, stats.Left);
+
+                release.TrySetResult();
+                await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+                await this.TickAsync(session, 2);
+                await session.StopAsync();
+                release = new TaskCompletionSource();
+            }
+        }
+
+        [Fact]
         public async Task CanBeStartedAgainAfterStoppingOnItsOwn()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 1 } };

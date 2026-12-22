@@ -34,6 +34,7 @@
 - Global: Delete in a text box deletes text. It asked to remove the selected torrent, in the search box, the settings and everywhere else, and left the text as it was
 - Global: The program no longer keeps the computer from shutting down, restarting or signing out (issue #58). It refused to be closed, and with "Close to tray" on it hid its window instead of ending. It now stops the torrents, waits for their stopped announces for 3 seconds at most, saves the session and lets the system go on. Thanks to elgegeto, who proposed a fix as well
 - Global: Built with Avalonia 12.1.6 and .NET 10.0.16, which has four months of security fixes
+- RM: A torrent is shown as starting from the moment it is started, with the progress it has. When many were started at once, those whose turn had not come yet looked idle and 100% complete, and could be started a second time, which left the first run going with nothing to stop it
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

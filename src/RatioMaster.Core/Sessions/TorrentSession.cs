@@ -234,6 +234,9 @@ namespace RatioMaster.Core.Sessions
                     return;
                 }
 
+                // Now and not only when a thread gets to the loop, which can take a while when many torrents are started at
+                // once: until then this one would look idle, and complete, as there would be nothing left to download.
+                this.BeginRun();
                 var cts = new CancellationTokenSource();
                 this.loopCts = cts;
                 this.loop = Task.Run(() => this.RunAsync(cts.Token));
@@ -311,33 +314,10 @@ namespace RatioMaster.Core.Sessions
         {
             lock (this.gate)
             {
-                this.uploaded = 0;
-                this.downloaded = 0;
-                this.totalRunningSeconds = 0;
-                this.elapsedInInterval = 0;
-                this.haveInitialPeers = false;
-                this.shouldStop = false;
-                this.forceUpdate = false;
-                this.seeders = null;
-                this.leechers = null;
-                this.leechersIncludeUs = false;
-                this.knownAsLeecher = false;
-                this.stopReason = null;
-                this.currentUploadRate = this.settings.UploadRateBytes;
-                this.currentDownloadRate = this.settings.DownloadRateBytes;
-                this.uploadRandomEnabled = this.settings.UploadRandomEnabled;
-                this.uploadSpeed = 0;
-                this.downloadSpeed = 0;
-                this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
-                this.lastAnnounceEndedAt = this.clock.Now;
-                this.InitializeSizeFromFinishedPercent();
-
-                // A torrent that starts complete was completed before, so it never sends completed, as in libtorrent.
-                this.startedSent = false;
-                this.completedSent = this.seedMode;
+                this.BeginRun();
             }
 
-            this.SetState(TorrentSessionState.Starting);
+            this.StateChanged?.Invoke(this, TorrentSessionState.Starting);
             if (TrackerUrl.Validate(this.descriptor.TrackerUrl) is { } problem)
             {
                 await this.StopWithReasonAsync(problem, isError: true).ConfigureAwait(false);
@@ -468,6 +448,36 @@ namespace RatioMaster.Core.Sessions
 
                 await this.CloseListenerAsync().ConfigureAwait(false);
             }
+        }
+
+        /// <summary>Clears what the run before has left. Called under <see cref="gate"/>.</summary>
+        private void BeginRun()
+        {
+            this.state = TorrentSessionState.Starting;
+            this.uploaded = 0;
+            this.downloaded = 0;
+            this.totalRunningSeconds = 0;
+            this.elapsedInInterval = 0;
+            this.haveInitialPeers = false;
+            this.shouldStop = false;
+            this.forceUpdate = false;
+            this.seeders = null;
+            this.leechers = null;
+            this.leechersIncludeUs = false;
+            this.knownAsLeecher = false;
+            this.stopReason = null;
+            this.currentUploadRate = this.settings.UploadRateBytes;
+            this.currentDownloadRate = this.settings.DownloadRateBytes;
+            this.uploadRandomEnabled = this.settings.UploadRandomEnabled;
+            this.uploadSpeed = 0;
+            this.downloadSpeed = 0;
+            this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
+            this.lastAnnounceEndedAt = this.clock.Now;
+            this.InitializeSizeFromFinishedPercent();
+
+            // A torrent that starts complete was completed before, so it never sends completed, as in libtorrent.
+            this.startedSent = false;
+            this.completedSent = this.seedMode;
         }
 
         private void InitializeSizeFromFinishedPercent()
