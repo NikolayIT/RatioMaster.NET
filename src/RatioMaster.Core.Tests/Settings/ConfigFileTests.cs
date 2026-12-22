@@ -63,18 +63,24 @@ namespace RatioMaster.Core.Tests.Settings
         public async Task AFileAnotherProgramReadsForAMomentIsWaitedFor()
         {
             var store = new SettingsStore(this.Write("settings.json", """{ "theme": "Dark" }"""));
-            var lockFile = new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-            var release = Task.Run(
-                async () =>
-                {
-                    await Task.Delay(300);
-                    await lockFile.DisposeAsync();
-                },
-                TestContext.Current.CancellationToken);
+            var release = CloseSoonAsync(new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None));
 
             Assert.Equal(AppTheme.Dark, store.Load().Theme);
             Assert.Null(store.LoadError);
             await release;
+        }
+
+        [Fact]
+        public async Task AFileAnotherProgramReadsForAMomentIsStillWritten()
+        {
+            var store = new SettingsStore(this.Write("settings.json", "{}"));
+            var release = CloseSoonAsync(new FileStream(store.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read));
+
+            store.Save(new AppSettings { Theme = AppTheme.Dark });
+
+            await release;
+            Assert.Equal(AppTheme.Dark, store.Load().Theme);
+            Assert.Equal([store.FilePath], Directory.GetFiles(this.directory));
         }
 
         [Fact]
@@ -88,6 +94,12 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.True(session.Torrents[1].Settings.Proxy.IsDirect);
             Assert.Empty(SessionFile.Parse("""{ "torrents": null }""").Torrents);
             Assert.Throws<JsonException>(() => SessionFile.Parse("""{ "torrents": """));
+        }
+
+        private static async Task CloseSoonAsync(FileStream file)
+        {
+            await Task.Delay(200).ConfigureAwait(false);
+            await file.DisposeAsync().ConfigureAwait(false);
         }
 
         private string Write(string name, string content)
