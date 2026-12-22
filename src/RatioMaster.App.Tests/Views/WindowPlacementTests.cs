@@ -89,6 +89,16 @@ namespace RatioMaster.App.Tests.Views
             Assert.InRange(window.Height, 100, (screen.WorkingArea.Height / screen.Scaling) - 1);
         });
 
+        /// <summary>The height is from a low screen; that is no reason to forget the width.</summary>
+        [Fact]
+        public Task TheWidthIsKeptWhenOnlyTheHeightDoesNotFit() => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { Window = new WindowPlacement { Width = 950, Height = 460 } });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            Assert.Equal(950, window.Width);
+            Assert.Equal(new MainWindow().Height, window.Height);
+        });
+
         [Theory]
         [InlineData(400)]
         [InlineData(1000)]

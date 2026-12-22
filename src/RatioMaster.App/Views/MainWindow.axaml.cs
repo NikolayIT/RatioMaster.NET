@@ -302,12 +302,6 @@ namespace RatioMaster.App.Views
 
         private void RestorePlacement(WindowPlacement placement)
         {
-            if (placement.Width >= this.MinWidth && placement.Height >= this.MinHeight)
-            {
-                this.Width = placement.Width;
-                this.Height = placement.Height;
-            }
-
             PixelPoint? position = null;
             if (placement is { X: { } x, Y: { } y } && this.IsOnScreen(new PixelPoint((int)x, (int)y)))
             {
@@ -320,13 +314,12 @@ namespace RatioMaster.App.Views
                 this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
 
-            if (ScreenFit.LargestSize(this, position is { } p ? TitleBarOf(p) : null) is { } largest)
-            {
-                this.MinWidth = Math.Min(this.MinWidth, largest.Width);
-                this.MinHeight = Math.Min(this.MinHeight, largest.Height);
-                this.Width = Math.Min(this.Width, largest.Width);
-                this.Height = Math.Min(this.Height, largest.Height);
-            }
+            // First, as the size that was saved can be below the usual minimum on a small screen.
+            var largest = ScreenFit.LargestSize(this, position is { } p ? TitleBarOf(p) : null) ?? Size.Infinity;
+            this.MinWidth = Math.Min(this.MinWidth, largest.Width);
+            this.MinHeight = Math.Min(this.MinHeight, largest.Height);
+            this.Width = Math.Min(placement.Width >= this.MinWidth ? placement.Width : this.Width, largest.Width);
+            this.Height = Math.Min(placement.Height >= this.MinHeight ? placement.Height : this.Height, largest.Height);
 
             // Until the window is moved or resized, what is saved is what was restored.
             this.normalPosition = position;
