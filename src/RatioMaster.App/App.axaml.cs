@@ -229,10 +229,12 @@ namespace RatioMaster.App
                 try
                 {
                     // Not on this thread: the folder may be on a network drive, and that may not answer.
-                    if (await Task.Run(instance.TakeRequests) is { } files)
+                    var requests = await Task.Run(instance.FindRequests);
+                    if (requests.Count > 0 && !this.shuttingDown)
                     {
                         this.Restore(window);
-                        this.filesToOpen.AddRange(files);
+                        this.filesToOpen.AddRange(requests.SelectMany(request => request.Files));
+                        await Task.Run(() => instance.Take(requests));
                     }
                 }
                 finally

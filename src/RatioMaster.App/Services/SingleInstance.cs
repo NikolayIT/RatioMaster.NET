@@ -23,6 +23,9 @@ namespace RatioMaster.App.Services
 
         /// <summary>The window asks for the lock when it saves, and the look for requests in the background.</summary>
         private readonly Lock gate = new();
+
+        /// <summary>The requests that were taken but could not be deleted yet, so that they are not served a second time.</summary>
+        private readonly HashSet<string> taken = new(StringComparer.Ordinal);
         private FileStream? held;
 
         private SingleInstance(string directory)
@@ -101,30 +104,50 @@ namespace RatioMaster.App.Services
         }
 
         /// <summary>
-        /// Gets the files another start of the program wants opened, none when it was started without any, or null when there
-        /// was no other start.
+        /// Gets what other starts of the program ask for. They wait until it is <see cref="Take">taken</see>, and go on by
+        /// themselves when this program ends before that.
         /// </summary>
-        public IReadOnlyList<string>? TakeRequests()
+        public IReadOnlyList<InstanceRequest> FindRequests()
         {
             // The program that did not react may have ended by now.
             this.TryHold();
 
-            List<string>? files = null;
-            try
+            var requests = new List<InstanceRequest>();
+            foreach (var path in this.RequestFiles())
             {
-                foreach (var request in this.Requests())
+                if (this.taken.Contains(path))
                 {
-                    files ??= [];
-                    files.AddRange(File.ReadAllLines(request).Where(line => line.Length > 0));
-                    File.Delete(request);
+                    if (TryDelete(path))
+                    {
+                        this.taken.Remove(path);
+                    }
+
+                    continue;
+                }
+
+                try
+                {
+                    requests.Add(new InstanceRequest(path, [.. File.ReadAllLines(path).Where(line => line.Length > 0)]));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // It is still there the next time.
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // It is still there the next time.
-            }
 
-            return files;
+            return requests;
+        }
+
+        /// <summary>Lets the other starts know that this program does what they ask for, so that they can end.</summary>
+        public void Take(IEnumerable<InstanceRequest> requests)
+        {
+            foreach (var request in requests)
+            {
+                if (!TryDelete(request.Path))
+                {
+                    this.taken.Add(request.Path);
+                }
+            }
         }
 
         public void Dispose()
@@ -136,15 +159,17 @@ namespace RatioMaster.App.Services
             }
         }
 
-        private static void TryDelete(string path)
+        private static bool TryDelete(string path)
         {
             try
             {
                 File.Delete(path);
+                return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // The next start clears it.
+                // The next start of the program that runs clears it at the latest.
+                return false;
             }
         }
 
@@ -158,12 +183,23 @@ namespace RatioMaster.App.Services
         private static extern bool AllowSetForegroundWindow(int processId);
 
         /// <summary>Gets the requests there are; the length of the id keeps out those of a computer whose name begins alike.</summary>
-        private string[] Requests() => Directory.GetFiles(this.directory, this.name + "-" + new string('?', 32) + RequestExtension);
+        private string[] RequestFiles()
+        {
+            try
+            {
+                return Directory.GetFiles(this.directory, this.name + "-" + new string('?', 32) + RequestExtension);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The drive the folder is on is gone, or the folder.
+                return [];
+            }
+        }
 
         /// <summary>Clears the requests that nobody waits for any more, left by a program that hung and never got to them.</summary>
         private void ForgetRequests(TimeSpan olderThan)
         {
-            foreach (var request in this.Requests().Where(r => DateTime.UtcNow - File.GetLastWriteTimeUtc(r) > olderThan))
+            foreach (var request in this.RequestFiles().Where(r => DateTime.UtcNow - File.GetLastWriteTimeUtc(r) > olderThan))
             {
                 TryDelete(request);
             }

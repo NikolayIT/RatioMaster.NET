@@ -1,6 +1,7 @@
 namespace RatioMaster.App.Tests.Services
 {
     using System.Diagnostics;
+    using System.Runtime.Versioning;
 
     using RatioMaster.App.Services;
     using RatioMaster.Core.Sessions;
@@ -17,21 +18,41 @@ namespace RatioMaster.App.Tests.Services
         {
             using var first = this.Start([]);
             Assert.NotNull(first);
-            Assert.Null(first.TakeRequests());
+            Assert.Null(TakeRequests(first));
 
             var second = Task.Run(() => this.Start(["/a b.torrent", "/\u0431.torrent"]), TestContext.Current.CancellationToken);
             var third = Task.Run(() => this.Start([]), TestContext.Current.CancellationToken);
             var files = new List<string>();
             await WaitUntilAsync(() =>
             {
-                files.AddRange(first.TakeRequests() ?? []);
+                files.AddRange(TakeRequests(first) ?? []);
                 return second.IsCompleted && third.IsCompleted;
             });
 
             Assert.Null(await second);
             Assert.Null(await third);
             Assert.Equal(["/a b.torrent", "/\u0431.torrent"], files);
-            Assert.Null(first.TakeRequests());
+            Assert.Null(TakeRequests(first));
+        }
+
+        /// <summary>Deleting a file can fail for a while, when a virus scanner has it open.</summary>
+        [Fact]
+        public async Task ARequestThatCannotBeDeletedIsServedOnce()
+        {
+            using var first = this.Start([]);
+            var second = Task.Run(() => this.Start(["/a.torrent"]), TestContext.Current.CancellationToken);
+            await WaitUntilAsync(() => first!.FindRequests().Count > 0);
+            var request = Assert.Single(first!.FindRequests());
+            using (this.KeepFromBeingDeleted(request.Path))
+            {
+                Assert.Equal(["/a.torrent"], TakeRequests(first));
+                Assert.Null(TakeRequests(first));
+                Assert.True(File.Exists(request.Path));
+            }
+
+            Assert.Null(TakeRequests(first));
+            Assert.False(File.Exists(request.Path));
+            Assert.Null(await second);
         }
 
         [Fact]
@@ -39,13 +60,16 @@ namespace RatioMaster.App.Tests.Services
         {
             var first = this.Start([]);
             var second = Task.Run(() => this.Start(["/a.torrent"]), TestContext.Current.CancellationToken);
+
+            // It has seen the request, but the user has just chosen Exit.
+            await WaitUntilAsync(() => first!.FindRequests().Count > 0);
             await Task.Delay(200, TestContext.Current.CancellationToken);
             Assert.False(second.IsCompleted);
 
             first!.Dispose();
             using var running = await second;
             Assert.NotNull(running);
-            Assert.Null(running.TakeRequests());
+            Assert.Null(TakeRequests(running));
 
             // It holds the folder now.
             Assert.True(await this.IsHeldAsync(running));
@@ -59,7 +83,7 @@ namespace RatioMaster.App.Tests.Services
             using var second = SingleInstance.Start(this.directory, ["/a.torrent"], TimeSpan.FromMilliseconds(300));
             Assert.NotNull(second);
             Assert.True(time.ElapsedMilliseconds >= 250);
-            Assert.Null(first!.TakeRequests());
+            Assert.Null(TakeRequests(first!));
         }
 
         /// <summary>The first one comes to again, and both would write over each other's settings and torrents.</summary>
@@ -86,11 +110,11 @@ namespace RatioMaster.App.Tests.Services
         {
             var first = this.Start([]);
             using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
-            Assert.Null(second!.TakeRequests());
+            Assert.Null(TakeRequests(second!));
 
             first!.Dispose();
-            Assert.Null(second.TakeRequests());
-            Assert.True(await this.IsHeldAsync(second));
+            Assert.Null(TakeRequests(second!));
+            Assert.True(await this.IsHeldAsync(second!));
         }
 
         /// <summary>The program was started with sudo once, and the file belongs to root since.</summary>
@@ -126,8 +150,8 @@ namespace RatioMaster.App.Tests.Services
             File.WriteAllText(other, "/other.torrent");
 
             using var second = this.Start([]);
-            Assert.Equal(["/new.torrent"], second!.TakeRequests());
-            Assert.Null(second.TakeRequests());
+            Assert.Equal(["/new.torrent"], TakeRequests(second!));
+            Assert.Null(TakeRequests(second!));
             Assert.Equal([other], Directory.GetFiles(this.directory, "*.request"));
         }
 
@@ -148,6 +172,14 @@ namespace RatioMaster.App.Tests.Services
             Assert.Equal(full.Replace("some", "so me", StringComparison.Ordinal), Assert.Single(Program.FilesIn([new Uri(full).AbsoluteUri.Replace("some", "so%20me", StringComparison.Ordinal)])));
         }
 
+        /// <summary>Takes what there is as the application does; null when there is nothing.</summary>
+        private static List<string>? TakeRequests(SingleInstance instance)
+        {
+            var requests = instance.FindRequests();
+            instance.Take(requests);
+            return requests.Count == 0 ? null : [.. requests.SelectMany(request => request.Files)];
+        }
+
         private static async Task WaitUntilAsync(Func<bool> condition)
         {
             for (var i = 0; !condition(); i++)
@@ -160,10 +192,37 @@ namespace RatioMaster.App.Tests.Services
         private async Task<bool> IsHeldAsync(SingleInstance running)
         {
             var other = Task.Run(() => this.Start([]), TestContext.Current.CancellationToken);
-            await WaitUntilAsync(() => running.TakeRequests() is not null);
+            await WaitUntilAsync(() => TakeRequests(running) is not null);
             return await other is null;
         }
 
+        private IDisposable KeepFromBeingDeleted(string path)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            }
+
+            // There an open file can be deleted, but not one in a folder that cannot be written to.
+            return new WriteProtection(this.directory);
+        }
+
         private SingleInstance? Start(string[] files) => SingleInstance.Start(this.directory, files, TimeSpan.FromMinutes(1));
+
+        [UnsupportedOSPlatform("windows")]
+        private sealed class WriteProtection : IDisposable
+        {
+            private readonly string folder;
+            private readonly UnixFileMode mode;
+
+            public WriteProtection(string folder)
+            {
+                this.folder = folder;
+                this.mode = File.GetUnixFileMode(folder);
+                File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            }
+
+            public void Dispose() => File.SetUnixFileMode(this.folder, this.mode);
+        }
     }
 }
