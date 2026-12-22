@@ -237,12 +237,13 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTextColumn Tag="Client" Header="{x:Static res:Strings.Client}" Binding="{Binding ClientName, Mode=OneWay}" SortMemberPath="ClientName" Width="130" MinWidth="90" />
-            <DataGridTemplateColumn Tag="Progress" Header="{x:Static res:Strings.ColumnProgress}" Width="110" MinWidth="80" SortMemberPath="Progress">
+            <DataGridTemplateColumn Tag="Progress" Header="{x:Static res:Strings.ColumnProgress}" Width="110" MinWidth="86" SortMemberPath="Progress">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
-                  <Grid ColumnDefinitions="*,44" VerticalAlignment="Center">
+                  <!-- Room for "100,0 %", as many languages write it, and a gap. At the end also from right to left. -->
+                  <Grid ColumnDefinitions="*,50" VerticalAlignment="Center">
                     <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding Progress}" Height="6" MinWidth="20" />
-                    <TextBlock Grid.Column="1" FontSize="12" TextAlignment="Right"
+                    <TextBlock Grid.Column="1" FontSize="12" TextAlignment="End"
                                Text="{Binding Progress, Converter={x:Static conv:Converters.Percent}}" />
                   </Grid>
                 </DataTemplate>
