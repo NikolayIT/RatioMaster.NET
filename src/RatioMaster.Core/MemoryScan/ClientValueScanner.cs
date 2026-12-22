@@ -173,7 +173,7 @@ namespace RatioMaster.Core.MemoryScan
             Announce? first = null;
             for (var at = text.IndexOf(marker, StringComparison.Ordinal); at >= 0; at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                var announce = AnnounceAround(at, text);
+                var announce = AnnounceFrom(at, text);
                 if (announce.IsWhole)
                 {
                     return announce;
@@ -185,16 +185,13 @@ namespace RatioMaster.Core.MemoryScan
             return first;
         }
 
-        /// <summary>Cuts out the announce that a position lies in: it has no spaces, control characters or bytes over 0x7e.</summary>
-        private static Announce AnnounceAround(int at, string text)
+        /// <summary>
+        /// Cuts out an announce from its peer ID on, up to a space, a control character or a byte over 0x7e. What stands before
+        /// that is mostly the address of the tracker, which can have a key of its own in it: the user's private one.
+        /// </summary>
+        private static Announce AnnounceFrom(int start, string text)
         {
-            var start = at;
-            while (start > 0 && text[start - 1] is > ' ' and <= '~')
-            {
-                start--;
-            }
-
-            var end = at;
+            var end = start;
             while (end < text.Length && text[end] is > ' ' and <= '~')
             {
                 end++;

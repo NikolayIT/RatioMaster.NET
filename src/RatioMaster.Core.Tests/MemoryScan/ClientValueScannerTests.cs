@@ -91,6 +91,20 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("200", identity.NumWant); // its announce has none, and the one next to it belongs to another
         }
 
+        /// <summary>The key of the tracker's address was taken for the client's, and then sent to other trackers.</summary>
+        [Fact]
+        public void DoesNotTakeAnythingFromTheAddressOfTheTracker()
+        {
+            var memory = MemoryWith("GET /announce?uid=7&key=PRIVATE1&port=1&numwant=3&info_hash=%aa&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF&compact=1 HTTP/1.1");
+
+            var identity = new ClientValueScanner(new FakeProcessMemoryScanner(memory)).TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal("DEADBEEF", identity.Key);
+            Assert.Equal("54321", identity.Port);
+            Assert.Equal("200", identity.NumWant);
+        }
+
         /// <summary>A block that is only partly mapped cannot be read in one go, which used to skip what is there.</summary>
         [Fact]
         public void ReadsABlockThatIsOnlyPartlyMapped()
