@@ -214,6 +214,25 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(http, Assert.Single(app.ViewModel.Torrents).TrackerUrl);
         });
 
+        [Fact]
+        public Task TheSettingsDialogLeavesAloneWhatChangedMeanwhile() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            app.Dialogs.OnShow = dialog =>
+            {
+                app.ViewModel.ApplySettings(app.ViewModel.Settings with { SkippedVersion = "9999", DetailsPaneHeight = 222 });
+                var settings = Assert.IsType<SettingsViewModel>(dialog);
+                settings.Use24HourTime = true;
+                settings.SaveCommand.Execute(null);
+            };
+
+            await app.ViewModel.OpenSettingsCommand.ExecuteAsync(null);
+
+            Assert.True(app.ViewModel.Settings.Use24HourTime);
+            Assert.Equal("9999", app.ViewModel.Settings.SkippedVersion);
+            Assert.Equal(222, app.ViewModel.Settings.DetailsPaneHeight);
+        });
+
         private static async Task<IReadOnlyList<TorrentItemViewModel>> StartAsync(TestApp app, params string[] names)
         {
             var torrents = await app.AddAsync(names);

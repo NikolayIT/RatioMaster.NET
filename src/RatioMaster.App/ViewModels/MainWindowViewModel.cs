@@ -1133,11 +1133,10 @@ namespace RatioMaster.App.ViewModels
         {
             var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, this.settings.DefaultTorrentSettings);
             var dialog = new SettingsViewModel(this.settings, editor, this.factory.Catalog);
-            var saved = await this.dialogs.ShowAsync(dialog);
-            if (saved is not null)
+            if (await this.dialogs.ShowAsync(dialog) is not null)
             {
-                // A client may have got its port while the dialog was open.
-                this.settings = saved with { ClientPorts = this.factory.Ports.Snapshot() };
+                // Other settings may have changed while the dialog was open, such as the port of a client that just started.
+                this.settings = dialog.ApplyTo(this.settings);
                 this.SaveSettings();
                 LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
                 ThemeApplier.Apply(this.settings.Theme);

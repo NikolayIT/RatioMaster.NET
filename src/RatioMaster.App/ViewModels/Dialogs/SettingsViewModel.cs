@@ -103,8 +103,8 @@ namespace RatioMaster.App.ViewModels.Dialogs
 
         public bool CanSave => this.Defaults.IsValid;
 
-        [RelayCommand(CanExecute = nameof(CanSave))]
-        private void Save() => this.Close(this.original with
+        /// <summary>Puts what the dialog edits into <paramref name="settings"/> and leaves the rest as it is there.</summary>
+        public AppSettings ApplyTo(AppSettings settings) => settings with
         {
             Theme = this.Theme,
             Language = this.SelectedLanguage.Code,
@@ -118,7 +118,10 @@ namespace RatioMaster.App.ViewModels.Dialogs
             ShowTorrentListInTrayTooltip = this.ShowTorrentListInTrayTooltip,
             StartMinimized = this.StartMinimized,
             DefaultTorrentSettings = this.Defaults.ToSettings(),
-        });
+        };
+
+        [RelayCommand(CanExecute = nameof(CanSave))]
+        private void Save() => this.Close(this.ApplyTo(this.original));
 
         [RelayCommand]
         private void Cancel() => this.Close(null);
