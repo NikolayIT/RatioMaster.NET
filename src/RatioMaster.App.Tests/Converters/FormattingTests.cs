@@ -28,6 +28,33 @@ namespace RatioMaster.App.Tests.Converters
             Assert.Equal(expected.Replace(".", CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal), Formatting.Bytes(value));
 
         [Fact]
+        public void LongLinesLeaveRoomForTheOthers()
+        {
+            var name = new string('n', 200);
+            Assert.Equal($"{name}: bad", Formatting.FirstLines([$"{name}: bad"]));
+
+            var lines = Formatting.FirstLines([$"{name}: bad", "short: bad", $"A{name}: also bad", "4", "5"]).Split(Environment.NewLine);
+
+            Assert.Equal([$"{name[..80]}…{name[..74]}: bad", "short: bad", $"A{name[..79]}…{name[..69]}: also bad", "... (+2)"], lines);
+            Assert.Equal((160, 160), (lines[0].Length, lines[2].Length));
+        }
+
+        /// <summary>A symbol of two parts stays whole or goes.</summary>
+        [Theory]
+        [InlineData(79, "")]
+        [InlineData(80, "")]
+        [InlineData(81, "")]
+        [InlineData(100, "n")]
+        public void ALongLineIsNotCutInsideASymbol(int before, string more)
+        {
+            var symbols = string.Concat(Enumerable.Repeat("\U0001F600", 100));
+            var line = Formatting.FirstLines([new string('n', before) + symbols + more, "2"]).Split(Environment.NewLine)[0];
+
+            Assert.InRange(line.Length, 158, 160);
+            Assert.DoesNotContain('\uFFFD', System.Text.Encoding.UTF8.GetString(System.Text.Encoding.UTF8.GetBytes(line)));
+        }
+
+        [Fact]
         public void WhatWasNotTodayHasItsDate()
         {
             var noon = new DateTimeOffset(DateTime.Today.AddHours(12));

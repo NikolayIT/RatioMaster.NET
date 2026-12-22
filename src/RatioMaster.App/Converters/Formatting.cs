@@ -104,11 +104,21 @@ namespace RatioMaster.App.Converters
                 : string.Format(CultureInfo.CurrentCulture, pattern, number);
         }
 
-        /// <summary>Puts lines into one text, only counting the rest when there are more than fit in a toast or a dialog.</summary>
+        /// <summary>
+        /// Puts lines into one text, only counting the rest when there are more than fit in a toast or a dialog. A long one
+        /// must not take the room of the others: it loses its middle, as it begins with the name of a torrent and ends with
+        /// what is wrong with it.
+        /// </summary>
         public static string FirstLines(IReadOnlyCollection<string> lines)
         {
             const int shown = 3;
-            var text = string.Join(Environment.NewLine, lines.Take(shown));
+            const int length = 160;
+            if (lines.Count == 1)
+            {
+                return lines.First();
+            }
+
+            var text = string.Join(Environment.NewLine, lines.Take(shown).Select(line => WithoutMiddle(line, length)));
             return lines.Count > shown ? $"{text}{Environment.NewLine}... (+{lines.Count - shown})" : text;
         }
 
@@ -122,5 +132,18 @@ namespace RatioMaster.App.Converters
         /// <summary>The time something happened, after its date unless that was today: a log can go back for weeks.</summary>
         public static string Moment(DateTimeOffset value, bool force24Hour) =>
             value.Date == DateTime.Today ? Time(value, force24Hour) : $"{value.ToString("d", CultureInfo.CurrentCulture)} {Time(value, force24Hour)}";
+
+        private static string WithoutMiddle(string text, int length)
+        {
+            if (text.Length <= length)
+            {
+                return text;
+            }
+
+            // Not one half of a character without the other.
+            var start = length / 2;
+            var end = text.Length - (length - start - 1);
+            return $"{text[..(char.IsHighSurrogate(text[start - 1]) ? start - 1 : start)]}…{text[(char.IsLowSurrogate(text[end]) ? end + 1 : end)..]}";
+        }
     }
 }
