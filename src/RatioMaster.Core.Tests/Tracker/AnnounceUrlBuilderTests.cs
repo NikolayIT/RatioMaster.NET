@@ -104,6 +104,15 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.StartsWith("http://tracker.test/announce?info_hash=", url, StringComparison.Ordinal);
         }
 
+        /// <summary>All that follows a "#" stays in the client, and what was added to the address was a part of that.</summary>
+        [Fact]
+        public void LeavesOutTheFragmentOfTheTrackerAddress()
+        {
+            var url = AnnounceUrlBuilder.Build("http://t/announce?passkey=%23x#label?", Catalog.GetByName("uTorrent 3.6.0"), Values(), TrackerEvent.None);
+
+            Assert.StartsWith("http://t/announce?passkey=%23x&info_hash=", url, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void UsesAmpersandWhenTheTrackerAlreadyHasAQuery()
         {

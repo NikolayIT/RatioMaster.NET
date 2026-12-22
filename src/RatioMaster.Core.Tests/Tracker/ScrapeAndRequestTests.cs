@@ -16,6 +16,7 @@ namespace RatioMaster.Core.Tests.Tracker
         [InlineData("http://t.test/announce?key=ab/cd", "http://t.test/scrape?key=ab/cd&info_hash=%aa")]
         [InlineData(" http://t.test/announce\n", "http://t.test/scrape?info_hash=%aa")]
         [InlineData("https://announce.test/announce", "https://announce.test/scrape?info_hash=%aa")]
+        [InlineData("http://t.test/announce?passkey=x #y/z", "http://t.test/scrape?passkey=x&info_hash=%aa")]
         public void DerivesScrapeUrlFromAnnounce(string announce, string expected)
         {
             Assert.Equal(expected, ScrapeUrlBuilder.TryBuild(announce, "%aa"));

@@ -99,6 +99,7 @@
 - RM: A custom peer ID or key can have any character in it. "&", "#" and "+" broke the request or were read as something else, and an accented letter reached the tracker as two bytes, while the listener answered with one
 - RM: A clients.json with an empty entry (null) in it kept the program from starting. It is reported now, and the built-in clients are used
 - RM: The values of a running client are taken from an announce that has all of them, wherever it is in its memory. The remains of an older one before it gave its peer ID along with a made-up key and port
+- RM: A tracker address with a "#" and something after it works. All that an announce has to say was added behind it, where it is not sent
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

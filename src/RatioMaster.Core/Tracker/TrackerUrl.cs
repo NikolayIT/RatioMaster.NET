@@ -39,6 +39,16 @@ namespace RatioMaster.Core.Tracker
 
         public static bool IsValid(string? url) => Validate(url) is null;
 
+        /// <summary>
+        /// Gets the address as a request begins with it: without blanks around it, and without a fragment ("#...") at its end,
+        /// which would take in all that is added to it and is never sent.
+        /// </summary>
+        internal static string ForRequest(string url)
+        {
+            var fragment = url.IndexOf('#', StringComparison.Ordinal);
+            return (fragment < 0 ? url : url[..fragment]).Trim();
+        }
+
         internal static bool IsHttp(Uri uri) =>
             string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
             || string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
