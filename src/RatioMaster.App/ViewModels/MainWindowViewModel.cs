@@ -212,7 +212,7 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Gets the torrents the filter lets through. Only one of them may be selected, as that is what the commands work on.</summary>
         private IEnumerable<TorrentItemViewModel> Shown => this.TorrentsView.OfType<TorrentItemViewModel>();
 
-        private bool CanShowAbout => !this.ending;
+        private bool CanOpenDialog => !this.ending;
 
         private IReadOnlyList<TorrentItemViewModel> Targets =>
             this.SelectedTorrents.Count > 0 ? this.SelectedTorrents : this.SelectedTorrent is { } one ? [one] : [];
@@ -581,6 +581,7 @@ namespace RatioMaster.App.ViewModels
             this.ending = true;
             this.UpdateCommands();
             this.ShowAboutCommand.NotifyCanExecuteChanged();
+            this.OpenSettingsCommand.NotifyCanExecuteChanged();
         }
 
         private string BuildTrayToolTip(int running, long up, long down)
@@ -1319,7 +1320,7 @@ namespace RatioMaster.App.ViewModels
 
         // ---- Settings, help, updates ----------------------------------------
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanOpenDialog))]
         private async Task OpenSettingsAsync()
         {
             var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, this.settings.DefaultTorrentSettings);
@@ -1338,7 +1339,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand(CanExecute = nameof(CanShowAbout))]
+        [RelayCommand(CanExecute = nameof(CanOpenDialog))]
         private async Task ShowAboutAsync() => await this.dialogs.ShowAsync(new AboutViewModel(this.launcher) { Title = Strings.AboutRatioMaster });
 
         [RelayCommand]

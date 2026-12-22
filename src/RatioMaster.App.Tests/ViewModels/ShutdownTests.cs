@@ -94,10 +94,12 @@ namespace RatioMaster.App.Tests.ViewModels
             await TestApp.WaitUntilAsync(() => torrents[0].State == TorrentSessionState.Downloading);
             Assert.True(app.ViewModel.StartAllCommand.CanExecute(null));
             Assert.True(app.ViewModel.ShowAboutCommand.CanExecute(null));
+            Assert.True(app.ViewModel.OpenSettingsCommand.CanExecute(null));
 
             var ended = app.ViewModel.ShutdownAsync(Patience);
             Assert.False(app.ViewModel.StartAllCommand.CanExecute(null));
             Assert.False(app.ViewModel.ShowAboutCommand.CanExecute(null));
+            Assert.False(app.ViewModel.OpenSettingsCommand.CanExecute(null));
             app.ViewModel.StartAllCommand.Execute(null);
 
             goodbye.SetResult();
