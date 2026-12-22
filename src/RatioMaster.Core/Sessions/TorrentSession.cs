@@ -548,7 +548,8 @@ namespace RatioMaster.Core.Sessions
 
         /// <summary>
         /// Counts seconds and begins what follows from them: a stop, or the announce that is due. That one waits while
-        /// <paramref name="request"/>, what was begun before, is still going on. Returns null when nothing follows.
+        /// <paramref name="request"/>, what was begun before, is still going on. Returns all that is going on then, or null
+        /// when nothing follows.
         /// </summary>
         private Task? Advance(int seconds, Task? request, CancellationTokenSource requests)
         {
@@ -563,14 +564,14 @@ namespace RatioMaster.Core.Sessions
                 return this.StopWithReasonAsync(reason, isError: false, request);
             }
 
-            if (request is not null)
+            if (this.TakeListenerSwitch())
             {
-                return null;
+                // Beside the request, which can take a minute: the tracker has nothing to do with it.
+                var switching = this.SwitchListenerAsync();
+                return request is null ? switching : Task.WhenAll(request, switching);
             }
 
-            return this.TakeListenerSwitch() ? this.SwitchListenerAsync()
-                : this.NextAnnounce() is { } due ? this.AnnounceAsync(due, requests.Token)
-                : null;
+            return request is null && this.NextAnnounce() is { } due ? this.AnnounceAsync(due, requests.Token) : null;
         }
 
         /// <summary>Gets, once, whether the user has switched the listener on or off.</summary>

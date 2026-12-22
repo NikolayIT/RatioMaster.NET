@@ -1,5 +1,7 @@
 namespace RatioMaster.Core.Tests.Sessions
 {
+    using System.Globalization;
+
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
@@ -246,6 +248,29 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
         }
 
+        [Fact]
+        public async Task TheListenerIsSwitchedWhileTheTrackerIsWaitedFor()
+        {
+            var answer = this.HoldBack(TrackerEvent.None);
+            var settings = Settings() with { UseTcpListener = true };
+            var session = await this.StartAsync(settings, port: TestPorts.Next());
+            await this.BeginUpdateAsync(session);
+            Assert.True(session.IsListening);
+
+            session.UpdateLiveSettings(settings with { UseTcpListener = false });
+            await this.PassAsync(session, 1);
+            await UntilAsync(() => !session.IsListening);
+            session.UpdateLiveSettings(settings);
+            await this.PassAsync(session, 1);
+            await UntilAsync(() => session.IsListening);
+            Assert.Equal(TorrentSessionState.Updating, session.State);
+
+            answer.SetResult();
+            await UntilAsync(() => session.State == TorrentSessionState.Downloading);
+            await session.StopAsync();
+            Assert.False(session.IsListening);
+        }
+
         /// <summary>A scrape can go unanswered for a minute as well, and nobody waits for it: not the counters, nor a stop.</summary>
         [Fact]
         public async Task AScrapeWithoutAnAnswerHoldsNothingUp()
@@ -344,10 +369,10 @@ namespace RatioMaster.Core.Tests.Sessions
             return answer;
         }
 
-        private async Task<TorrentSession> StartAsync(TorrentSettings settings, List<TorrentSessionState>? states = null, long totalLength = 1_000_000_000)
+        private async Task<TorrentSession> StartAsync(TorrentSettings settings, List<TorrentSessionState>? states = null, long totalLength = 1_000_000_000, int port = 50000)
         {
             var descriptor = new TorrentDescriptor { InfoHash = new byte[20], TotalLength = totalLength, TrackerUrl = "http://tracker.test/announce" };
-            var identity = new ClientIdentity { PeerId = "-UT3320-abcdefghijkl", Key = "KEY12345", Port = "50000", NumWant = "200" };
+            var identity = new ClientIdentity { PeerId = "-UT3320-abcdefghijkl", Key = "KEY12345", Port = port.ToString(CultureInfo.InvariantCulture), NumWant = "200" };
             var session = new TorrentSession(descriptor, ClientProfileCatalog.Load().GetByName("uTorrent 3.6.0"), identity, settings, this.tracker, new FakeLocalIpProvider(), new ScriptedRandomSource())
             {
                 Time = this.time,
