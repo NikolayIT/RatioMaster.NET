@@ -47,6 +47,9 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets or sets what happens between the announce and its answer (a slow tracker).</summary>
         public Func<TrackerEvent, CancellationToken, Task>? BeforeAnswer { get; set; }
 
+        /// <summary>Gets or sets what happens between the scrape and its answer.</summary>
+        public Func<CancellationToken, Task>? BeforeScrapeAnswer { get; set; }
+
         public bool ScrapeSupported { get; set; } = true;
 
         public int? ScrapeComplete { get; set; }
@@ -92,7 +95,7 @@ namespace RatioMaster.Core.Tests.Fakes
             return new TrackerAnnounceOutcome(response, exchange);
         }
 
-        public Task<TrackerScrapeOutcome> ScrapeAsync(
+        public async Task<TrackerScrapeOutcome> ScrapeAsync(
             ClientProfile profile,
             string trackerUrl,
             string infoHashEncoded,
@@ -102,10 +105,15 @@ namespace RatioMaster.Core.Tests.Fakes
             CancellationToken cancellationToken)
         {
             this.ScrapeCount++;
+            if (this.BeforeScrapeAnswer is not null)
+            {
+                await this.BeforeScrapeAnswer(cancellationToken);
+            }
+
             var exchange = new TrackerExchange { Timestamp = DateTimeOffset.UnixEpoch, Kind = "scrape", RequestUrl = trackerUrl };
             if (!this.ScrapeSupported)
             {
-                return Task.FromResult(new TrackerScrapeOutcome(null, exchange));
+                return new TrackerScrapeOutcome(null, exchange);
             }
 
             var stats = new BencodeDictionary();
@@ -121,7 +129,7 @@ namespace RatioMaster.Core.Tests.Fakes
 
             var files = new BencodeDictionary().Set(Encoding.Latin1.GetString(infoHash), stats);
             var dict = new BencodeDictionary().Set("files", files);
-            return Task.FromResult(new TrackerScrapeOutcome(ScrapeResponse.Parse(dict, infoHash), exchange));
+            return new TrackerScrapeOutcome(ScrapeResponse.Parse(dict, infoHash), exchange);
         }
 
         private AnnounceResponse BuildAnnounce()

@@ -1,6 +1,5 @@
 namespace RatioMaster.Core.Sessions
 {
-    using System.Diagnostics;
     using System.Globalization;
     using System.Net;
 
@@ -31,10 +30,10 @@ namespace RatioMaster.Core.Sessions
         private const int MaxIntervalSeconds = 24 * 60 * 60;
 
         /// <summary>
-        /// The longest gap between two ticks that is made up for. Waiting for an announce and a scrape takes two minutes at
-        /// most, so after a longer one the computer was asleep, and nothing was uploaded.
+        /// The longest gap between two ticks that is made up for, as a busy computer can hold them up. After a longer one it
+        /// was asleep, and nothing was uploaded.
         /// </summary>
-        private const int MaxCatchUpSeconds = 180;
+        private const int MaxCatchUpSeconds = 30;
 
         /// <summary>How far the clock may run past the interval before the update is overdue (<see cref="IsOverdue"/>).</summary>
         private const int OverdueSeconds = 60;
@@ -96,6 +95,9 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private bool startedSent;
         private bool completedSent;
+
+        /// <summary>Whether the download has completed and the tracker has still to be told, which waits for an announce on its way.</summary>
+        private bool completedDue;
 
         /// <summary>The key of the last announce, to log when it has changed.</summary>
         private string announcedKey;
@@ -197,6 +199,9 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
+        /// <summary>Gets what the run loop and the wait for the stopped announce go by.</summary>
+        internal TimeProvider Time { get; init; } = TimeProvider.System;
+
         /// <summary>Gets the identity itself, for another row of the same torrent to share.</summary>
         internal SessionIdentity SharedIdentity => this.identity;
 
@@ -214,8 +219,13 @@ namespace RatioMaster.Core.Sessions
         /// stops. Read under <see cref="gate"/>. The speeds in the snapshot are the ones the counters grow at, so a stopped
         /// torrent, or one whose tracker has not answered yet, shows none.
         /// </summary>
-        private bool Counting => this.haveInitialPeers
-            && this.state is TorrentSessionState.Downloading or TorrentSessionState.Seeding or TorrentSessionState.Updating;
+        private bool Counting => this.haveInitialPeers && this.IsUnderWay;
+
+        /// <summary>
+        /// Gets a value indicating whether the started announce has ended, with or without an answer, and the stop has not
+        /// begun. Read under <see cref="gate"/>.
+        /// </summary>
+        private bool IsUnderWay => this.state is TorrentSessionState.Downloading or TorrentSessionState.Seeding or TorrentSessionState.Updating;
 
         private string LocalIp { get; set; } = LocalIpProvider.Fallback;
 
@@ -336,68 +346,14 @@ namespace RatioMaster.Core.Sessions
             }
 
             this.LocalIp = await this.localIpProvider.GetLocalIpAsync(cancellationToken).ConfigureAwait(false);
-            this.OpenListener();
-
-            var response = await this.DoAnnounceAsync(TrackerEvent.Started, cancellationToken).ConfigureAwait(false);
-            if (await this.HandleFailureAsync(response).ConfigureAwait(false))
-            {
-                return;
-            }
-
-            await this.DoScrapeAsync(response, cancellationToken).ConfigureAwait(false);
-            this.SetRunningState();
+            await this.AnnounceAsync(TrackerEvent.Started, cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Counts a second and announces when an update is due. After an announce that the tracker took its time to answer,
-        /// <paramref name="seconds"/> is how many have passed since: the counters and the running time go on while the
-        /// tracker is waited for, as in a real client. Only the interval does not, which counts from the answer.
-        /// </summary>
+        /// <summary>Lets seconds pass, and waits for what follows from them.</summary>
         internal async Task TickAsync(CancellationToken cancellationToken, int seconds = 1)
         {
-            if (this.state is TorrentSessionState.Stopped or TorrentSessionState.Error or TorrentSessionState.Idle)
-            {
-                return;
-            }
-
-            for (var second = 0; second < seconds; second++)
-            {
-                if (this.CountSecond())
-                {
-                    var completed = await this.DoAnnounceAsync(TrackerEvent.Completed, cancellationToken).ConfigureAwait(false);
-                    await this.DoScrapeAsync(completed, cancellationToken).ConfigureAwait(false);
-                    this.SetState(TorrentSessionState.Seeding);
-                }
-
-                if (this.EvaluateStopConditions() is { } reason)
-                {
-                    await this.StopWithReasonAsync(reason, isError: false).ConfigureAwait(false);
-                    return;
-                }
-            }
-
-            lock (this.gate)
-            {
-                if (!this.forceUpdate && this.elapsedInInterval < this.currentInterval && !this.IsOverdue())
-                {
-                    this.elapsedInInterval++;
-                    return;
-                }
-
-                this.forceUpdate = false;
-                this.elapsedInInterval = 0;
-                this.ApplyNextUpdateRandomSpeeds();
-            }
-
-            this.OpenListener();
-            var response = await this.DoAnnounceAsync(TrackerEvent.None, cancellationToken).ConfigureAwait(false);
-            if (await this.HandleFailureAsync(response).ConfigureAwait(false))
-            {
-                return;
-            }
-
-            await this.DoScrapeAsync(response, cancellationToken).ConfigureAwait(false);
-            this.SetRunningState();
+            using var requests = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            await (this.Advance(seconds, request: null, requests) ?? Task.CompletedTask).ConfigureAwait(false);
         }
 
         private static int ClampInterval(int seconds) => Math.Clamp(seconds, MinIntervalSeconds, MaxIntervalSeconds);
@@ -413,30 +369,49 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Formats a stop-condition threshold the way the user typed it: whole numbers without decimals.</summary>
         private static string Threshold(double value, string format = "0") => value.ToString(format, CultureInfo.CurrentCulture);
 
+        /// <summary>
+        /// Counts the seconds and talks to the tracker side by side: a tracker can take a minute to answer, or not answer at
+        /// all, and a real client goes on uploading meanwhile.
+        /// </summary>
         private async Task RunAsync(CancellationToken cancellationToken)
         {
+            using var requests = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            // What is on its way to the tracker, or the stop; nothing else is begun until it is through.
+            Task? request = null;
             try
             {
-                await this.StartAsync(cancellationToken).ConfigureAwait(false);
-                if (this.state == TorrentSessionState.Error)
+                using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), this.Time);
+                var tick = timer.WaitForNextTickAsync(cancellationToken).AsTask();
+                var startedAt = this.Time.GetTimestamp();
+                var counted = 0L;
+                request = this.StartAsync(requests.Token);
+                while (!this.shouldStop)
                 {
-                    return;
+                    if (request is not null)
+                    {
+                        await Task.WhenAny(tick, request).ConfigureAwait(false);
+                        if (request.IsCompleted)
+                        {
+                            await request.ConfigureAwait(false);
+                            request = null;
+                            continue;
+                        }
+                    }
+
+                    await tick.ConfigureAwait(false);
+                    tick = timer.WaitForNextTickAsync(cancellationToken).AsTask();
+
+                    // Counted from the start, not by the ticks: one that comes late is followed by one that comes early.
+                    var passed = (long)Math.Round(this.Time.GetElapsedTime(startedAt).TotalSeconds);
+                    var seconds = passed - counted;
+                    counted = passed;
+                    request = this.Advance(seconds > MaxCatchUpSeconds ? 1 : (int)seconds, request, requests) ?? request;
                 }
 
-                // The scrape after the started announce took its time as well.
-                var counted = -(long)Math.Clamp((this.clock.Now - this.lastAnnounceEndedAt).TotalSeconds, 0, MaxCatchUpSeconds);
-                var startedAt = Stopwatch.GetTimestamp();
-                using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-                while (!this.shouldStop && await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+                if (request is not null)
                 {
-                    // Counted from the start, not by the ticks: one that comes late is followed by one that comes early.
-                    var passed = (long)Math.Round(Stopwatch.GetElapsedTime(startedAt).TotalSeconds);
-                    var seconds = passed - counted;
-                    if (seconds > 0)
-                    {
-                        counted = passed;
-                        await this.TickAsync(cancellationToken, seconds > MaxCatchUpSeconds ? 1 : (int)seconds).ConfigureAwait(false);
-                    }
+                    await request.ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
@@ -452,6 +427,13 @@ namespace RatioMaster.Core.Sessions
             }
             finally
             {
+                // Whatever is on its way gives up its place to the goodbye; a stop that has begun already goes on.
+                await requests.CancelAsync().ConfigureAwait(false);
+                if (request is not null)
+                {
+                    await request.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                }
+
                 if (this.state is not (TorrentSessionState.Stopped or TorrentSessionState.Error))
                 {
                     await this.StopWithReasonAsync(null, isError: false).ConfigureAwait(false);
@@ -488,6 +470,7 @@ namespace RatioMaster.Core.Sessions
             // A torrent that starts complete was completed before, so it never sends completed, as in libtorrent.
             this.startedSent = false;
             this.completedSent = this.seedMode;
+            this.completedDue = false;
         }
 
         private void InitializeSizeFromFinishedPercent()
@@ -516,22 +499,80 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        /// <summary>Counts one second. Returns true when the download has just completed and has to be announced.</summary>
-        private bool CountSecond()
+        /// <summary>
+        /// Counts seconds and begins what follows from them: a stop, or the announce that is due. That one waits while
+        /// <paramref name="request"/>, the one before, is still on its way. Returns null when nothing follows.
+        /// </summary>
+        private Task? Advance(int seconds, Task? request, CancellationTokenSource requests)
+        {
+            if (this.Count(seconds) is { } reason)
+            {
+                if (this.state != TorrentSessionState.Updating)
+                {
+                    // At most a scrape is on its way, and nobody needs what it brings any more.
+                    requests.Cancel();
+                }
+
+                return this.StopWithReasonAsync(reason, isError: false, request);
+            }
+
+            return request is null && this.NextAnnounce() is { } due ? this.AnnounceAsync(due, requests.Token) : null;
+        }
+
+        /// <summary>
+        /// Counts seconds, also those in which the tracker is waited for. Returns the reason to stop when one of them meets
+        /// the stop condition, and does not count any further then.
+        /// </summary>
+        private string? Count(int seconds)
         {
             lock (this.gate)
             {
-                this.totalRunningSeconds++;
-                if (!this.haveInitialPeers || !this.ApplyCounterGrowth())
+                for (var second = 0; second < seconds && this.IsUnderWay; second++)
                 {
-                    return false;
+                    this.totalRunningSeconds++;
+
+                    // The interval counts from the answer.
+                    this.elapsedInInterval += this.state == TorrentSessionState.Updating ? 0 : 1;
+                    if (this.haveInitialPeers && this.ApplyCounterGrowth())
+                    {
+                        this.completedDue = true;
+                    }
+
+                    // The tracker is told of the completed download first.
+                    if (!this.completedDue && this.EvaluateStopConditions() is { } reason)
+                    {
+                        return reason;
+                    }
                 }
 
-                // The completed announce starts the next interval, as in a real client and in 0.43; otherwise the
-                // update that was due would follow it within seconds, which a tracker can refuse as too early.
-                this.elapsedInInterval = 0;
+                return null;
+            }
+        }
+
+        /// <summary>Gets the event of the announce that is due, or null, and starts the next interval with it.</summary>
+        private TrackerEvent? NextAnnounce()
+        {
+            lock (this.gate)
+            {
+                // Past the interval and not just at its end: the first of the seconds counted had begun before the answer came.
+                var isCompleted = this.completedDue;
+                if (!this.IsUnderWay || !(isCompleted || this.forceUpdate || this.elapsedInInterval > this.currentInterval || this.IsOverdue()))
+                {
+                    return null;
+                }
+
+                this.completedDue = false;
                 this.forceUpdate = false;
-                return true;
+                this.elapsedInInterval = 0;
+                if (!isCompleted)
+                {
+                    this.ApplyNextUpdateRandomSpeeds();
+                    return TrackerEvent.None;
+                }
+
+                // An update that was due as well does not follow within seconds, which a tracker can refuse as too early:
+                // the completed announce takes its place, as in a real client and in 0.43.
+                return TrackerEvent.Completed;
             }
         }
 
@@ -616,14 +657,17 @@ namespace RatioMaster.Core.Sessions
                 ? seeding.ToString(CultureInfo.InvariantCulture)
                 : announcing.NumWant;
 
-        private AnnounceValues BuildAnnounceValues()
+        /// <summary>Gets the values to announce now, and the event that goes with them (<see cref="WithPendingEvent"/>).</summary>
+        private (TrackerEvent Sending, AnnounceValues Values) BuildAnnounce(TrackerEvent requested)
         {
             this.identity.RefreshKeyIfDue(this.profile, this.random, this.clock.Now);
             var announcing = this.identity.Current;
             bool keyChanged;
+            TrackerEvent sending;
             AnnounceValues values;
             lock (this.gate)
             {
+                sending = this.WithPendingEvent(requested);
                 keyChanged = this.announcedKey != announcing.Key;
                 this.announcedKey = announcing.Key;
 
@@ -656,7 +700,23 @@ namespace RatioMaster.Core.Sessions
                 this.Log(LogLevel.Info, Strings.LogNewTrackerKey);
             }
 
-            return values;
+            return (sending, values);
+        }
+
+        /// <summary>Announces, acts on the answer, and scrapes.</summary>
+        private async Task AnnounceAsync(TrackerEvent trackerEvent, CancellationToken cancellationToken)
+        {
+            this.OpenListener();
+            var response = await this.DoAnnounceAsync(trackerEvent, cancellationToken).ConfigureAwait(false);
+
+            // A completed announce that was refused is sent again with the next update.
+            if (trackerEvent != TrackerEvent.Completed && await this.HandleFailureAsync(response).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            this.SetRunningState();
+            await this.DoScrapeAsync(response, cancellationToken).ConfigureAwait(false);
         }
 
         private async Task<AnnounceResponse?> DoAnnounceAsync(TrackerEvent trackerEvent, CancellationToken cancellationToken)
@@ -666,13 +726,7 @@ namespace RatioMaster.Core.Sessions
                 this.SetState(TorrentSessionState.Updating);
             }
 
-            TrackerEvent sending;
-            lock (this.gate)
-            {
-                sending = this.WithPendingEvent(trackerEvent);
-            }
-
-            var values = this.BuildAnnounceValues();
+            var (sending, values) = this.BuildAnnounce(trackerEvent);
             this.Log(LogLevel.Info, AnnouncingText(sending));
             try
             {
@@ -752,6 +806,11 @@ namespace RatioMaster.Core.Sessions
             int delay;
             lock (this.gate)
             {
+                if (this.shouldStop)
+                {
+                    return;
+                }
+
                 this.wrongAnswers = wrongAnswer ? this.wrongAnswers + 1 : 0;
                 delay = Math.Min(RetryDelaySeconds << Math.Clamp(this.wrongAnswers - 1, 0, 10), this.currentInterval);
                 this.elapsedInInterval = Math.Max(this.elapsedInInterval, this.currentInterval - delay);
@@ -809,7 +868,11 @@ namespace RatioMaster.Core.Sessions
                 this.UpdateSwarmStats(complete, incomplete, announced.Left > 0 && others < (long)complete + incomplete);
             }
 
-            this.haveInitialPeers = true;
+            lock (this.gate)
+            {
+                this.haveInitialPeers = true;
+            }
+
             if (response.Peers.Count > 0)
             {
                 this.Log(LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogPeers, response.Peers.Count));
@@ -819,7 +882,7 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Scrapes after an announce, unless that failed: the tracker would only fail once more.</summary>
         private async Task DoScrapeAsync(AnnounceResponse? announced, CancellationToken cancellationToken)
         {
-            if (!this.settings.RequestScrape || announced is null)
+            if (!this.settings.RequestScrape || announced is null || this.shouldStop)
             {
                 return;
             }
@@ -905,37 +968,49 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private async Task StopWithReasonAsync(string? reason, bool isError)
+        /// <summary>
+        /// Ends the run, unless that has begun already. An announce on its way, the <paramref name="request"/>, is waited for:
+        /// the tracker is to get the stopped one last.
+        /// </summary>
+        private async Task StopWithReasonAsync(string? reason, bool isError, Task? request = null)
         {
-            bool trackerHasIt;
             lock (this.gate)
             {
-                if (this.state is TorrentSessionState.Stopped or TorrentSessionState.Error)
+                if (this.state is TorrentSessionState.Stopping or TorrentSessionState.Stopped or TorrentSessionState.Error)
                 {
                     return;
                 }
 
                 this.shouldStop = true;
                 this.stopReason = reason;
-                trackerHasIt = this.startedSent;
+                this.state = TorrentSessionState.Stopping;
             }
 
-            this.SetState(TorrentSessionState.Stopping);
-            await this.CloseListenerAsync().ConfigureAwait(false);
-
-            // A tracker that never accepted the started announce does not have the torrent, so there is nothing to take
-            // back, as in libtorrent. Saying it anyway kept a torrent of a dead tracker stopping for a minute.
-            if (trackerHasIt)
+            try
             {
-                await this.SendStoppedAsync().ConfigureAwait(false);
-            }
+                this.StateChanged?.Invoke(this, TorrentSessionState.Stopping);
+                await this.CloseListenerAsync().ConfigureAwait(false);
+                if (request is not null)
+                {
+                    await request.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                }
 
-            if (reason is not null)
+                // A tracker that never accepted the started announce does not have the torrent, so there is nothing to take
+                // back, as in libtorrent. Saying it anyway kept a torrent of a dead tracker stopping for a minute.
+                if (this.startedSent)
+                {
+                    await this.SendStoppedAsync().ConfigureAwait(false);
+                }
+
+                if (reason is not null)
+                {
+                    this.Log(isError ? LogLevel.Error : LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogStopped, reason));
+                }
+            }
+            finally
             {
-                this.Log(isError ? LogLevel.Error : LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogStopped, reason));
+                this.SetState(isError ? TorrentSessionState.Error : TorrentSessionState.Stopped);
             }
-
-            this.SetState(isError ? TorrentSessionState.Error : TorrentSessionState.Stopped);
         }
 
         /// <summary>
@@ -944,8 +1019,8 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private async Task SendStoppedAsync()
         {
-            var values = this.BuildAnnounceValues();
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(StoppedTimeoutSeconds));
+            var (_, values) = this.BuildAnnounce(TrackerEvent.Stopped);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(StoppedTimeoutSeconds), this.Time);
             try
             {
                 var outcome = await this.tracker.AnnounceAsync(
@@ -967,13 +1042,15 @@ namespace RatioMaster.Core.Sessions
 
         private void SetRunningState() => this.SetState(this.seedMode ? TorrentSessionState.Seeding : TorrentSessionState.Downloading);
 
+        /// <summary>Changes the state. An answer that comes after the stop has begun does not set the torrent running again.</summary>
         private void SetState(TorrentSessionState state)
         {
             bool changed;
             lock (this.gate)
             {
-                changed = this.state != state;
-                this.state = state;
+                changed = this.state != state
+                    && (this.state != TorrentSessionState.Stopping || state is TorrentSessionState.Stopped or TorrentSessionState.Error);
+                this.state = changed ? state : this.state;
             }
 
             if (changed)

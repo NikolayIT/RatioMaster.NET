@@ -177,9 +177,9 @@ namespace RatioMaster.Core.Tests.Sessions
             // 500 000 bytes at 10 000 a second: the download completes ten seconds before the update is due.
             await this.TickAsync(session, 50);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
-            Assert.Equal(TimeSpan.FromSeconds(59), session.Snapshot.NextUpdateIn);
+            Assert.Equal(TimeSpan.FromSeconds(60), session.Snapshot.NextUpdateIn);
 
-            await this.TickAsync(session, 59);
+            await this.TickAsync(session, 60);
             Assert.Equal(2, tracker.Announces.Count);
 
             await this.TickAsync(session, 1);
@@ -560,12 +560,8 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TimeSpan.FromSeconds(60), session.Snapshot.NextUpdateIn);
         }
 
-        /// <summary>
-        /// The counters stood still while an announce was on its way, so a tracker that takes ten seconds to answer, or a
-        /// minute when it is down, cost that much upload each time. They now make up for it with the next tick.
-        /// </summary>
         [Fact]
-        public async Task TheSecondsAnAnnounceTookCountToo()
+        public async Task ALateTickCountsAllTheSecondsSinceTheLastOne()
         {
             var (session, _) = this.Create();
             await session.StartAsync(Ct);
@@ -577,11 +573,11 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(10 * 30 * KiB, stats.Downloaded);
             Assert.Equal(60 * KiB, stats.UploadRateBytes);
             Assert.Equal(TimeSpan.FromSeconds(10), stats.TotalRunningTime);
-            Assert.Equal(TimeSpan.FromSeconds(1799), stats.NextUpdateIn); // the interval counts from the answer
+            Assert.Equal(TimeSpan.FromSeconds(1790), stats.NextUpdateIn);
         }
 
         [Fact]
-        public async Task ADownloadThatCompletesWhileAnAnnounceIsOnItsWayIsAnnouncedOnceAndSeedsOn()
+        public async Task ADownloadThatCompletesInALateTickIsAnnouncedOnceAndSeedsOn()
         {
             var (session, tracker) = this.Create(totalLength: 90 * KiB);
             await session.StartAsync(Ct);
@@ -591,11 +587,11 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
             Assert.Equal(90 * KiB, tracker.Announces.Last().Values.Downloaded);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
-            Assert.Equal((176 + (7 * 60)) * KiB, session.Snapshot.Uploaded); // 3 seconds announced as 176 KiB, and 7 more
+            Assert.Equal(592 * KiB, session.Snapshot.Uploaded); // all ten seconds, in announce units of 16 KiB
         }
 
         [Fact]
-        public async Task AStopConditionReachedWhileAnAnnounceIsOnItsWayStopsAtThatSecond()
+        public async Task AStopConditionReachedInALateTickStopsAtThatSecond()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 4 } };
             var (session, _) = this.Create(settings);
@@ -962,7 +958,7 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TrackerEvent.Completed, tracker.Announces.Last().Event);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
 
-            await this.TickAsync(session, 60);
+            await this.TickAsync(session, 61);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
 
             await this.TickAsync(session, 61);
