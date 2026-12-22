@@ -1,5 +1,7 @@
 namespace RatioMaster.App.Tests.Fakes
 {
+    using System.Diagnostics;
+
     using RatioMaster.App.Services;
     using RatioMaster.App.ViewModels;
     using RatioMaster.Core.Clients;
@@ -59,12 +61,13 @@ namespace RatioMaster.App.Tests.Fakes
         /// <summary>Waits for something another thread does; fails the test when it does not happen.</summary>
         public static async Task WaitUntilAsync(Func<bool> condition)
         {
-            for (var i = 0; i < 1000 && !condition(); i++)
+            // Far more than is needed, for when the computer that runs the tests is busy.
+            for (var time = Stopwatch.StartNew(); time.Elapsed < TimeSpan.FromMinutes(1) && !condition();)
             {
                 await Task.Delay(10, TestContext.Current.CancellationToken);
             }
 
-            Assert.True(condition(), "It did not happen within ten seconds.");
+            Assert.True(condition(), "It did not happen within a minute.");
         }
 
         /// <summary>Starts the program again with the same settings and session files.</summary>
