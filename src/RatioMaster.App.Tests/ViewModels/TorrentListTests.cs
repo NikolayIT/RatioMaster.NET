@@ -291,6 +291,25 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheAddDialogTakesATorrentOnceForEachTracker() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var here = app.WriteTorrent("one.iso", announce: "http://here.test/announce");
+            var copy = Path.Combine(app.Folder, "copy.torrent");
+            File.Move(here, copy);
+            here = app.WriteTorrent("one.iso", announce: "http://here.test/announce");
+            var there = Path.Combine(app.Folder, "there.torrent");
+            File.Move(here, there);
+            File.Move(app.WriteTorrent("one.iso", announce: "http://there.test/announce"), here);
+
+            var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
+            dialog.AddFiles([copy, there, here]);
+            dialog.AddCommand.Execute(null);
+
+            Assert.Equal(["http://here.test/announce", "http://there.test/announce"], (await dialog.Result)!.Select(r => r.Descriptor.TrackerUrl));
+        });
+
+        [Fact]
         public Task TheAddDialogLooksForMoreTorrentsWhereTheLastOnesWere() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

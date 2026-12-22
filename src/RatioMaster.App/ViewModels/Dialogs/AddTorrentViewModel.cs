@@ -112,7 +112,9 @@ namespace RatioMaster.App.ViewModels.Dialogs
                 try
                 {
                     var file = TorrentFile.Load(path);
-                    if (this.Torrents.Any(t => string.Equals(t.InfoHash, file.InfoHashHex, StringComparison.Ordinal)))
+
+                    // As in the list: the same torrent on two trackers is two torrents.
+                    if (this.Torrents.Any(t => t.InfoHash == file.InfoHashHex && t.File.PreferredAnnounce == file.PreferredAnnounce))
                     {
                         continue;
                     }
