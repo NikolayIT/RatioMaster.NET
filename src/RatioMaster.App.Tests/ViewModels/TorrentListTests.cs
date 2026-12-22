@@ -433,6 +433,22 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheLocalIpFollowsTheNetwork() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            app.LocalIp.Ip = "127.0.0.1";
+            await app.ViewModel.InitializeAsync();
+            Assert.Equal("127.0.0.1", app.ViewModel.LocalIpText);
+
+            app.LocalIp.Ip = "192.168.1.5";
+            await TestApp.WaitUntilAsync(() =>
+            {
+                app.ViewModel.Tick();
+                return app.ViewModel.LocalIpText == "192.168.1.5";
+            });
+        });
+
+        [Fact]
         public Task HiddenDetailsStayHiddenAtTheNextStart() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

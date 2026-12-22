@@ -47,6 +47,9 @@ namespace RatioMaster.App.ViewModels
         /// <summary>How often the session is saved only for how far its downloads have got.</summary>
         private const int SaveProgressSeconds = 300;
 
+        /// <summary>How often the local IP is looked up.</summary>
+        private const int LocalIpSeconds = 10;
+
         private readonly TorrentSessionFactory factory;
         private readonly ISettingsStore settingsStore;
         private readonly IDialogService dialogs;
@@ -87,6 +90,7 @@ namespace RatioMaster.App.ViewModels
         private bool sessionSaveDue;
         private bool sessionSaveFailed;
         private int secondsSinceSessionSave;
+        private int secondsSinceLocalIp;
 
         /// <summary>The torrents the filter and the search let through when the list was last filtered.</summary>
         private HashSet<TorrentItemViewModel> listed = [];
@@ -236,7 +240,7 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.timer.Start();
-            this.LocalIpText = await this.localIp.GetLocalIpAsync();
+            await this.UpdateLocalIpAsync();
             if (this.settings.CheckForUpdatesOnStartup)
             {
                 await this.CheckForUpdatesAsync(quiet: true);
@@ -469,6 +473,11 @@ namespace RatioMaster.App.ViewModels
             this.TrayToolTip = this.BuildTrayToolTip(running, up, down);
             this.FollowStateChanges();
 
+            if (++this.secondsSinceLocalIp >= LocalIpSeconds)
+            {
+                _ = this.UpdateLocalIpAsync();
+            }
+
             if (this.today != DateTime.Today)
             {
                 this.today = DateTime.Today;
@@ -561,6 +570,13 @@ namespace RatioMaster.App.ViewModels
             {
                 return true;
             }
+        }
+
+        /// <summary>Shows the IP the computer has now: it can get into another network, or start the program before it is in one.</summary>
+        private async Task UpdateLocalIpAsync()
+        {
+            this.secondsSinceLocalIp = 0;
+            this.LocalIpText = await Task.Run(async () => await this.localIp.GetLocalIpAsync());
         }
 
         private void BeginEnding()

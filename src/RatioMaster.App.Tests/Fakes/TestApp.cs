@@ -52,6 +52,8 @@ namespace RatioMaster.App.Tests.Fakes
 
         public FakeUpdateServer UpdateServer { get; } = new();
 
+        public FakeLocalIpProvider LocalIp { get; } = new();
+
         public MainWindowViewModel ViewModel { get; private set; }
 
         /// <summary>Waits for something another thread does; fails the test when it does not happen.</summary>
@@ -124,7 +126,7 @@ namespace RatioMaster.App.Tests.Fakes
                 ClientProfileCatalog.Load(),
                 this.Tracker,
                 new ClientValueScanner(new FakeProcessMemoryScanner([], canOpen: false)),
-                new FakeLocalIpProvider(),
+                this.LocalIp,
                 new DeterministicRandomSource(1));
             return new MainWindowViewModel(
                 factory,
@@ -135,7 +137,7 @@ namespace RatioMaster.App.Tests.Fakes
                 this.Launcher,
                 this.Notifications,
                 new AvaloniaDispatcher(),
-                new FakeLocalIpProvider(),
+                this.LocalIp,
                 new UpdateChecker(new HttpClient(this.UpdateServer)));
         }
 
