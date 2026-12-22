@@ -1077,6 +1077,14 @@ namespace RatioMaster.Core.Sessions
             catch (OperationCanceledException)
             {
                 var noResponse = string.Format(CultureInfo.CurrentCulture, Strings.TrackerNoResponse, StoppedTimeoutSeconds);
+                this.TrackerExchangeCompleted?.Invoke(this, new TrackerExchange
+                {
+                    Timestamp = this.clock.Now,
+                    Kind = "stopped",
+                    RequestUrl = AnnounceUrlBuilder.Build(this.descriptor.TrackerUrl, this.profile, values, TrackerEvent.Stopped),
+                    DurationMs = StoppedTimeoutSeconds * 1000,
+                    Error = noResponse,
+                });
                 this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogStoppedAnnounceFailed, noResponse));
             }
             catch (Exception ex)

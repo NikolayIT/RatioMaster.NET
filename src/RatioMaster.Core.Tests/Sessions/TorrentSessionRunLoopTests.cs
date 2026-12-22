@@ -183,6 +183,8 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             this.HoldBack(TrackerEvent.Stopped);
             var session = await this.StartAsync(Settings());
+            var exchanges = new List<TrackerExchange>();
+            session.TrackerExchangeCompleted += (_, exchange) => exchanges.Add(exchange);
             await this.PassAsync(session, 3);
 
             var stopping = session.StopAsync();
@@ -193,6 +195,11 @@ namespace RatioMaster.Core.Tests.Sessions
             await stopping.WaitAsync(TimeSpan.FromSeconds(20), Ct);
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
+            var failed = Assert.Single(exchanges);
+            Assert.Equal("stopped", failed.Kind);
+            Assert.Contains("event=stopped", failed.RequestUrl, StringComparison.Ordinal);
+            Assert.Contains("uploaded=196608", failed.RequestUrl, StringComparison.Ordinal);
+            Assert.Contains("20", failed.Error, StringComparison.Ordinal);
         }
 
         /// <summary>A tick that comes late counts all the seconds since the last one, unless there are so many that the computer slept.</summary>
