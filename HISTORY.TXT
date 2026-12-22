@@ -7,6 +7,8 @@
 - RM: New stop condition for the upload/download ratio: "When upload/download ratio >=" (issue #65). Thanks to elgegeto. It goes by the number in the Ratio column, and that now has one for a seed as well: what it uploaded against the size of the torrent, as in qBittorrent. A seed downloads nothing, so it used to show no ratio at all
 - RM: Stopping a torrent whose tracker never answered is immediate, also when the program closes. It announced stopped to that tracker first and waited up to a minute for an answer. A stopped announce now goes only to a tracker that accepted the started one, as in libtorrent, and is waited for 20 seconds at most
 - RM: Stopping a torrent by hand, or closing the program, while a stop condition is already announcing stopped no longer cancels that announce, which left the torrent in the tracker's peer list
+- RM: The counters, the running time and the stop conditions go on while a tracker is waited for, as in a real client. They stood still, so a tracker that needs ten seconds for an answer, or a minute when it is down, cost that much upload each time
+- RM: When the computer wakes up from sleep, a torrent whose update fell due meanwhile announces at once. The time asleep did not count, so the update waited for the rest of the interval although the tracker had dropped the torrent long before
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -1,5 +1,6 @@
 namespace RatioMaster.Core.Sessions
 {
+    using System.Diagnostics;
     using System.Globalization;
 
     using RatioMaster.Core.Abstractions;
@@ -27,6 +28,15 @@ namespace RatioMaster.Core.Sessions
         private const int StoppedTimeoutSeconds = 20;
         private const int MinIntervalSeconds = 60;
         private const int MaxIntervalSeconds = 24 * 60 * 60;
+
+        /// <summary>
+        /// The longest gap between two ticks that is made up for. Waiting for an announce and a scrape takes two minutes at
+        /// most, so after a longer one the computer was asleep, and nothing was uploaded.
+        /// </summary>
+        private const int MaxCatchUpSeconds = 180;
+
+        /// <summary>How far the clock may run past the interval before the update is overdue (<see cref="IsOverdue"/>).</summary>
+        private const int OverdueSeconds = 60;
         private const long RatioMinimumDownloadedBytes = 100 * 1024;
 
         private readonly TorrentDescriptor descriptor;
@@ -62,6 +72,7 @@ namespace RatioMaster.Core.Sessions
 
         private int currentInterval;
         private int elapsedInInterval;
+        private DateTimeOffset lastAnnounceEndedAt;
         private int totalRunningSeconds;
         private bool forceUpdate;
 
@@ -283,6 +294,7 @@ namespace RatioMaster.Core.Sessions
                 this.uploadSpeed = 0;
                 this.downloadSpeed = 0;
                 this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
+                this.lastAnnounceEndedAt = this.clock.Now;
                 this.InitializeSizeFromFinishedPercent();
 
                 // A torrent that starts complete was completed before, so it never sends completed, as in libtorrent.
@@ -310,62 +322,42 @@ namespace RatioMaster.Core.Sessions
             this.SetRunningState();
         }
 
-        internal async Task TickAsync(CancellationToken cancellationToken)
+        /// <summary>
+        /// Counts a second and announces when an update is due. After an announce that the tracker took its time to answer,
+        /// <paramref name="seconds"/> is how many have passed since: the counters and the running time go on while the
+        /// tracker is waited for, as in a real client. Only the interval does not, which counts from the answer.
+        /// </summary>
+        internal async Task TickAsync(CancellationToken cancellationToken, int seconds = 1)
         {
             if (this.state is TorrentSessionState.Stopped or TorrentSessionState.Error or TorrentSessionState.Idle)
             {
                 return;
             }
 
-            if (this.haveInitialPeers)
+            for (var second = 0; second < seconds; second++)
             {
-                bool completed;
-                lock (this.gate)
+                if (this.CountSecond())
                 {
-                    completed = this.ApplyCounterGrowth();
-                }
-
-                if (completed)
-                {
-                    // The completed announce starts the next interval, as in a real client and in 0.43; otherwise the
-                    // update that was due would follow it within seconds, which a tracker can refuse as too early.
-                    lock (this.gate)
-                    {
-                        this.elapsedInInterval = 0;
-                        this.forceUpdate = false;
-                    }
-
                     await this.DoAnnounceAsync(TrackerEvent.Completed, cancellationToken).ConfigureAwait(false);
                     await this.DoScrapeAsync(cancellationToken).ConfigureAwait(false);
                     this.SetState(TorrentSessionState.Seeding);
                 }
+
+                if (this.EvaluateStopConditions() is { } reason)
+                {
+                    await this.StopWithReasonAsync(reason, isError: false).ConfigureAwait(false);
+                    return;
+                }
             }
 
-            bool announceNow;
             lock (this.gate)
             {
-                this.totalRunningSeconds++;
-                announceNow = this.forceUpdate || this.currentInterval - this.elapsedInInterval <= 0;
-            }
-
-            if (this.EvaluateStopConditions() is { } reason)
-            {
-                await this.StopWithReasonAsync(reason, isError: false).ConfigureAwait(false);
-                return;
-            }
-
-            if (!announceNow)
-            {
-                lock (this.gate)
+                if (!this.forceUpdate && this.elapsedInInterval < this.currentInterval && !this.IsOverdue())
                 {
                     this.elapsedInInterval++;
+                    return;
                 }
 
-                return;
-            }
-
-            lock (this.gate)
-            {
                 this.forceUpdate = false;
                 this.elapsedInInterval = 0;
                 this.ApplyNextUpdateRandomSpeeds();
@@ -405,10 +397,20 @@ namespace RatioMaster.Core.Sessions
                     return;
                 }
 
+                // The scrape after the started announce took its time as well.
+                var counted = -(long)Math.Clamp((this.clock.Now - this.lastAnnounceEndedAt).TotalSeconds, 0, MaxCatchUpSeconds);
+                var startedAt = Stopwatch.GetTimestamp();
                 using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
                 while (!this.shouldStop && await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
                 {
-                    await this.TickAsync(cancellationToken).ConfigureAwait(false);
+                    // Counted from the start, not by the ticks: one that comes late is followed by one that comes early.
+                    var passed = (long)Math.Round(Stopwatch.GetElapsedTime(startedAt).TotalSeconds);
+                    var seconds = passed - counted;
+                    if (seconds > 0)
+                    {
+                        counted = passed;
+                        await this.TickAsync(cancellationToken, seconds > MaxCatchUpSeconds ? 1 : (int)seconds).ConfigureAwait(false);
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -458,6 +460,32 @@ namespace RatioMaster.Core.Sessions
                 this.currentDownloadRate = 0;
             }
         }
+
+        /// <summary>Counts one second. Returns true when the download has just completed and has to be announced.</summary>
+        private bool CountSecond()
+        {
+            lock (this.gate)
+            {
+                this.totalRunningSeconds++;
+                if (!this.haveInitialPeers || !this.ApplyCounterGrowth())
+                {
+                    return false;
+                }
+
+                // The completed announce starts the next interval, as in a real client and in 0.43; otherwise the
+                // update that was due would follow it within seconds, which a tracker can refuse as too early.
+                this.elapsedInInterval = 0;
+                this.forceUpdate = false;
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Gets whether the clock is well past the time of the next update although the seconds counted are not: the
+        /// computer was asleep, and the tracker has probably dropped the torrent meanwhile. Real clients go by the
+        /// clock and announce as soon as they wake up. Call it inside the gate.
+        /// </summary>
+        private bool IsOverdue() => this.clock.Now - this.lastAnnounceEndedAt >= TimeSpan.FromSeconds(this.currentInterval + OverdueSeconds);
 
         /// <summary>Grows the counters for one second. Returns true when the download has just completed.</summary>
         private bool ApplyCounterGrowth()
@@ -629,6 +657,13 @@ namespace RatioMaster.Core.Sessions
                 this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogNoConnection, ex.Message));
                 this.ScheduleRetry();
                 return null;
+            }
+            finally
+            {
+                lock (this.gate)
+                {
+                    this.lastAnnounceEndedAt = this.clock.Now;
+                }
             }
         }
 

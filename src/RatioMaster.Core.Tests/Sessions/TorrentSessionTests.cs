@@ -17,12 +17,14 @@ namespace RatioMaster.Core.Tests.Sessions
         private static readonly ClientProfile Profile = ClientProfileCatalog.Load().GetByName("uTorrent 3.6.0");
         private static readonly byte[] InfoHash = Enumerable.Range(0, 20).Select(i => (byte)((i * 3) + 1)).ToArray();
 
+        private readonly FakeClock clock = new();
+
         private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
         [Fact]
         public async Task StartSendsStartedAnnounceAndScrape()
         {
-            var (session, tracker) = Create();
+            var (session, tracker) = this.Create();
 
             await session.StartAsync(Ct);
 
@@ -46,10 +48,10 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task CountersGrowEachTickByTheConfiguredRates()
         {
-            var (session, _) = Create();
+            var (session, _) = this.Create();
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
 
             var stats = session.Snapshot;
             Assert.Equal(3 * 60 * KiB, stats.Uploaded);
@@ -64,10 +66,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task DisabledRandomnessStillAddsUpToNineBytesOfNoise()
         {
             var random = new ScriptedRandomSource(ints: [7, 3]);
-            var (session, _) = Create(random: random);
+            var (session, _) = this.Create(random: random);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal((60 * KiB) + 7, session.Snapshot.Uploaded);
             Assert.Equal((30 * KiB) + 3, session.Snapshot.Downloaded);
@@ -76,10 +78,10 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ASpeedOfZeroWithNoRandomPartUploadsNothing()
         {
-            var (session, _) = Create(QuietSettings() with { UploadRateBytes = 0, DownloadRateBytes = 0 }, random: new ScriptedRandomSource(ints: [7, 3, 7, 3]));
+            var (session, _) = this.Create(QuietSettings() with { UploadRateBytes = 0, DownloadRateBytes = 0 }, random: new ScriptedRandomSource(ints: [7, 3, 7, 3]));
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(0, session.Snapshot.Uploaded);
             Assert.Equal(0, session.Snapshot.Downloaded);
@@ -97,10 +99,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheRandomPartIsAnyNumberOfBytesInItsRange(int minKb, int maxKb, double drawn, long expected)
         {
             var settings = QuietSettings() with { UploadRandomEnabled = true, UploadRandomMinKb = minKb, UploadRandomMaxKb = maxKb };
-            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [drawn]));
+            var (session, _) = this.Create(settings, random: new ScriptedRandomSource(doubles: [drawn]));
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal((60 * KiB) + expected, session.Snapshot.Uploaded);
         }
@@ -110,14 +112,14 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheSpeedsShownAreTheOnesOfTheLastSecond()
         {
             var settings = QuietSettings() with { UploadRandomEnabled = true, UploadRandomMinKb = 1, UploadRandomMaxKb = 10, DownloadRandomEnabled = true, DownloadRandomMinKb = -5, DownloadRandomMaxKb = 5 };
-            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.1, 0.9, 0.6, 0.2]));
+            var (session, _) = this.Create(settings, random: new ScriptedRandomSource(doubles: [0.1, 0.9, 0.6, 0.2]));
             await session.StartAsync(Ct);
 
             var previous = session.Snapshot;
             var uploadSpeeds = new List<long>();
             for (var second = 0; second < 2; second++)
             {
-                await TickAsync(session, 1);
+                await this.TickAsync(session, 1);
 
                 var now = session.Snapshot;
                 Assert.Equal(now.Uploaded - previous.Uploaded, now.UploadRateBytes);
@@ -133,14 +135,14 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ARandomPartBelowZeroNeverTakesTheCountersBack()
         {
             var settings = QuietSettings() with { UploadRateBytes = 2 * KiB, UploadRandomEnabled = true, UploadRandomMinKb = -10, UploadRandomMaxKb = 0 };
-            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.99, 0.0]));
+            var (session, _) = this.Create(settings, random: new ScriptedRandomSource(doubles: [0.99, 0.0]));
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             var uploaded = session.Snapshot.Uploaded;
             Assert.True(uploaded > 0);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(uploaded, session.Snapshot.Uploaded);
             Assert.Equal(0, session.Snapshot.UploadRateBytes);
         }
@@ -149,10 +151,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task CompletesOnceWhenLeftReachesZero()
         {
             var settings = QuietSettings() with { DownloadRateBytes = 200_000 };
-            var (session, tracker) = Create(settings, totalLength: 100_000);
+            var (session, tracker) = this.Create(settings, totalLength: 100_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             var stats = session.Snapshot;
             Assert.Equal(100_000, stats.Downloaded);
@@ -172,18 +174,18 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheCompletedAnnounceStartsTheNextInterval()
         {
             var settings = QuietSettings() with { IntervalSeconds = 60, DownloadRateBytes = 10_000 };
-            var (session, tracker) = Create(settings, totalLength: 500_000, configureTracker: t => t.Interval = 60);
+            var (session, tracker) = this.Create(settings, totalLength: 500_000, configureTracker: t => t.Interval = 60);
             await session.StartAsync(Ct);
 
             // 500 000 bytes at 10 000 a second: the download completes ten seconds before the update is due.
-            await TickAsync(session, 50);
+            await this.TickAsync(session, 50);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
             Assert.Equal(TimeSpan.FromSeconds(59), session.Snapshot.NextUpdateIn);
 
-            await TickAsync(session, 59);
+            await this.TickAsync(session, 59);
             Assert.Equal(2, tracker.Announces.Count);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
         }
 
@@ -191,13 +193,13 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task StartsInSeedModeAtHundredPercent()
         {
             var settings = QuietSettings() with { FinishedPercent = 100 };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
             await session.StartAsync(Ct);
 
             Assert.Equal(TorrentSessionState.Seeding, session.State);
             Assert.Equal(0, tracker.Announces[0].Values.Left);
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(2 * 60 * KiB, session.Snapshot.Uploaded);
             Assert.Equal(0, session.Snapshot.Downloaded);
@@ -209,7 +211,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task PartialFinishedPercentSetsTheRemainingSize()
         {
             var settings = QuietSettings() with { FinishedPercent = 25 };
-            var (session, tracker) = Create(settings, totalLength: 1000);
+            var (session, tracker) = this.Create(settings, totalLength: 1000);
             await session.StartAsync(Ct);
 
             Assert.Equal(750, tracker.Announces[0].Values.Left);
@@ -219,11 +221,11 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task TheResumePointFollowsTheDownload()
         {
-            var (session, _) = Create(totalLength: 1_000_000);
+            var (session, _) = this.Create(totalLength: 1_000_000);
             await session.StartAsync(Ct);
             Assert.Null(session.Snapshot.ResumeFinishedPercent); // nothing downloaded yet
 
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
 
             Assert.Equal(9.21, session.Snapshot.ResumeFinishedPercent); // 92 160 bytes, 9.216 %, rounded down
         }
@@ -235,12 +237,12 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ATorrentStartedFromItsResumePointCarriesOnWhereItGotTo()
         {
-            var (first, _) = Create(totalLength: 1_000_000);
+            var (first, _) = this.Create(totalLength: 1_000_000);
             await first.StartAsync(Ct);
-            await TickAsync(first, 3);
+            await this.TickAsync(first, 3);
             var resume = first.Snapshot.ResumeFinishedPercent!.Value;
 
-            var (second, tracker) = Create(QuietSettings() with { FinishedPercent = resume }, totalLength: 1_000_000);
+            var (second, tracker) = this.Create(QuietSettings() with { FinishedPercent = resume }, totalLength: 1_000_000);
             await second.StartAsync(Ct);
 
             // 907 840 bytes were left, and a hundredth of a percent of this torrent is 100 bytes.
@@ -251,10 +253,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ACompletedTorrentResumesAsASeed()
         {
             var settings = QuietSettings() with { DownloadRateBytes = 200_000 };
-            var (session, _) = Create(settings, totalLength: 100_000);
+            var (session, _) = this.Create(settings, totalLength: 100_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(100, session.Snapshot.ResumeFinishedPercent);
         }
@@ -265,10 +267,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheResumePointIsRoundedDownToWholeHundredths(int downloaded, double expected)
         {
             var settings = QuietSettings() with { DownloadRateBytes = downloaded };
-            var (session, _) = Create(settings, totalLength: 1_000_000);
+            var (session, _) = this.Create(settings, totalLength: 1_000_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(expected, session.Snapshot.ResumeFinishedPercent);
         }
@@ -277,13 +279,13 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task AnnounceValuesAreFlooredToTheProtocolDenominators()
         {
             var settings = QuietSettings() with { UploadRateBytes = 20_000, DownloadRateBytes = 100 };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
             await session.StartAsync(Ct);
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(20_000, session.Snapshot.Uploaded);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             var update = tracker.Announces.Last(a => a.Event == TrackerEvent.None).Values;
             Assert.Equal(32_768, update.Uploaded);     // 40 000 floored to a 16 KiB multiple
@@ -299,7 +301,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TrackerIntervalOverridesTheConfiguredOneWithinClamps(int trackerInterval, int expected)
         {
             var adjustments = new List<EngineAdjustment>();
-            var (session, _) = Create(configureTracker: t => t.Interval = trackerInterval);
+            var (session, _) = this.Create(configureTracker: t => t.Interval = trackerInterval);
             session.Adjusted += (_, a) => adjustments.Add(a);
 
             await session.StartAsync(Ct);
@@ -314,14 +316,14 @@ namespace RatioMaster.Core.Tests.Sessions
             // Issue #16 / #42: a tracker can notice upload with no leechers, one of the things that may get
             // an account banned, so the default is to pause and nothing is reported as uploaded meanwhile.
             var logs = new List<LogEntry>();
-            var (session, tracker) = Create(configureTracker: t => t.Incomplete = 0);
+            var (session, tracker) = this.Create(configureTracker: t => t.Incomplete = 0);
             session.LogEmitted += (_, e) => logs.Add(e);
             Assert.True(session.Settings.StopUploadWhenNoLeechers);
 
             await session.StartAsync(Ct);
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(0, session.Snapshot.UploadRateBytes);
             Assert.Equal(0, session.Snapshot.Uploaded);
@@ -336,10 +338,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ZeroLeechersDoNotPauseTheUploadWhenTheOptionIsOff()
         {
             var settings = QuietSettings() with { StopUploadWhenNoLeechers = false };
-            var (session, _) = Create(settings, configureTracker: t => t.Incomplete = 0);
+            var (session, _) = this.Create(settings, configureTracker: t => t.Incomplete = 0);
 
             await session.StartAsync(Ct);
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
 
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes);
             Assert.Equal(3 * 60 * KiB, session.Snapshot.Uploaded);
@@ -349,16 +351,16 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task UploadResumesWhenTheTrackerReportsLeechersAgain()
         {
             var logs = new List<LogEntry>();
-            var (session, tracker) = Create(configureTracker: t => t.Incomplete = 0);
+            var (session, tracker) = this.Create(configureTracker: t => t.Incomplete = 0);
             session.LogEmitted += (_, e) => logs.Add(e);
             await session.StartAsync(Ct);
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
             Assert.Equal(0, session.Snapshot.Uploaded);
 
             tracker.Incomplete = 3;
             session.RequestUpdate();
-            await TickAsync(session, 1); // this tick grows nothing (still paused) and then announces
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 1); // this tick grows nothing (still paused) and then announces
+            await this.TickAsync(session, 2);
 
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes);
             Assert.Equal(2 * 60 * KiB, session.Snapshot.Uploaded);
@@ -368,7 +370,7 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ZeroLeechersReportedByTheScrapePauseTheUploadToo()
         {
-            var (session, _) = Create(configureTracker: t =>
+            var (session, _) = this.Create(configureTracker: t =>
             {
                 t.Incomplete = 5;
                 t.ScrapeComplete = 10;
@@ -376,7 +378,7 @@ namespace RatioMaster.Core.Tests.Sessions
             });
 
             await session.StartAsync(Ct); // the started announce says 5, the scrape right after it says 0
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(0, session.Snapshot.Leechers);
             Assert.Equal(0, session.Snapshot.Uploaded);
@@ -388,11 +390,11 @@ namespace RatioMaster.Core.Tests.Sessions
             // 0.43 zeroed the configured speed instead of gating the counter, so the "random speed on each
             // update" feature quietly switched the upload back on with no leechers.
             var settings = QuietSettings() with { NextUpdateRandomUpload = true, NextUpdateUploadMinKb = 10, NextUpdateUploadMaxKb = 50 };
-            var (session, _) = Create(settings, configureTracker: t => t.Incomplete = 0);
+            var (session, _) = this.Create(settings, configureTracker: t => t.Incomplete = 0);
 
             await session.StartAsync(Ct);
             session.RequestUpdate();
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
 
             Assert.Equal(0, session.Snapshot.UploadRateBytes);
             Assert.Equal(0, session.Snapshot.Uploaded);
@@ -401,11 +403,11 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ALiveSpeedEditCannotBypassThePause()
         {
-            var (session, _) = Create(configureTracker: t => t.Incomplete = 0);
+            var (session, _) = this.Create(configureTracker: t => t.Incomplete = 0);
             await session.StartAsync(Ct);
 
             session.UpdateLiveSettings(QuietSettings() with { UploadRateBytes = 500 * KiB });
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(0, session.Snapshot.Uploaded);
         }
@@ -413,13 +415,13 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task SwitchingThePauseOffWhileRunningResumesTheUpload()
         {
-            var (session, _) = Create(configureTracker: t => t.Incomplete = 0);
+            var (session, _) = this.Create(configureTracker: t => t.Incomplete = 0);
             await session.StartAsync(Ct);
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
             Assert.Equal(0, session.Snapshot.Uploaded);
 
             session.UpdateLiveSettings(QuietSettings() with { StopUploadWhenNoLeechers = false });
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(2 * 60 * KiB, session.Snapshot.Uploaded);
         }
@@ -427,11 +429,11 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task RequestUpdateAnnouncesOnTheNextTick()
         {
-            var (session, tracker) = Create();
+            var (session, tracker) = this.Create();
             await session.StartAsync(Ct);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
             Assert.Equal(2, tracker.ScrapeCount);
@@ -443,30 +445,113 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             // Big enough not to complete meanwhile: the completed announce would start the interval again.
             var settings = QuietSettings() with { IntervalSeconds = 60 };
-            var (session, tracker) = Create(settings, totalLength: 1_000_000_000, configureTracker: t => t.Interval = 60);
+            var (session, tracker) = this.Create(settings, totalLength: 1_000_000_000, configureTracker: t => t.Interval = 60);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 60);
+            await this.TickAsync(session, 60);
             Assert.DoesNotContain(tracker.Announces, a => a.Event == TrackerEvent.None);
             Assert.Equal(TimeSpan.Zero, session.Snapshot.NextUpdateIn);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(1, tracker.Announces.Count(a => a.Event == TrackerEvent.None));
             Assert.Equal(TimeSpan.FromSeconds(60), session.Snapshot.NextUpdateIn);
+        }
+
+        /// <summary>
+        /// The counters stood still while an announce was on its way, so a tracker that takes ten seconds to answer, or a
+        /// minute when it is down, cost that much upload each time. They now make up for it with the next tick.
+        /// </summary>
+        [Fact]
+        public async Task TheSecondsAnAnnounceTookCountToo()
+        {
+            var (session, _) = this.Create();
+            await session.StartAsync(Ct);
+
+            await session.TickAsync(Ct, seconds: 10);
+
+            var stats = session.Snapshot;
+            Assert.Equal(10 * 60 * KiB, stats.Uploaded);
+            Assert.Equal(10 * 30 * KiB, stats.Downloaded);
+            Assert.Equal(60 * KiB, stats.UploadRateBytes);
+            Assert.Equal(TimeSpan.FromSeconds(10), stats.TotalRunningTime);
+            Assert.Equal(TimeSpan.FromSeconds(1799), stats.NextUpdateIn); // the interval counts from the answer
+        }
+
+        [Fact]
+        public async Task ADownloadThatCompletesWhileAnAnnounceIsOnItsWayIsAnnouncedOnceAndSeedsOn()
+        {
+            var (session, tracker) = this.Create(totalLength: 90 * KiB);
+            await session.StartAsync(Ct);
+
+            await session.TickAsync(Ct, seconds: 10);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
+            Assert.Equal(90 * KiB, tracker.Announces.Last().Values.Downloaded);
+            Assert.Equal(TorrentSessionState.Seeding, session.State);
+            Assert.Equal((176 + (7 * 60)) * KiB, session.Snapshot.Uploaded); // 3 seconds announced as 176 KiB, and 7 more
+        }
+
+        [Fact]
+        public async Task AStopConditionReachedWhileAnAnnounceIsOnItsWayStopsAtThatSecond()
+        {
+            var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 4 } };
+            var (session, _) = this.Create(settings);
+            await session.StartAsync(Ct);
+
+            await session.TickAsync(Ct, seconds: 10);
+
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.Equal(TimeSpan.FromSeconds(4), session.Snapshot.TotalRunningTime);
+        }
+
+        /// <summary>
+        /// Ticks do not come while the computer sleeps, so after a night's sleep the update waited for the rest of the
+        /// interval although the tracker had dropped the torrent long ago. Real clients go by the clock.
+        /// </summary>
+        [Fact]
+        public async Task AnUpdateThatFellDueWhileTheComputerSleptIsAnnouncedAtOnce()
+        {
+            var (session, tracker) = this.Create(totalLength: 1_000_000_000);
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 100);
+            Assert.Single(tracker.Announces);
+
+            this.clock.Advance(TimeSpan.FromHours(8));
+            await this.TickAsync(session, 1);
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
+            Assert.Equal(TimeSpan.FromMinutes(30), session.Snapshot.NextUpdateIn);
+
+            await this.TickAsync(session, 100);
+            Assert.Equal(2, tracker.Announces.Count);
+        }
+
+        [Theory]
+        [InlineData(20)] // a short sleep: the update is not due yet
+        [InlineData(-300)] // the clock set back
+        public async Task AClockChangeWithinTheIntervalDoesNotAnnounce(int minutes)
+        {
+            var (session, tracker) = this.Create(totalLength: 1_000_000_000);
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 60);
+
+            this.clock.Advance(TimeSpan.FromMinutes(minutes));
+            await this.TickAsync(session, 60);
+
+            Assert.Single(tracker.Announces);
         }
 
         [Fact]
         public async Task StopsAfterTheConfiguredSeconds()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 3 } };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
             Assert.Equal(TimeSpan.FromSeconds(1), session.Snapshot.StopAfterRemaining);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
             Assert.Contains("3 seconds", session.Snapshot.StopReason, StringComparison.Ordinal);
@@ -477,10 +562,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task StopsWhenSeedersDropBelowTheLimit()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.SeedersBelow, Value = 5 } };
-            var (session, tracker) = Create(settings, configureTracker: t => t.Complete = 2);
+            var (session, tracker) = this.Create(settings, configureTracker: t => t.Complete = 2);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
@@ -494,10 +579,10 @@ namespace RatioMaster.Core.Tests.Sessions
                 UploadRateBytes = 2 * 1024 * 1024,
                 Stop = new StopCondition { Type = StopConditionType.UploadedAboveMb, Value = 1 },
             };
-            var (session, _) = Create(settings);
+            var (session, _) = this.Create(settings);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Contains("uploaded", session.Snapshot.StopReason, StringComparison.Ordinal);
@@ -507,14 +592,14 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task StopsWhenLeecherToSeederRatioIsBelowTheLimit()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.LeecherSeederRatioBelow, Value = 0.5 } };
-            var (session, _) = Create(settings, configureTracker: t =>
+            var (session, _) = this.Create(settings, configureTracker: t =>
             {
                 t.Complete = 10;
                 t.Incomplete = 1;
             });
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(TorrentSessionState.Stopped, session.State);
         }
@@ -526,14 +611,14 @@ namespace RatioMaster.Core.Tests.Sessions
             {
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 2 },
             };
-            var (session, tracker) = Create(settings, totalLength: 10_000_000);
+            var (session, tracker) = this.Create(settings, totalLength: 10_000_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 3);
+            await this.TickAsync(session, 3);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
             Assert.Null(session.Snapshot.Ratio);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Equal(2.0, session.Snapshot.Ratio);
             Assert.Contains("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
@@ -549,13 +634,13 @@ namespace RatioMaster.Core.Tests.Sessions
                 DownloadRateBytes = 40 * KiB,
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1.5 },
             };
-            var (session, _) = Create(settings, totalLength: 10_000_000);
+            var (session, _) = this.Create(settings, totalLength: 10_000_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Contains("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
         }
@@ -572,15 +657,15 @@ namespace RatioMaster.Core.Tests.Sessions
                 FinishedPercent = 100,
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1.5 },
             };
-            var (session, tracker) = Create(settings, totalLength: 200 * KiB);
+            var (session, tracker) = this.Create(settings, totalLength: 200 * KiB);
             await session.StartAsync(Ct);
             Assert.Equal(0, session.Snapshot.Ratio);
 
-            await TickAsync(session, 4);
+            await this.TickAsync(session, 4);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
             Assert.Equal(1.2, session.Snapshot.Ratio);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.StartsWith("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
             Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
@@ -595,10 +680,10 @@ namespace RatioMaster.Core.Tests.Sessions
                 DownloadRateBytes = 1,
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1 },
             };
-            var (session, _) = Create(settings);
+            var (session, _) = this.Create(settings);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 10);
+            await this.TickAsync(session, 10);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
             Assert.Null(session.Snapshot.Ratio);
         }
@@ -606,10 +691,10 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ATorrentWithNoSizeHasNoRatio()
         {
-            var (session, _) = Create(QuietSettings() with { FinishedPercent = 100 }, totalLength: 0);
+            var (session, _) = this.Create(QuietSettings() with { FinishedPercent = 100 }, totalLength: 0);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Null(session.Snapshot.Ratio);
         }
@@ -621,17 +706,17 @@ namespace RatioMaster.Core.Tests.Sessions
             {
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 0 },
             };
-            var (session, _) = Create(settings, totalLength: 10_000_000);
+            var (session, _) = this.Create(settings, totalLength: 10_000_000);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 10);
+            await this.TickAsync(session, 10);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
         }
 
         [Fact]
         public async Task TrackerFailureStopsWithErrorUnlessIgnored()
         {
-            var (session, tracker) = Create(configureTracker: t => t.FailureReason = "torrent not registered");
+            var (session, tracker) = this.Create(configureTracker: t => t.FailureReason = "torrent not registered");
             await session.StartAsync(Ct);
 
             Assert.Equal(TorrentSessionState.Error, session.State);
@@ -639,7 +724,7 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started], tracker.Announces.Select(a => a.Event)); // refused, so there is nothing to take back
 
             var ignoring = QuietSettings() with { IgnoreFailureReason = true };
-            var (session2, _) = Create(ignoring, configureTracker: t => t.FailureReason = "torrent not registered");
+            var (session2, _) = this.Create(ignoring, configureTracker: t => t.FailureReason = "torrent not registered");
             await session2.StartAsync(Ct);
             Assert.Equal(TorrentSessionState.Downloading, session2.State);
         }
@@ -648,11 +733,11 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ATrackerWarningIsLoggedAndTheTorrentKeepsRunning()
         {
             var logs = new List<LogEntry>();
-            var (session, _) = Create(configureTracker: t => t.WarningMessage = "There is a minimum announce time of 300 seconds");
+            var (session, _) = this.Create(configureTracker: t => t.WarningMessage = "There is a minimum announce time of 300 seconds");
             session.LogEmitted += (_, e) => logs.Add(e);
 
             await session.StartAsync(Ct);
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             var warning = Assert.Single(logs, l => l.Level == LogLevel.Warning);
             Assert.Equal("Tracker warning: There is a minimum announce time of 300 seconds", warning.Text);
@@ -663,11 +748,11 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task NoConnectionKeepsTheSessionRunningAndCountersFrozenUntilTheFirstReply()
         {
-            var (session, tracker) = Create(configureTracker: t => t.AnnounceError = new TrackerException("connection refused"));
+            var (session, tracker) = this.Create(configureTracker: t => t.AnnounceError = new TrackerException("connection refused"));
             await session.StartAsync(Ct);
 
             Assert.Equal(TorrentSessionState.Downloading, session.State);
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
             Assert.Equal(0, session.Snapshot.Uploaded);
 
             // Nothing grows, so no speed is shown either.
@@ -676,8 +761,8 @@ namespace RatioMaster.Core.Tests.Sessions
 
             tracker.AnnounceError = null;
             session.RequestUpdate();
-            await TickAsync(session, 1);
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(60 * KiB, session.Snapshot.Uploaded);
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes);
@@ -687,7 +772,7 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task NoConnectionRetriesWithinAMinuteInsteadOfWaitingTheFullInterval()
         {
-            var (session, tracker) = Create(configureTracker: t => t.AnnounceError = new TrackerException("timed out"));
+            var (session, tracker) = this.Create(configureTracker: t => t.AnnounceError = new TrackerException("timed out"));
             await session.StartAsync(Ct);
 
             Assert.Equal(TimeSpan.FromSeconds(TorrentSession.RetryDelaySeconds), session.Snapshot.NextUpdateIn);
@@ -695,13 +780,13 @@ namespace RatioMaster.Core.Tests.Sessions
             // Once the tracker answers, the retry announce happens on its own and the counters start moving. The
             // tracker never got the started announce, so the retry is one.
             tracker.AnnounceError = null;
-            await TickAsync(session, TorrentSession.RetryDelaySeconds + 1);
+            await this.TickAsync(session, TorrentSession.RetryDelaySeconds + 1);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Started], tracker.Announces.Select(a => a.Event));
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.True(session.Snapshot.Uploaded > 0);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
         }
 
@@ -709,24 +794,24 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ACompletedAnnounceThatGotNoAnswerIsSentAgain()
         {
             var settings = QuietSettings() with { IntervalSeconds = 1800, DownloadRateBytes = 10_000 };
-            var (session, tracker) = Create(settings, totalLength: 500_000);
+            var (session, tracker) = this.Create(settings, totalLength: 500_000);
             await session.StartAsync(Ct);
-            await TickAsync(session, 49);
+            await this.TickAsync(session, 49);
 
             tracker.AnnounceError = new TrackerException("timed out");
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             tracker.AnnounceError = null;
             Assert.Equal(TrackerEvent.Completed, tracker.Announces.Last().Event);
             Assert.True(session.Snapshot.NextUpdateIn <= TimeSpan.FromSeconds(TorrentSession.RetryDelaySeconds));
 
             // The retry a minute later says completed again; once the tracker has it, updates carry no event.
-            await TickAsync(session, TorrentSession.RetryDelaySeconds + 1);
+            await this.TickAsync(session, TorrentSession.RetryDelaySeconds + 1);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
             Assert.Equal(0, tracker.Announces.Last().Values.Left);
             Assert.Equal(500_000, tracker.Announces.Last().Values.Downloaded);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
         }
@@ -735,20 +820,20 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ACompletedAnnounceTheTrackerRefusedIsSentAgain()
         {
             var settings = QuietSettings() with { IntervalSeconds = 60, DownloadRateBytes = 10_000 };
-            var (session, tracker) = Create(settings, totalLength: 500_000, configureTracker: t => t.Interval = 60);
+            var (session, tracker) = this.Create(settings, totalLength: 500_000, configureTracker: t => t.Interval = 60);
             await session.StartAsync(Ct);
-            await TickAsync(session, 49);
+            await this.TickAsync(session, 49);
 
             tracker.FailureReason = "try again later";
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             tracker.FailureReason = null;
             Assert.Equal(TrackerEvent.Completed, tracker.Announces.Last().Event);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
 
-            await TickAsync(session, 60);
+            await this.TickAsync(session, 60);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
 
-            await TickAsync(session, 61);
+            await this.TickAsync(session, 61);
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
         }
 
@@ -756,11 +841,11 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ATorrentThatStartsCompleteNeverSaysCompleted()
         {
             var settings = QuietSettings() with { FinishedPercent = 100 };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
             await session.StartAsync(Ct);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
         }
@@ -768,7 +853,7 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task StopAsyncSendsTheStoppedAnnounce()
         {
-            var (session, tracker) = Create();
+            var (session, tracker) = this.Create();
             await session.StartAsync(Ct);
 
             await session.StopAsync();
@@ -781,9 +866,9 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task AStoppedTorrentShowsNoSpeed()
         {
-            var (session, _) = Create();
+            var (session, _) = this.Create();
             await session.StartAsync(Ct);
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes);
             Assert.Equal(30 * KiB, session.Snapshot.DownloadRateBytes);
 
@@ -799,9 +884,9 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task ATorrentThatStoppedOnItsOwnShowsNoSpeed(bool trackerError)
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 3 } };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
             await session.StartAsync(Ct);
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             if (trackerError)
             {
@@ -809,7 +894,7 @@ namespace RatioMaster.Core.Tests.Sessions
                 session.RequestUpdate();
             }
 
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             Assert.Equal(trackerError ? TorrentSessionState.Error : TorrentSessionState.Stopped, session.State);
             Assert.Equal(0, session.Snapshot.UploadRateBytes);
@@ -824,7 +909,7 @@ namespace RatioMaster.Core.Tests.Sessions
                 UseTcpListener = true,
                 Proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "127.0.0.1", Port = 1080 },
             };
-            var (session, _) = Create(settings);
+            var (session, _) = this.Create(settings);
             await session.StartAsync(Ct);
 
             Assert.False(session.IsListening);
@@ -835,7 +920,7 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var port = GetFreePort();
             var settings = QuietSettings() with { UseTcpListener = true };
-            var (session, _) = Create(settings, identity: Identity(port.ToString()));
+            var (session, _) = this.Create(settings, identity: Identity(port.ToString()));
 
             await session.StartAsync(Ct);
             Assert.True(session.IsListening);
@@ -854,8 +939,8 @@ namespace RatioMaster.Core.Tests.Sessions
             var pool = new PeerListenerPool();
             var port = GetFreePort().ToString();
             var settings = QuietSettings() with { UseTcpListener = true };
-            var (first, _) = Create(settings, identity: Identity(port), listeners: pool);
-            var (second, _) = Create(settings, identity: Identity(port), listeners: pool, infoHash: [.. Enumerable.Range(100, 20).Select(i => (byte)i)]);
+            var (first, _) = this.Create(settings, identity: Identity(port), listeners: pool);
+            var (second, _) = this.Create(settings, identity: Identity(port), listeners: pool, infoHash: [.. Enumerable.Range(100, 20).Select(i => (byte)i)]);
 
             await first.StartAsync(Ct);
             await second.StartAsync(Ct);
@@ -874,13 +959,13 @@ namespace RatioMaster.Core.Tests.Sessions
             var settings = QuietSettings() with { NextUpdateRandomUpload = true, NextUpdateUploadMinKb = 10, NextUpdateUploadMaxKb = 50 };
 
             // A quarter of the way from 10 to 50 kB.
-            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.25]));
+            var (session, _) = this.Create(settings, random: new ScriptedRandomSource(doubles: [0.25]));
             await session.StartAsync(Ct);
 
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes); // this second still ran at the old speed
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(20 * KiB, session.Snapshot.UploadRateBytes);
             Assert.Equal((48 + 20) * KiB, session.Snapshot.Uploaded); // the 60 KiB before were announced as 48, a multiple of 16
@@ -889,11 +974,11 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task UpdateLiveSettingsChangesTheRatesImmediately()
         {
-            var (session, _) = Create();
+            var (session, _) = this.Create();
             await session.StartAsync(Ct);
 
             session.UpdateLiveSettings(QuietSettings() with { UploadRateBytes = 1024, DownloadRateBytes = 0 });
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(1024, session.Snapshot.Uploaded);
             Assert.Equal(0, session.Snapshot.Downloaded);
@@ -904,7 +989,7 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var logs = new List<LogEntry>();
             var exchanges = new List<TrackerExchange>();
-            var (session, _) = Create();
+            var (session, _) = this.Create();
             session.LogEmitted += (_, e) => logs.Add(e);
             session.TrackerExchangeCompleted += (_, e) => exchanges.Add(e);
 
@@ -920,10 +1005,10 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task RatioBecomesAvailableAfter100KbDownloaded()
         {
             var settings = QuietSettings() with { UploadRateBytes = 200 * KiB, DownloadRateBytes = 100 * KiB };
-            var (session, _) = Create(settings);
+            var (session, _) = this.Create(settings);
             await session.StartAsync(Ct);
 
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(2.0, session.Snapshot.Ratio);
         }
@@ -951,7 +1036,7 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             // Only TrackerException is expected from a tracker client; anything else used to fault the background
             // task silently, leaving the session "Starting" forever and rethrowing from StopAsync.
-            var (session, tracker) = Create(configureTracker: t => t.AnnounceError = new InvalidOperationException("boom"));
+            var (session, tracker) = this.Create(configureTracker: t => t.AnnounceError = new InvalidOperationException("boom"));
 
             session.Start();
             await WaitUntilAsync(() => session.State == TorrentSessionState.Error, TimeSpan.FromSeconds(10));
@@ -969,9 +1054,9 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ATrackerThatNeverTookTheStartedAnnounceGetsNoStopped()
         {
-            var (session, tracker) = Create(configureTracker: t => t.AnnounceError = new TrackerException("timed out"));
+            var (session, tracker) = this.Create(configureTracker: t => t.AnnounceError = new TrackerException("timed out"));
             await session.StartAsync(Ct);
-            await TickAsync(session, 2);
+            await this.TickAsync(session, 2);
 
             await session.StopAsync();
 
@@ -982,12 +1067,12 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ATrackerThatTookTheStartedAnnounceAndThenFailsStillGetsTheStopped()
         {
-            var (session, tracker) = Create();
+            var (session, tracker) = this.Create();
             await session.StartAsync(Ct);
 
             tracker.FailureReason = "torrent not registered";
             session.RequestUpdate();
-            await TickAsync(session, 1);
+            await this.TickAsync(session, 1);
 
             Assert.Equal(TorrentSessionState.Error, session.State);
             Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Stopped], tracker.Announces.Select(a => a.Event));
@@ -1005,7 +1090,7 @@ namespace RatioMaster.Core.Tests.Sessions
             var cancelled = false;
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 1 } };
             var logs = new List<LogEntry>();
-            var (session, _) = Create(settings, configureTracker: t => t.BeforeAnswer = async (trackerEvent, token) =>
+            var (session, _) = this.Create(settings, configureTracker: t => t.BeforeAnswer = async (trackerEvent, token) =>
             {
                 if (trackerEvent == TrackerEvent.Stopped)
                 {
@@ -1031,7 +1116,7 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task AStopThatOverlapsAnotherLeavesTheNextRunAlone()
         {
-            var (session, tracker) = Create();
+            var (session, tracker) = this.Create();
             session.Start();
             await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
 
@@ -1050,7 +1135,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task CanBeStartedAgainAfterStoppingOnItsOwn()
         {
             var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 1 } };
-            var (session, tracker) = Create(settings);
+            var (session, tracker) = this.Create(settings);
 
             session.Start();
             await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromSeconds(10));
@@ -1071,7 +1156,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheKeyRollsWhileRunningForClientsThatDoThat()
         {
             var settings = QuietSettings() with { IntervalSeconds = 60 };
-            var (session, tracker) = Create(
+            var (session, tracker) = this.Create(
                 settings,
                 configureTracker: t => t.Interval = 60,
                 identity: Identity() with { Source = ClientIdentitySource.Generated });
@@ -1079,7 +1164,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await session.StartAsync(Ct);
 
             // Eleven minutes of announces, one a minute.
-            await TickAsync(session, 11 * 60);
+            await this.TickAsync(session, 11 * 60);
 
             var keys = tracker.Announces.Select(a => a.Values.Key).ToList();
             Assert.Equal("KEY12345", keys[0]);
@@ -1102,7 +1187,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TheSnapshotCarriesTheKeyInUse()
         {
             var settings = QuietSettings() with { IntervalSeconds = 60 };
-            var (session, tracker) = Create(
+            var (session, tracker) = this.Create(
                 settings,
                 configureTracker: t => t.Interval = 60,
                 identity: Identity() with { Source = ClientIdentitySource.Generated });
@@ -1110,7 +1195,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await session.StartAsync(Ct);
             Assert.Equal("KEY12345", session.Snapshot.Key);
 
-            await TickAsync(session, 11 * 60);
+            await this.TickAsync(session, 11 * 60);
 
             var last = tracker.Announces.Last().Values.Key;
             Assert.NotEqual("KEY12345", last);
@@ -1123,13 +1208,13 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task AKeyTheUserChoseOrWeReadFromTheClientIsNeverRolled(ClientIdentitySource source)
         {
             var settings = QuietSettings() with { IntervalSeconds = 60 };
-            var (session, tracker) = Create(
+            var (session, tracker) = this.Create(
                 settings,
                 configureTracker: t => t.Interval = 60,
                 identity: Identity() with { Source = source });
 
             await session.StartAsync(Ct);
-            await TickAsync(session, 11 * 60);
+            await this.TickAsync(session, 11 * 60);
 
             Assert.All(tracker.Announces, a => Assert.Equal("KEY12345", a.Values.Key));
         }
@@ -1141,7 +1226,7 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var vuze = ClientProfileCatalog.Load().GetByName("Vuze 5.7.6.0");
             var settings = QuietSettings() with { FinishedPercent = finishedPercent };
-            var (session, tracker) = Create(settings, identity: Identity() with { NumWant = "75" }, profile: vuze);
+            var (session, tracker) = this.Create(settings, identity: Identity() with { NumWant = "75" }, profile: vuze);
 
             await session.StartAsync(Ct);
 
@@ -1153,7 +1238,7 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var vuze = ClientProfileCatalog.Load().GetByName("Vuze 5.7.6.0");
             var settings = QuietSettings() with { FinishedPercent = 100 };
-            var (session, tracker) = Create(settings, identity: Identity() with { NumWant = "50" }, profile: vuze);
+            var (session, tracker) = this.Create(settings, identity: Identity() with { NumWant = "50" }, profile: vuze);
 
             await session.StartAsync(Ct);
 
@@ -1178,7 +1263,30 @@ namespace RatioMaster.Core.Tests.Sessions
             RequestScrape = true,
         };
 
-        private static (TorrentSession Session, FakeTrackerClient Tracker) Create(
+        private static async Task WaitUntilAsync(Func<bool> condition, TimeSpan timeout)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (!condition())
+            {
+                if (DateTime.UtcNow > deadline)
+                {
+                    throw new TimeoutException("The condition was not met in time.");
+                }
+
+                await Task.Delay(50, Ct);
+            }
+        }
+
+        private static int GetFreePort()
+        {
+            var probe = new TcpListener(IPAddress.Loopback, 0);
+            probe.Start();
+            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            probe.Stop();
+            return port;
+        }
+
+        private (TorrentSession Session, FakeTrackerClient Tracker) Create(
             TorrentSettings? settings = null,
             long totalLength = 1_000_000,
             IRandomSource? random = null,
@@ -1205,40 +1313,19 @@ namespace RatioMaster.Core.Tests.Sessions
                 tracker,
                 new FakeLocalIpProvider(),
                 random ?? new ScriptedRandomSource(),
-                new FakeClock(),
+                this.clock,
                 listeners);
             return (session, tracker);
         }
 
-        private static async Task TickAsync(TorrentSession session, int times)
+        /// <summary>Lets this many seconds pass, one tick each.</summary>
+        private async Task TickAsync(TorrentSession session, int times)
         {
             for (var i = 0; i < times; i++)
             {
+                this.clock.Advance(TimeSpan.FromSeconds(1));
                 await session.TickAsync(Ct);
             }
-        }
-
-        private static async Task WaitUntilAsync(Func<bool> condition, TimeSpan timeout)
-        {
-            var deadline = DateTime.UtcNow + timeout;
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("The condition was not met in time.");
-                }
-
-                await Task.Delay(50, Ct);
-            }
-        }
-
-        private static int GetFreePort()
-        {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
-            return port;
         }
     }
 }
