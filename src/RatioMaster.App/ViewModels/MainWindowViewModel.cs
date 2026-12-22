@@ -307,7 +307,7 @@ namespace RatioMaster.App.ViewModels
                     }
 
                     var item = this.CreateItem(request.Descriptor, request.Settings, request.DisplayName);
-                    this.Torrents.Add(item);
+                    this.AddByHand(item);
                     if (request.StartImmediately)
                     {
                         toStart.Add(item);
@@ -625,10 +625,6 @@ namespace RatioMaster.App.ViewModels
                 this.Torrents[i].Index = i + 1;
             }
 
-            // One of those out of reach was added by hand: it would come back a second time with the next start. A path in other
-            // letters can be another file, on macOS as well, and one torrent too many does less harm than a lost one.
-            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => t.Descriptor.FilePath == entry.TorrentPath));
-
             this.OnPropertyChanged(nameof(this.HasTorrents));
             this.SaveSessionCommand.NotifyCanExecuteChanged();
             this.StopAllAndSaveSessionCommand.NotifyCanExecuteChanged();
@@ -831,7 +827,7 @@ namespace RatioMaster.App.ViewModels
                     }
 
                     var item = this.CreateItem(descriptor, defaults, descriptor.Name);
-                    this.Torrents.Add(item);
+                    this.AddByHand(item);
                     added.Add(item);
                 }
 
@@ -848,6 +844,25 @@ namespace RatioMaster.App.ViewModels
             this.ReportProblems(Strings.CouldNotAddTorrent, problems);
             this.ReportAlreadyInList(skipped);
             this.SelectedTorrent ??= this.Shown.LastOrDefault();
+        }
+
+        /// <summary>
+        /// Adds a torrent the user has chosen. It takes the place of the one out of reach that was made from the same file,
+        /// which would come back as well with the next start. There can be several, each with a tracker of its own.
+        /// </summary>
+        private void AddByHand(TorrentItemViewModel item)
+        {
+            // A path in other letters can be another file, on macOS as well, and one torrent too many does less harm than a lost one.
+            var sameFile = this.outOfReach.FindAll(entry => entry.TorrentPath == item.Descriptor.FilePath);
+            var same = sameFile.Count == 1
+                ? sameFile[0]
+                : sameFile.Find(entry => entry.TrackerUrl is { } url && TrackerUrl.ForRequest(url) == TrackerUrl.ForRequest(item.TrackerUrl));
+            if (same is not null)
+            {
+                this.outOfReach.Remove(same);
+            }
+
+            this.Torrents.Add(item);
         }
 
         /// <summary>

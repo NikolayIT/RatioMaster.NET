@@ -5,6 +5,7 @@ namespace RatioMaster.App.Tests.ViewModels
 
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Tests.Torrents;
     using RatioMaster.Core.Tracker;
 
     /// <summary>What happens to the torrents between two runs of the program, and in session files.</summary>
@@ -140,6 +141,38 @@ namespace RatioMaster.App.Tests.ViewModels
             var next = app.Restart();
             await next.InitializeAsync();
             Assert.Single(next.Torrents);
+        });
+
+        /// <summary>A file can be in the list several times, each time with another tracker.</summary>
+        [Fact]
+        public Task ATorrentThatIsAddedByHandLeavesTheOthersOfItsFile() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var drive = Path.Combine(app.Folder, "drive");
+            var path = Path.Combine(drive, "away.torrent");
+            string[] trackers = ["http://elsewhere.test/announce", TorrentBuilder.DefaultAnnounce, "http://third.test/announce"];
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [.. trackers.Select(url => new SessionEntry { Name = "away", TorrentPath = path, TrackerUrl = url })] });
+            await app.ViewModel.InitializeAsync();
+
+            Directory.CreateDirectory(drive);
+            File.Move(app.WriteTorrent("away.iso"), path);
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+            Assert.Equal([trackers[1], trackers[0], trackers[2]], Saved());
+
+            // The one that was added is known without its file now, and the others are still waiting for it.
+            Directory.Move(drive, drive + "2");
+            var next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Equal([trackers[1]], next.Torrents.Select(t => t.TrackerUrl));
+            Assert.Equal([trackers[1], trackers[0], trackers[2]], Saved());
+
+            Directory.Move(drive + "2", drive);
+            next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Equal([trackers[1], trackers[0], trackers[2]], next.Torrents.Select(t => t.TrackerUrl));
+
+            IEnumerable<string?> Saved() => SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TrackerUrl);
         });
 
         /// <summary>They can be two files; which drives tell them apart is not known while they are not there.</summary>
