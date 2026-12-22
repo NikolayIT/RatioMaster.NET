@@ -350,6 +350,21 @@ namespace RatioMaster.Core.Tests.Clients
         }
 
         [Fact]
+        public void TwoProfilesOfTheSameVersionAreToldApartByTheirNames()
+        {
+            var entry = """
+                "family": "Mine", "version": "1.0", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
+                "peerId": { "prefix": "-XX0000-", "type": "random", "length": 12 }, "headers": ["Host: {host}"], "query": "info_hash={infohash}"
+                """;
+            var catalog = ClientProfileCatalog.Parse($$"""{ "clients": [{ "name": "First", {{entry}} }, { "name": "Second", {{entry}} }] }""");
+
+            Assert.Equal(["1.0", "Second"], catalog.VersionsOf("Mine"));
+            Assert.Equal("First", catalog.Find("Mine", "1.0")?.Name);
+            Assert.Equal("Second", catalog.Find("Mine", "Second")?.Name);
+            Assert.Null(catalog.Find("Mine", "2.0"));
+        }
+
+        [Fact]
         public void UserFileAddsAndOverridesProfilesByName()
         {
             const string userJson = """

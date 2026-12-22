@@ -194,8 +194,8 @@ namespace RatioMaster.App.ViewModels
 
         public ObservableCollection<string> Versions { get; }
 
-        /// <summary>Gets the profile name assembled from the family and version pickers.</summary>
-        public string ClientName => $"{this.ClientFamily} {this.ClientVersion}".Trim();
+        /// <summary>Gets the name of the profile picked by its family and version.</summary>
+        public string ClientName => this.catalog.Find(this.ClientFamily, this.ClientVersion)?.Name ?? $"{this.ClientFamily} {this.ClientVersion}".Trim();
 
         /// <summary>Gets a value indicating whether the torrent runs: the fields the engine cannot change mid-flight are disabled.</summary>
         public bool IsLocked => this.IsRunning;

@@ -200,6 +200,28 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(new TorrentSettings(), CreateEditor(new TorrentSettings()).ToSettings());
         }
 
+        /// <summary>In a user's clients.json the name can be anything; an unknown one would announce as the default client.</summary>
+        [Fact]
+        public void AClientKeepsItsNameWhateverItsFamilyAndVersionAre()
+        {
+            var catalog = ClientProfileCatalog.Parse("""
+                {
+                  "clients": [
+                    {
+                      "name": "uTorrent 3.6.0", "family": "uTorrent", "version": "mine", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
+                      "peerId": { "prefix": "-XX0000-", "type": "random", "length": 12 }, "headers": ["Host: {host}"], "query": "info_hash={infohash}"
+                    }
+                  ]
+                }
+                """);
+
+            var editor = new TorrentSettingsViewModel(catalog, settings: new TorrentSettings { ClientName = "uTorrent 3.6.0" });
+
+            Assert.Equal("mine", editor.ClientVersion);
+            Assert.Equal("uTorrent 3.6.0", editor.ClientName);
+            Assert.Equal("uTorrent 3.6.0", editor.ToSettings().ClientName);
+        }
+
         [Theory]
         [InlineData(99.99)]
         [InlineData(99.99999999999999)]

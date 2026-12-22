@@ -83,6 +83,9 @@ namespace RatioMaster.Core.Clients
 
         public bool TryGet(string name, out ClientProfile profile) => this.byName.TryGetValue(name, out profile!);
 
+        /// <summary>Gets the profile of one version of a family. A user file can give it a name that is not made of the two.</summary>
+        public ClientProfile? Find(string family, string version) => this.profiles.Find(p => p.Family == family && p.Version == version);
+
         /// <summary>Versions available for a family, in catalog order.</summary>
         public IReadOnlyList<string> VersionsOf(string family) =>
             this.profiles.Where(p => string.Equals(p.Family, family, StringComparison.Ordinal)).Select(p => p.Version).ToArray();
@@ -96,11 +99,19 @@ namespace RatioMaster.Core.Clients
 
             var profiles = entries.Select(c => (c ?? new ClientProfileEntry()).ToProfile()).ToList();
             var names = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var profile in profiles)
+            var versions = new HashSet<(string, string)>();
+            for (var i = 0; i < profiles.Count; i++)
             {
+                var profile = profiles[i];
                 if (!names.Add(profile.Name))
                 {
                     throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, Strings.CatalogDuplicateName, profile.Name));
+                }
+
+                if (!versions.Add((profile.Family, profile.Version)))
+                {
+                    // A copy of another one with only the name changed: the lists of families and versions tell them apart by it.
+                    profiles[i] = profile with { Version = profile.Name };
                 }
             }
 
