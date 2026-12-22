@@ -390,7 +390,7 @@ namespace RatioMaster.App.ViewModels
         /// Moves Finished (%) along with the download, so the next start carries on from the progress reached, as a
         /// real client does and 0.43 did: a completed torrent comes back as a seed instead of downloading it all again.
         /// Only a change this run made is written, so a value typed in after it stopped is kept. The session file gets
-        /// it when the download completes or the torrent stops; until then it is in memory, which quitting saves.
+        /// it when the download completes or the torrent stops; until then it is saved every few minutes.
         /// </summary>
         private void KeepResumePoint(TorrentStats stats)
         {

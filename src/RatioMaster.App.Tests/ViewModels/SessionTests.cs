@@ -116,6 +116,31 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Empty(app.Notifications.Information);
         });
 
+        /// <summary>When the power fails, a download goes on from there and not from where it was hours ago.</summary>
+        [Fact]
+        public Task HowFarADownloadHasGotIsSavedEveryFewMinutes() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Settings.DownloadKb = 10_000;
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() =>
+            {
+                app.ViewModel.Tick();
+                return torrent.Progress > 0;
+            });
+
+            // The tick after the start has saved the settings it started with.
+            for (var second = 0; second < 300; second++)
+            {
+                app.ViewModel.Tick();
+            }
+
+            var saved = Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents).Settings.FinishedPercent;
+            Assert.InRange(saved, 0.5, 99);
+            await torrent.StopAsync();
+        });
+
         /// <summary>A virus scanner or a full disk; the torrents would be gone with the next start.</summary>
         [Fact]
         public Task AnAutosaveThatFailsIsReportedOnceAndTriedAgain() => UiThread.Run(async () =>

@@ -43,6 +43,9 @@ namespace RatioMaster.App.ViewModels
         /// <summary>How long a session that could not be saved waits for the next try, which can hold up the window for a second.</summary>
         private const int SaveRetrySeconds = 60;
 
+        /// <summary>How often the session is saved only for how far its downloads have got.</summary>
+        private const int SaveProgressSeconds = 300;
+
         private readonly TorrentSessionFactory factory;
         private readonly ISettingsStore settingsStore;
         private readonly IDialogService dialogs;
@@ -411,6 +414,7 @@ namespace RatioMaster.App.ViewModels
         {
             long up = 0, down = 0;
             var running = 0;
+            var downloading = false;
             foreach (var torrent in this.Torrents)
             {
                 torrent.Refresh();
@@ -419,6 +423,7 @@ namespace RatioMaster.App.ViewModels
                     running++;
                     up += torrent.UploadRate;
                     down += torrent.DownloadRate;
+                    downloading |= torrent.Progress < 100;
                 }
             }
 
@@ -434,7 +439,9 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.secondsSinceSessionSave++;
-            if (this.sessionSaveDue && (!this.sessionSaveFailed || this.secondsSinceSessionSave >= SaveRetrySeconds))
+            if (this.sessionSaveDue
+                ? !this.sessionSaveFailed || this.secondsSinceSessionSave >= SaveRetrySeconds
+                : downloading && this.secondsSinceSessionSave >= SaveProgressSeconds)
             {
                 this.SaveLastSession();
             }
