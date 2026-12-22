@@ -400,7 +400,7 @@ namespace RatioMaster.App.Tests.ViewModels
             // The program can be closed now without losing them.
             Assert.False(saving.IsCompleted);
             Assert.Equal(2, SessionFile.Load(path).Torrents.Count);
-            Assert.Empty(app.Notifications.Information);
+            Assert.Equal("Session saved: a.session", Assert.Single(app.Notifications.Information));
 
             app.ViewModel.SetSelection([.. app.ViewModel.Torrents]);
             await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
@@ -408,7 +408,46 @@ namespace RatioMaster.App.Tests.ViewModels
             goodbye.SetResult();
             await saving;
             Assert.Equal(2, SessionFile.Load(path).Torrents.Count);
-            Assert.Equal("Session saved: a.session", Assert.Single(app.Notifications.Information));
+            Assert.Single(app.Notifications.Information);
+        });
+
+        [Fact]
+        public Task StopAllAndSaveSavesWhereTheTorrentsGotTo() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Settings.DownloadKb = 10_000;
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() =>
+            {
+                torrent.Refresh();
+                return torrent.Progress > 0;
+            });
+
+            // It goes on without the list looking at it.
+            await Task.Delay(1500, TestContext.Current.CancellationToken);
+            app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+
+            var saved = Assert.Single(SessionFile.Load(app.Files.SessionTarget).Torrents);
+            Assert.InRange(saved.Settings.FinishedPercent, 0.5, 99);
+            Assert.Equal(torrent.CurrentSettings.FinishedPercent, saved.Settings.FinishedPercent);
+        });
+
+        [Fact]
+        public Task StopAllAndSaveStopsAllAlsoWhenItCannotSave() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
+            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            Directory.CreateDirectory(path + ".tmp");
+            await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+
+            Assert.Equal(TorrentSessionState.Stopped, torrent.State);
+            Assert.StartsWith("Could not save: ", Assert.Single(app.Notifications.Warnings), StringComparison.Ordinal);
+            Assert.Empty(app.Notifications.Information);
         });
 
         [Theory]
@@ -440,78 +479,7 @@ namespace RatioMaster.App.Tests.ViewModels
             await stopping;
 
             Assert.Equal("two.iso", Assert.Single(SessionFile.Load(path).Torrents).Name);
-            Assert.Equal(byAnotherProgram ? 0 : 1, app.Notifications.Information.Count);
-        });
-
-        /// <summary>A backup reads the other list when the torrents have stopped, for a little longer than this program waits.</summary>
-        [Fact]
-        public Task StopAllAndSaveDoesNotReplaceWhatItCannotRead() => UiThread.Run(async () =>
-        {
-            using var app = new TestApp();
-            var goodbye = new TaskCompletionSource();
-            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
-            var torrents = await app.AddAsync("one.iso", "two.iso");
-            torrents[0].Start();
-            await TestApp.WaitUntilAsync(() => torrents[0].State == TorrentSessionState.Downloading);
-            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
-            var stopping = app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
-            SessionFile.Save(path, new SessionDocument { Torrents = [torrents[1].ToSessionEntry()] });
-
-            var backup = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
-            var end = Task.Delay(1050, TestContext.Current.CancellationToken).ContinueWith(_ => backup.Dispose(), TaskScheduler.Default);
-            goodbye.SetResult();
-            await stopping;
-            await end;
-
-            Assert.Equal("two.iso", Assert.Single(SessionFile.Load(path).Torrents).Name);
-            Assert.Empty(app.Notifications.Information);
-        });
-
-        [Fact]
-        public Task StopAllAndSaveSavesWhenTheFileWasInUseAtFirst() => UiThread.Run(async () =>
-        {
-            using var app = new TestApp();
-            var goodbye = new TaskCompletionSource();
-            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
-            var torrent = (await app.AddAsync("one.iso"))[0];
-            torrent.Start();
-            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
-            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
-            SessionFile.Save(path, new SessionDocument());
-            Task stopping;
-            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
-            {
-                stopping = app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
-            }
-
-            goodbye.SetResult();
-            await stopping;
-
-            Assert.Equal("one.iso", Assert.Single(SessionFile.Load(path).Torrents).Name);
-            Assert.Equal("Session saved: a.session", Assert.Single(app.Notifications.Information));
-            Assert.Empty(app.Notifications.Warnings);
-        });
-
-        /// <summary>The drive is gone when the torrents have stopped, or something else is the matter with it.</summary>
-        [Fact]
-        public Task StopAllAndSaveSaysSoWhenTheFileIsGoneAndCannotBeWritten() => UiThread.Run(async () =>
-        {
-            using var app = new TestApp();
-            var goodbye = new TaskCompletionSource();
-            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
-            var torrent = (await app.AddAsync("one.iso"))[0];
-            torrent.Start();
-            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
-            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
-            var stopping = app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
-
-            File.Delete(path);
-            Directory.CreateDirectory(path + ".tmp");
-            goodbye.SetResult();
-            await stopping;
-
-            Assert.StartsWith("Could not save: ", Assert.Single(app.Notifications.Warnings), StringComparison.Ordinal);
-            Assert.Empty(app.Notifications.Information);
+            Assert.Equal(byAnotherProgram ? 1 : 2, app.Notifications.Information.Count);
         });
 
         [Fact]
