@@ -71,9 +71,6 @@ namespace RatioMaster.App.ViewModels
         /// <summary>The stops of removed torrents that are still announcing; quitting waits for them.</summary>
         private readonly List<Task> removals = [];
 
-        /// <summary>How often each session file was saved, so that one is not written over later by what was asked for before.</summary>
-        private readonly Dictionary<string, int> sessionSaves = new(StringComparer.OrdinalIgnoreCase);
-
         private AppSettings settings;
 
         /// <summary>
@@ -513,6 +510,19 @@ namespace RatioMaster.App.ViewModels
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 return ex.Message;
+            }
+        }
+
+        /// <summary>Gets what is in a session file, or null when there is none or it cannot be read.</summary>
+        private static string? ContentOf(string path)
+        {
+            try
+            {
+                return ConfigFile.Read(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
             }
         }
 
@@ -1183,15 +1193,15 @@ namespace RatioMaster.App.ViewModels
             // The torrents that are in the list now. Saying goodbye to a tracker that does not answer takes a minute, in which
             // the user can remove them or close the program; that is why they are saved before it, too.
             var torrents = this.Torrents.ToList();
-            var number = this.sessionSaves[path] = this.sessionSaves.GetValueOrDefault(path) + 1;
             if (stopFirst)
             {
                 var stops = StopAllOfAsync(torrents);
                 Save(path, torrents);
+                var saved = ContentOf(path);
                 await stops;
-                if (number != this.sessionSaves[path])
+                if (ContentOf(path) is { } content && content != saved)
                 {
-                    // The user has saved another list there meanwhile.
+                    // Another list was saved there meanwhile, in this window or on another computer.
                     return;
                 }
             }
