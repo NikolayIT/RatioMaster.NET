@@ -386,6 +386,14 @@ namespace RatioMaster.App.Tests.ViewModels
             dialog.AddCommand.Execute(null);
 
             Assert.Equal(["http://here.test/announce", "http://there.test/announce"], (await dialog.Result)!.Select(r => r.Descriptor.TrackerUrl));
+
+            // The list would take only one of them.
+            dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
+            await dialog.AddFilesAsync([copy]);
+            dialog.TrackerUrl = "http://there.test/announce";
+            await dialog.AddFilesAsync([here, copy]);
+            dialog.AddCommand.Execute(null);
+            Assert.Equal("http://there.test/announce", Assert.Single((await dialog.Result)!).Descriptor.TrackerUrl);
         });
 
         [Fact]

@@ -129,8 +129,10 @@ namespace RatioMaster.App.ViewModels.Dialogs
             var isFirst = !this.HasTorrents;
             foreach (var file in files)
             {
-                // As in the list: the same torrent on two trackers is two torrents.
-                if (!this.Torrents.Any(t => t.InfoHash == file.InfoHashHex && t.File.PreferredAnnounce == file.PreferredAnnounce))
+                // As in the list: the same torrent on two trackers is two torrents. One whose tracker the user has changed is
+                // still the one in its file, for when that is picked again.
+                if (!this.Torrents.Any(t => t.InfoHash == file.InfoHashHex
+                    && (IsSame(t.TrackerUrl, file.PreferredAnnounce) || IsSame(t.File.PreferredAnnounce, file.PreferredAnnounce))))
                 {
                     this.Torrents.Add(new ParsedTorrentViewModel(file));
                 }
@@ -157,6 +159,8 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.OnPropertyChanged(nameof(this.TrackerWarning));
             this.AddCommand.NotifyCanExecuteChanged();
         }
+
+        private static bool IsSame(string tracker, string other) => Core.Tracker.TrackerUrl.ForRequest(tracker) == Core.Tracker.TrackerUrl.ForRequest(other);
 
         /// <summary>Gets the tracker the only torrent is added with: the one in the box, or its own when that was emptied.</summary>
         private string TrackerFor(ParsedTorrentViewModel torrent) =>
