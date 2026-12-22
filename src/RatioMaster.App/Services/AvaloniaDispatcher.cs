@@ -12,13 +12,19 @@ namespace RatioMaster.App.Services
     using Avalonia.Threading;
     using RatioMaster.App.Services.Abstractions;
 
-    /// <summary>Marshals onto Avalonia's UI thread.</summary>
+    /// <summary>Marshals onto the UI thread, which is the one this is created on.</summary>
     public sealed class AvaloniaDispatcher : IUiDispatcher
     {
-        public bool IsOnUiThread => Dispatcher.UIThread.CheckAccess();
+        /// <summary>
+        /// Kept, because Avalonia makes the first thread that asks for it the UI thread. In the tests, where every run has
+        /// one of its own, that could be a torrent of the run before that was still stopping.
+        /// </summary>
+        private readonly Dispatcher dispatcher = Dispatcher.UIThread;
 
-        public void Post(Action action) => Dispatcher.UIThread.Post(action);
+        public bool IsOnUiThread => this.dispatcher.CheckAccess();
 
-        public Task InvokeAsync(Action action) => Dispatcher.UIThread.InvokeAsync(action).GetTask();
+        public void Post(Action action) => this.dispatcher.Post(action);
+
+        public Task InvokeAsync(Action action) => this.dispatcher.InvokeAsync(action).GetTask();
     }
 }
