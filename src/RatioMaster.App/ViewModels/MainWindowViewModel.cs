@@ -76,10 +76,14 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         private bool sessionSaveDue;
 
+        /// <summary>The torrents the filter and the search let through when the list was last filtered.</summary>
+        private HashSet<TorrentItemViewModel> listed = [];
+
         /// <summary>Set when the last session could not be read: the file is copied before it is written over.</summary>
         private bool lastSessionUnread;
 
         private bool settingsSaveFailed;
+        private bool stateChangeQueued;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -377,6 +381,7 @@ namespace RatioMaster.App.ViewModels
             this.AggregateSpeeds = $"↑ {Formatting.Speed(up)}   ↓ {Formatting.Speed(down)}";
             this.StatusSummary = string.Format(CultureInfo.CurrentCulture, Strings.StatusTorrents, this.Torrents.Count, running);
             this.TrayToolTip = this.BuildTrayToolTip(running, up, down);
+            this.FollowStateChanges();
 
             if (this.sessionSaveDue)
             {
@@ -460,8 +465,41 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.OnPropertyChanged(nameof(this.HasTorrents));
-            this.TorrentsView.Refresh();
+            this.RefreshView();
             this.SaveLastSession();
+        }
+
+        private void RefreshView()
+        {
+            this.TorrentsView.Refresh();
+            this.listed = this.Torrents.Where(this.FilterTorrent).ToHashSet();
+        }
+
+        /// <summary>
+        /// Brings the filtered list in line with the states of the torrents: a list of the running ones must lose a torrent
+        /// that stops.
+        /// </summary>
+        private void FollowStateChanges()
+        {
+            if ((this.Filter != TorrentFilter.All || this.SearchText.Length > 0)
+                && this.Torrents.Any(t => this.FilterTorrent(t) != this.listed.Contains(t)))
+            {
+                this.RefreshView();
+            }
+        }
+
+        /// <summary>Follows a change of state once for all the torrents that change together.</summary>
+        private void OnTorrentStateChanged()
+        {
+            if (!this.stateChangeQueued)
+            {
+                this.stateChangeQueued = true;
+                this.dispatcher.Post(() =>
+                {
+                    this.stateChangeQueued = false;
+                    this.FollowStateChanges();
+                });
+            }
         }
 
         private bool FilterTorrent(object item)
@@ -475,8 +513,10 @@ namespace RatioMaster.App.ViewModels
             {
                 TorrentFilter.Running => torrent.IsRunning,
                 TorrentFilter.Stopped => !torrent.IsRunning,
-                TorrentFilter.Downloading => torrent.State == TorrentSessionState.Downloading,
-                TorrentFilter.Seeding => torrent.State == TorrentSessionState.Seeding,
+
+                // Not by the state itself, which is Updating for a moment with every announce.
+                TorrentFilter.Downloading => torrent.IsRunning && torrent.Progress < 100,
+                TorrentFilter.Seeding => torrent.IsRunning && torrent.Progress >= 100,
                 TorrentFilter.Error => torrent.State == TorrentSessionState.Error,
                 _ => true,
             };
@@ -491,9 +531,9 @@ namespace RatioMaster.App.ViewModels
                 || torrent.TrackerUrl.Contains(this.SearchText, StringComparison.OrdinalIgnoreCase);
         }
 
-        partial void OnFilterChanged(TorrentFilter value) => TorrentsView.Refresh();
+        partial void OnFilterChanged(TorrentFilter value) => RefreshView();
 
-        partial void OnSearchTextChanged(string value) => TorrentsView.Refresh();
+        partial void OnSearchTextChanged(string value) => RefreshView();
 
         // ---- Adding torrents -------------------------------------------------
 
@@ -601,6 +641,13 @@ namespace RatioMaster.App.ViewModels
             var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.files, this.notifications);
             item.RemoveRequested += async (s, _) => await this.RemoveAsync([(TorrentItemViewModel)s!]);
             item.SettingsChanged += (_, _) => this.sessionSaveDue = true;
+            item.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TorrentItemViewModel.State))
+                {
+                    this.OnTorrentStateChanged();
+                }
+            };
             return item;
         }
 

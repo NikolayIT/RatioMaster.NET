@@ -37,6 +37,45 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task AFilteredListFollowsTheStatesOfTheTorrents() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrents = await StartAsync(app, "one.iso", "two.iso");
+            app.ViewModel.Filter = TorrentFilter.Running;
+            Assert.Equal(2, app.ViewModel.TorrentsView.Count);
+
+            await torrents[0].StopAsync();
+            await TestApp.WaitUntilAsync(() => app.ViewModel.TorrentsView.Count == 1);
+            app.ViewModel.Filter = TorrentFilter.Stopped;
+            Assert.Same(torrents[0], Assert.Single(app.ViewModel.TorrentsView.Cast<object>()));
+
+            // An announce does not take a torrent off the list of those downloading.
+            app.ViewModel.Filter = TorrentFilter.Downloading;
+            var release = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (_, _) => release.Task;
+            torrents[1].UpdateNow();
+            await TestApp.WaitUntilAsync(() => torrents[1].State == TorrentSessionState.Updating);
+            app.ViewModel.Tick();
+            Assert.Same(torrents[1], Assert.Single(app.ViewModel.TorrentsView.Cast<object>()));
+            release.SetResult();
+        });
+
+        [Fact]
+        public Task ASearchFollowsANewName() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso", "two.iso"))[0];
+            app.ViewModel.SearchText = "one";
+            Assert.Same(torrent, Assert.Single(app.ViewModel.TorrentsView.Cast<object>()));
+
+            app.ViewModel.SelectedTorrent = torrent;
+            app.Dialogs.Text = "three";
+            await app.ViewModel.RenameSelectedCommand.ExecuteAsync(null);
+            app.ViewModel.Tick();
+            Assert.Empty(app.ViewModel.TorrentsView);
+        });
+
+        [Fact]
         public Task ALateChangeOfAnOldRunDoesNotTouchTheNewOne() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
