@@ -7,6 +7,7 @@
              xmlns:services="clr-namespace:RatioMaster.App.Services"
              x:Class="RatioMaster.App.App"
              x:DataType="vm:MainWindowViewModel"
+             Name="RatioMaster.NET"
              RequestedThemeVariant="Default">
 
   <Application.DataTemplates>
@@ -47,6 +48,16 @@
       </DataTemplate>
     </ResourceDictionary>
   </Application.Resources>
+
+  <!-- Only for macOS, which has it in the menu bar behind the name of the program. The system's own items (Services, Hide,
+       Quit) come after these; without a menu here there would be "About Avalonia" in it. -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="{x:Static res:Strings.AboutRatioMaster}" Command="{Binding ShowAboutCommand}" />
+      <NativeMenuItemSeparator />
+      <NativeMenuItem Header="{x:Static res:Strings.MenuSettings}" Command="{Binding OpenSettingsCommand}" Gesture="Meta+OemComma" />
+    </NativeMenu>
+  </NativeMenu.Menu>
 
   <TrayIcon.Icons>
     <TrayIcons>
