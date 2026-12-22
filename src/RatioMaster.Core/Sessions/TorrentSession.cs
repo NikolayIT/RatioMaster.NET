@@ -183,7 +183,7 @@ namespace RatioMaster.Core.Sessions
                         Downloaded = this.downloaded,
                         Left = this.left,
                         TotalSize = this.totalSize,
-                        Ratio = this.ComputeRatio(),
+                        Ratio = this.ComputeRatio(this.uploaded, this.downloaded),
                         FinishedPercent = this.ComputeFinishedPercent(),
                         ResumeFinishedPercent = this.ComputeResumeFinishedPercent(),
                         Seeders = this.seeders,
@@ -952,6 +952,7 @@ namespace RatioMaster.Core.Sessions
         private string? EvaluateStopConditions()
         {
             var stop = this.settings.Stop;
+            var announced = this.AmountsToAnnounce();
             switch (stop.Type)
             {
                 case StopConditionType.AfterSeconds when stop.Value > 0 && this.totalRunningSeconds >= stop.Value:
@@ -966,7 +967,9 @@ namespace RatioMaster.Core.Sessions
                     return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonDownloadedAbove, Threshold(stop.Value));
                 case StopConditionType.LeecherSeederRatioBelow when this.seeders is { } sd and > 0 && this.leechers is { } lc && lc / (double)sd < stop.Value:
                     return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonRatioBelow, Threshold(stop.Value, "0.###"));
-                case StopConditionType.UploadDownloadRatioAtLeast when stop.Value > 0 && this.ComputeRatio() is { } ratio && ratio >= stop.Value:
+
+                // By the amounts of the stopped announce: the tracker is the one to see the ratio.
+                case StopConditionType.UploadDownloadRatioAtLeast when stop.Value > 0 && this.ComputeRatio(announced.Uploaded, announced.Downloaded) is { } ratio && ratio >= stop.Value:
                     return string.Format(CultureInfo.CurrentCulture, Strings.StopReasonUploadDownloadRatioAtLeast, Threshold(stop.Value, "0.###"));
                 default:
                     return null;
@@ -1095,15 +1098,15 @@ namespace RatioMaster.Core.Sessions
         /// all, is measured against its size, as in qBittorrent; it would never have a ratio otherwise, and stopping at
         /// one (issue #65) is mostly meant for seeds. Null until there is something to measure against.
         /// </summary>
-        private double? ComputeRatio()
+        private double? ComputeRatio(long sent, long received)
         {
-            if (this.downloaded >= RatioMinimumDownloadedBytes)
+            if (received >= RatioMinimumDownloadedBytes)
             {
-                return this.uploaded / (double)this.downloaded;
+                return sent / (double)received;
             }
 
             return this.seedMode && this.descriptor.TotalLength > 0
-                ? this.uploaded / (double)this.descriptor.TotalLength
+                ? sent / (double)this.descriptor.TotalLength
                 : null;
         }
 

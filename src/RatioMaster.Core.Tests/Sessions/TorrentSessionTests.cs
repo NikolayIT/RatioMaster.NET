@@ -783,15 +783,19 @@ namespace RatioMaster.Core.Tests.Sessions
                 DownloadRateBytes = 40 * KiB,
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1.5 },
             };
-            var (session, _) = this.Create(settings, totalLength: 10_000_000);
+            var (session, tracker) = this.Create(settings, totalLength: 10_000_000);
             await session.StartAsync(Ct);
 
-            await this.TickAsync(session, 2);
+            // 180 against 120 KiB is the target already, but an announce would say 176.
+            await this.TickAsync(session, 3);
+            Assert.Equal(1.5, session.Snapshot.Ratio);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
 
             await this.TickAsync(session, 1);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Contains("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
+            Assert.Equal(240 * KiB, tracker.Announces.Last().Values.Uploaded);
+            Assert.Equal(160 * KiB, tracker.Announces.Last().Values.Downloaded);
         }
 
         /// <summary>
@@ -814,10 +818,12 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TorrentSessionState.Seeding, session.State);
             Assert.Equal(1.2, session.Snapshot.Ratio);
 
-            await this.TickAsync(session, 1);
+            await this.TickAsync(session, 2);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.StartsWith("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
-            Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
+            var (last, values) = tracker.Announces.Last();
+            Assert.Equal(TrackerEvent.Stopped, last);
+            Assert.True(values.Uploaded >= 1.5 * 200 * KiB, $"announced {values.Uploaded}");
         }
 
         [Fact]
