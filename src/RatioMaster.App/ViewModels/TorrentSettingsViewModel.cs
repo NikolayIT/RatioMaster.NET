@@ -243,7 +243,8 @@ namespace RatioMaster.App.ViewModels
         /// <summary>
         /// Gets what is wrong with the settings, or null. The number boxes only take numbers in their range, which leaves
         /// one that was emptied, a range that ends before it starts and a proxy without an address. A range that is
-        /// switched off, a stop value without a stop condition and an address without a proxy type do not matter.
+        /// switched off, a stop value without a stop condition and an address without a proxy type do not matter. A target
+        /// of 0 is reached before the torrent has done anything.
         /// </summary>
         public string? ValidationMessage =>
             Missing(Strings.LabelUploadSpeed, this.UploadKb)
@@ -254,7 +255,7 @@ namespace RatioMaster.App.ViewModels
             ?? RangeProblem(Strings.Download, this.NextUpdateRandomDownload, this.NextUpdateDownloadMinKb, this.NextUpdateDownloadMaxKb)
             ?? Missing(Strings.LabelFinished, this.FinishedPercent)
             ?? Missing(Strings.LabelUpdateInterval, this.IntervalSeconds)
-            ?? (this.IsStopValueVisible ? Missing(Strings.LabelStop, this.StopValue) : null)
+            ?? (this.IsStopValueVisible ? Missing(Strings.LabelStop, this.StopValue == 0 && IsTarget(this.StopType) ? null : this.StopValue) : null)
             ?? (this.IsProxyConfigured && string.IsNullOrWhiteSpace(this.ProxyHost) ? Missing($"{Strings.Proxy} – {Strings.LabelHost}", null) : null)
             ?? (this.IsProxyConfigured ? Missing($"{Strings.Proxy} – {Strings.Port}", this.ProxyPort) : null);
 
@@ -424,6 +425,10 @@ namespace RatioMaster.App.ViewModels
             StopConditionType.LeecherSeederRatioBelow or StopConditionType.UploadDownloadRatioAtLeast => 1,
             _ => 0,
         };
+
+        /// <summary>Gets whether a torrent stops when it has got as far as the value, and not when something falls below it.</summary>
+        private static bool IsTarget(StopConditionType type) => type is StopConditionType.AfterSeconds or StopConditionType.UploadedAboveMb
+            or StopConditionType.DownloadedAboveMb or StopConditionType.UploadDownloadRatioAtLeast;
 
         private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 

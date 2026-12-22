@@ -133,6 +133,25 @@ namespace RatioMaster.App.Tests.ViewModels
             }
         }
 
+        [Theory]
+        [InlineData(StopConditionType.Never, true)]
+        [InlineData(StopConditionType.AfterSeconds, false)]
+        [InlineData(StopConditionType.SeedersBelow, true)]
+        [InlineData(StopConditionType.LeechersBelow, true)]
+        [InlineData(StopConditionType.UploadedAboveMb, false)]
+        [InlineData(StopConditionType.DownloadedAboveMb, false)]
+        [InlineData(StopConditionType.UploadDownloadRatioAtLeast, false)]
+        [InlineData(StopConditionType.LeecherSeederRatioBelow, true)]
+        public void ATargetOfZeroIsNoTarget(StopConditionType type, bool isValid)
+        {
+            var editor = CreateEditor();
+            editor.StopType = type;
+            Assert.True(editor.IsValid);
+
+            editor.StopValue = 0;
+            Assert.Equal(isValid ? null : "Stop: enter a value.", editor.ValidationMessage);
+        }
+
         [Fact]
         public void WhatIsSwitchedOffMayBeEmpty()
         {
