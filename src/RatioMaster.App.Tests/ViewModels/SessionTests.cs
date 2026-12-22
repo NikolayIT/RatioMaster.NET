@@ -101,5 +101,22 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(2, app.ViewModel.Torrents.Count);
             Assert.Equal(Path.GetDirectoryName(path), app.ViewModel.Settings.LastSessionDirectory);
         });
+
+        [Fact]
+        public Task CancellingStopAllAndSaveStopsNothing() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
+
+            await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+            Assert.True(torrent.IsRunning);
+
+            app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+            Assert.Equal(TorrentSessionState.Stopped, torrent.State);
+            Assert.True(File.Exists(app.Files.SessionTarget));
+        });
     }
 }

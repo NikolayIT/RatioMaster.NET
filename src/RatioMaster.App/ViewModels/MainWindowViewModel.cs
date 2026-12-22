@@ -813,6 +813,7 @@ namespace RatioMaster.App.ViewModels
             var path = await this.files.PickSessionFileAsync(this.settings.LastSessionDirectory);
             if (path is not null)
             {
+                this.RememberSessionDirectory(path);
                 this.RestoreSession(path, startImmediately, isLastSession: false);
             }
         }
@@ -825,32 +826,31 @@ namespace RatioMaster.App.ViewModels
 
         private async Task SaveSessionAsync(bool stopFirst)
         {
-            if (stopFirst)
-            {
-                await this.StopAllAsync();
-            }
-
             var path = await this.files.SaveSessionFileAsync("ratiomaster.session", this.settings.LastSessionDirectory);
             if (path is null)
             {
                 return;
             }
 
+            this.RememberSessionDirectory(path);
+            if (stopFirst)
+            {
+                await this.StopAllAsync();
+            }
+
+            SessionFile.Save(path, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry())] });
+            this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
+        }
+
+        private void RememberSessionDirectory(string path)
+        {
             var directory = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directory))
+            if (!string.IsNullOrEmpty(directory) && directory != this.settings.LastSessionDirectory)
             {
                 this.settings = this.settings with { LastSessionDirectory = directory };
                 this.settingsStore.Save(this.settings);
             }
-
-            SessionFile.Save(path, this.BuildSessionDocument());
-            this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
         }
-
-        private SessionDocument BuildSessionDocument() => new()
-        {
-            Torrents = this.Torrents.Select(t => t.ToSessionEntry()).ToList(),
-        };
 
         private void RestoreSession(string path, bool startImmediately, bool isLastSession)
         {
