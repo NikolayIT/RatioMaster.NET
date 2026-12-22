@@ -2,6 +2,7 @@ namespace RatioMaster.Core.Clients
 {
     using System.Globalization;
     using System.Text.Json;
+    using System.Text.RegularExpressions;
 
     using RatioMaster.Core.Resources;
 
@@ -9,7 +10,7 @@ namespace RatioMaster.Core.Clients
     /// The set of client emulation profiles. Loads the built-in clients.json and, optionally, a
     /// user clients.json that adds or overrides profiles by name.
     /// </summary>
-    public sealed class ClientProfileCatalog
+    public sealed partial class ClientProfileCatalog
     {
         private const string EmbeddedResourceName = "RatioMaster.Core.Clients.clients.json";
 
@@ -148,7 +149,7 @@ namespace RatioMaster.Core.Clients
                 }
                 else
                 {
-                    merged.Add(entry);
+                    merged.Insert(PlaceOf(entry, merged), entry);
                 }
             }
 
@@ -158,6 +159,27 @@ namespace RatioMaster.Core.Clients
                 Clients = merged,
             };
         }
+
+        /// <summary>
+        /// Gets where a client that is not built in belongs: before the older versions of it, as the first one is taken for the
+        /// newest, and at the end when there are none.
+        /// </summary>
+        private static int PlaceOf(ClientProfileEntry? entry, List<ClientProfileEntry?> clients)
+        {
+            var number = NumberOf(entry?.Version);
+            var older = number is null ? -1 : clients.FindIndex(client => client?.Family == entry?.Family && NumberOf(client?.Version) < number);
+            return older >= 0 ? older : clients.Count;
+        }
+
+        /// <summary>Reads the number a version begins with, which is all that can be compared of "7.11.0 (47255)" or "3.1.0b".</summary>
+        private static Version? NumberOf(string? version)
+        {
+            var match = VersionNumberRegex().Match(version ?? string.Empty);
+            return match.Success && Version.TryParse(match.Groups[1].Value + (match.Groups[2].Success ? string.Empty : ".0"), out var number) ? number : null;
+        }
+
+        [GeneratedRegex(@"^([0-9]+(\.[0-9]+){0,3})")]
+        private static partial Regex VersionNumberRegex();
 
         private static ClientCatalogDocument ReadEmbedded()
         {

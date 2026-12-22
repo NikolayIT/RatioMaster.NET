@@ -453,6 +453,39 @@ namespace RatioMaster.Core.Tests.Clients
         }
 
         [Theory]
+        [InlineData("Transmission", "4.0.6", new[] { "4.0.6", "3.00", "2.94" })]
+        [InlineData("Transmission", "2.95", new[] { "3.00", "2.95", "2.94" })]
+        [InlineData("Transmission", "2.82", new[] { "3.00", "2.94", "2.82" })]
+        [InlineData("Transmission", "nightly", new[] { "3.00", "2.94", "nightly" })]
+        [InlineData("BitTorrent", "7.12 (48000)", new[] { "7.12 (48000)", "7.11.0 (47255)" })]
+        [InlineData("BitTorrent", "8", new[] { "8", "7.11.0 (47255)" })]
+        [InlineData("MyClient", "1.0", new[] { "1.0" })]
+        public void AVersionFromTheUserFileStandsBeforeTheOlderOnes(string family, string version, string[] expected)
+        {
+            var json = $$"""
+                { "clients": [ {
+                  "name": "{{family}} {{version}}", "family": "{{family}}", "version": "{{version}}", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
+                  "peerId": { "prefix": "-XX0000-", "type": "random", "length": 12 }, "headers": ["Host: {host}"], "query": "info_hash={infohash}"
+                } ] }
+                """;
+            var path = Path.Combine(Path.GetTempPath(), "rm-clients-" + Guid.NewGuid().ToString("N") + ".json");
+            File.WriteAllText(path, json);
+            try
+            {
+                var catalog = ClientProfileCatalog.Load(path);
+
+                Assert.Equal(expected, catalog.VersionsOf(family));
+                Assert.Equal(expected[0], catalog.GetByName(family + " 0.0.1").Version);
+                Assert.Equal(family == "MyClient" ? [.. Catalog.Families, "MyClient"] : Catalog.Families, catalog.Families);
+                Assert.Equal(Catalog.DefaultName, catalog.DefaultName);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Theory]
         [InlineData("{ this is not json")]
         [InlineData("""{ "clients": [ { "name": "Broken 1.0", "family": "Broken" } ] }""")]
         [InlineData("""{ "clients": [ null ] }""")]
