@@ -15,7 +15,10 @@ namespace RatioMaster.Core.Sessions
 
         public long TotalSize { get; init; }
 
-        /// <summary>Gets the upload/download ratio, or null ("NaN") until at least 100 KB has been downloaded.</summary>
+        /// <summary>
+        /// Gets the upload/download ratio, or null until at least 100 KB has been downloaded. For a complete torrent that
+        /// downloaded less than that in this run it is the upload against the size of the torrent.
+        /// </summary>
         public double? Ratio { get; init; }
 
         public double FinishedPercent { get; init; }

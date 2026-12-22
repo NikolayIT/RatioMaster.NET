@@ -12,6 +12,8 @@ namespace RatioMaster.Core.Sessions
         UploadedAboveMb,
         DownloadedAboveMb,
         LeecherSeederRatioBelow,
+
+        /// <summary>Uploaded against downloaded, as in <see cref="TorrentStats.Ratio"/>.</summary>
         UploadDownloadRatioAtLeast,
     }
 

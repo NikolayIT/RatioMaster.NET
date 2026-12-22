@@ -560,19 +560,57 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Contains("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
         }
 
+        /// <summary>
+        /// A seed downloads nothing in this run, so its ratio is what it uploaded against the size of the torrent, as in
+        /// qBittorrent. Without that, stopping at a ratio could never stop a seed.
+        /// </summary>
         [Fact]
-        public async Task UploadDownloadRatioStopDoesNotTriggerWithoutDownloads()
+        public async Task TheRatioOfASeedIsMeasuredAgainstTheSizeOfTheTorrent()
         {
             var settings = QuietSettings() with
             {
                 FinishedPercent = 100,
+                Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1.5 },
+            };
+            var (session, tracker) = Create(settings, totalLength: 200 * KiB);
+            await session.StartAsync(Ct);
+            Assert.Equal(0, session.Snapshot.Ratio);
+
+            await TickAsync(session, 4);
+            Assert.Equal(TorrentSessionState.Seeding, session.State);
+            Assert.Equal(1.2, session.Snapshot.Ratio);
+
+            await TickAsync(session, 1);
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.StartsWith("upload/download ratio", session.Snapshot.StopReason, StringComparison.Ordinal);
+            Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
+        }
+
+        [Fact]
+        public async Task ADownloadThatHasHardlyBegunHasNoRatio()
+        {
+            var settings = QuietSettings() with
+            {
+                FinishedPercent = 50,
+                DownloadRateBytes = 1,
                 Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1 },
             };
             var (session, _) = Create(settings);
             await session.StartAsync(Ct);
 
             await TickAsync(session, 10);
-            Assert.Equal(TorrentSessionState.Seeding, session.State);
+            Assert.Equal(TorrentSessionState.Downloading, session.State);
+            Assert.Null(session.Snapshot.Ratio);
+        }
+
+        [Fact]
+        public async Task ATorrentWithNoSizeHasNoRatio()
+        {
+            var (session, _) = Create(QuietSettings() with { FinishedPercent = 100 }, totalLength: 0);
+            await session.StartAsync(Ct);
+
+            await TickAsync(session, 1);
+
             Assert.Null(session.Snapshot.Ratio);
         }
 

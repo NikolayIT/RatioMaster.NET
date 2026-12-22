@@ -880,8 +880,22 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private double? ComputeRatio() =>
-            this.downloaded < RatioMinimumDownloadedBytes ? null : this.uploaded / (double)this.downloaded;
+        /// <summary>
+        /// Uploaded against downloaded. A torrent that is complete without having downloaded in this run, a seed above
+        /// all, is measured against its size, as in qBittorrent; it would never have a ratio otherwise, and stopping at
+        /// one (issue #65) is mostly meant for seeds. Null until there is something to measure against.
+        /// </summary>
+        private double? ComputeRatio()
+        {
+            if (this.downloaded >= RatioMinimumDownloadedBytes)
+            {
+                return this.uploaded / (double)this.downloaded;
+            }
+
+            return this.seedMode && this.descriptor.TotalLength > 0
+                ? this.uploaded / (double)this.descriptor.TotalLength
+                : null;
+        }
 
         private double ComputeFinishedPercent()
         {
