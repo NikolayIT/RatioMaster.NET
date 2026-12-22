@@ -312,7 +312,7 @@ namespace RatioMaster.App.ViewModels
                     }
 
                     var item = this.CreateItem(request.Descriptor, request.Settings, request.DisplayName);
-                    this.AddByHand(item);
+                    this.AddToList(item);
                     if (request.StartImmediately)
                     {
                         toStart.Add(item);
@@ -837,7 +837,7 @@ namespace RatioMaster.App.ViewModels
                     }
 
                     var item = this.CreateItem(descriptor, defaults, descriptor.Name);
-                    this.AddByHand(item);
+                    this.AddToList(item);
                     added.Add(item);
                 }
 
@@ -857,16 +857,14 @@ namespace RatioMaster.App.ViewModels
         }
 
         /// <summary>
-        /// Adds a torrent the user has chosen. It takes the place of the one out of reach that was made from the same file,
-        /// which would come back as well with the next start. There can be several, each with a tracker of its own.
+        /// Adds a torrent to the list. It takes the place of the one out of reach that was made from the same file for the same
+        /// tracker, which would come back as well with the next start.
         /// </summary>
-        private void AddByHand(TorrentItemViewModel item)
+        private void AddToList(TorrentItemViewModel item)
         {
             // A path in other letters can be another file, on macOS as well, and one torrent too many does less harm than a lost one.
-            var sameFile = this.outOfReach.FindAll(entry => entry.TorrentPath == item.Descriptor.FilePath);
-            var same = sameFile.Count == 1
-                ? sameFile[0]
-                : sameFile.Find(entry => entry.TrackerUrl is { } url && TrackerUrl.ForRequest(url) == TrackerUrl.ForRequest(item.TrackerUrl));
+            var same = this.outOfReach.Find(entry => entry.TorrentPath == item.Descriptor.FilePath
+                && (string.IsNullOrWhiteSpace(entry.TrackerUrl) || TrackerUrl.ForRequest(entry.TrackerUrl) == TrackerUrl.ForRequest(item.TrackerUrl)));
             if (same is not null)
             {
                 this.outOfReach.Remove(same);
@@ -1278,7 +1276,7 @@ namespace RatioMaster.App.ViewModels
                     }
 
                     var item = this.CreateItem(descriptor, entry.Settings, string.IsNullOrWhiteSpace(entry.Name) ? descriptor.Name : entry.Name);
-                    this.Torrents.Add(item);
+                    this.AddToList(item);
                     loaded.Add(item);
                 }
 

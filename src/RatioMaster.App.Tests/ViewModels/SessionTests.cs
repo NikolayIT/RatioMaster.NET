@@ -125,22 +125,36 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("busy", Assert.Single(next.Torrents).DisplayName);
         });
 
-        [Fact]
-        public Task ATorrentThatIsAddedByHandDoesNotComeBackASecondTime() => UiThread.Run(async () =>
+        [Theory]
+        [InlineData(TorrentBuilder.DefaultAnnounce, false)]
+        [InlineData(TorrentBuilder.DefaultAnnounce, true)]
+        [InlineData(null, false)]
+        public Task ATorrentThatIsAddedAgainDoesNotComeBackASecondTime(string? tracker, bool withASession) => UiThread.Run(async () =>
         {
             using var app = new TestApp();
             var path = Path.Combine(app.Folder, "drive", "away.torrent");
-            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [new SessionEntry { Name = "away", TorrentPath = path, TrackerUrl = "http://elsewhere.test/announce" }] });
+            var session = new SessionDocument { Torrents = [new SessionEntry { Name = "away", TorrentPath = path, TrackerUrl = tracker }] };
+            SessionFile.Save(app.LastSessionFile, session);
             await app.ViewModel.InitializeAsync();
 
             Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
             File.Move(app.WriteTorrent("away.iso"), path);
-            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
-            await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+            if (withASession)
+            {
+                app.Files.SessionFile = Path.Combine(app.Folder, "mine.session");
+                SessionFile.Save(app.Files.SessionFile, session);
+                await app.ViewModel.LoadSessionCommand.ExecuteAsync(null);
+            }
+            else
+            {
+                app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+                await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+            }
 
-            var next = app.Restart();
-            await next.InitializeAsync();
-            Assert.Single(next.Torrents);
+            Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
+            app.ViewModel.SetSelection([.. app.ViewModel.Torrents]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+            Assert.Empty(SessionFile.Load(app.LastSessionFile).Torrents);
         });
 
         /// <summary>A file can be in the list several times, each time with another tracker.</summary>
@@ -157,6 +171,13 @@ namespace RatioMaster.App.Tests.ViewModels
             Directory.CreateDirectory(drive);
             File.Move(app.WriteTorrent("away.iso"), path);
             app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+            Assert.Equal([trackers[1], trackers[0], trackers[2]], Saved());
+
+            // Also when it is removed and added once more.
+            app.ViewModel.SetSelection([.. app.ViewModel.Torrents]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+            Assert.Equal([trackers[0], trackers[2]], Saved());
             await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
             Assert.Equal([trackers[1], trackers[0], trackers[2]], Saved());
 
