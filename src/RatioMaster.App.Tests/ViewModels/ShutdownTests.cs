@@ -105,6 +105,26 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.All(torrents, t => Assert.False(t.IsRunning));
         });
 
+        /// <summary>The answer to something that was asked for before Exit would bring the window back with a dialog.</summary>
+        [Fact]
+        public Task NoDialogOpensWhileTheProgramEnds() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var answer = new TaskCompletionSource();
+            app.UpdateServer.Delay = answer.Task;
+            var checking = app.ViewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+            var adding = app.ViewModel.AddTorrentsAsync([app.WriteTorrent("one.iso")], forceDialog: true);
+            var opening = app.ViewModel.OpenFilesAsync([Path.Combine(app.Folder, "a.session")]);
+
+            // The files are read in the background, and what comes after that waits for this thread.
+            app.ViewModel.ShutdownNow(TimeSpan.Zero);
+            answer.SetResult();
+            await Task.WhenAll(checking, adding, opening);
+
+            Assert.Empty(app.Dialogs.Shown);
+            Assert.Empty(app.Dialogs.Messages);
+        });
+
         [Fact]
         public Task ExitStopsTheTorrentsAndSavesWhereTheyGotTo() => UiThread.Run(async () =>
         {

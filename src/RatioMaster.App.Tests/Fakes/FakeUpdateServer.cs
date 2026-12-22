@@ -9,12 +9,16 @@ namespace RatioMaster.App.Tests.Fakes
 
         public int Requests { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        /// <summary>Gets or sets what the answer waits for.</summary>
+        public Task Delay { get; set; } = Task.CompletedTask;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             this.Requests++;
+            await this.Delay;
             return this.Version is null
-                ? Task.FromException<HttpResponseMessage>(new HttpRequestException("No answer."))
-                : Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(this.Version) });
+                ? throw new HttpRequestException("No answer.")
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(this.Version) };
         }
     }
 }

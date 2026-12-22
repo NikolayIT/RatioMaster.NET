@@ -271,6 +271,11 @@ namespace RatioMaster.App.ViewModels
             var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, this.settings.DefaultTorrentSettings);
             var dialog = new AddTorrentViewModel(editor, this.files, this.settings.DefaultTorrentSettings, this.settings.StartTorrentsImmediately);
             await dialog.AddFilesAsync(paths);
+            if (this.ending)
+            {
+                // Reading them took until after the user chose Exit, and a dialog would bring the window back.
+                return;
+            }
 
             var requests = await this.dialogs.ShowAsync(dialog);
             if (requests is null)
@@ -338,6 +343,11 @@ namespace RatioMaster.App.ViewModels
 
             foreach (var session in sessions)
             {
+                if (this.ending)
+                {
+                    return;
+                }
+
                 var choice = await this.dialogs.ChooseAsync(
                     Strings.LoadSession,
                     string.Format(CultureInfo.CurrentCulture, Strings.LoadSessionQuestion, Path.GetFileName(session)),
@@ -1313,6 +1323,11 @@ namespace RatioMaster.App.ViewModels
         private async Task CheckForUpdatesAsync(bool quiet)
         {
             var result = await this.updateChecker.CheckAsync();
+            if (this.ending)
+            {
+                return;
+            }
+
             if (!result.Succeeded)
             {
                 this.UpdateMessage = null;
