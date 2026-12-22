@@ -77,6 +77,7 @@ dotnet publish src/RatioMaster.App -c Release -r win-x64    # or linux-x64, osx-
 | `src/RatioMaster.Core` | Everything except the interface: bencode, torrent files, client profiles, the tracker protocol, the proxy and TLS transport, and the session engine. |
 | `src/RatioMaster.App` | The Avalonia interface. |
 | `src/RatioMaster.Core.Tests` | Tests for the core, all of them offline. |
+| `src/RatioMaster.App.Tests` | Tests for the interface, which open no window on the screen. |
 
 The 0.43 WinForms sources were removed in 1.0. They remain in the git history at tag `0.43` if you
 need them. The emulations they defined are preserved byte for byte in
