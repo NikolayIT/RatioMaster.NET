@@ -723,6 +723,9 @@
   <data name="CouldNotAddTorrent" xml:space="preserve">
     <value>Torrent nelze přidat</value>
   </data>
+  <data name="CouldNotStartTorrent" xml:space="preserve">
+    <value>Could not start torrent</value>
+  </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Ve složce {0} nejsou žádné soubory .torrent.</value>
   </data>

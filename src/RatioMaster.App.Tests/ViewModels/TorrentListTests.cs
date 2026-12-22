@@ -126,6 +126,24 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task StartingNamesTheTorrentsThatCannotStart() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrents = await app.AddAsync("one.iso", "two.iso", "three.iso", "four.iso", "five.iso");
+            foreach (var torrent in torrents.Skip(1))
+            {
+                torrent.Settings.UploadKb = null;
+            }
+
+            app.ViewModel.StartAllCommand.Execute(null);
+
+            Assert.True(torrents[0].IsRunning);
+            Assert.All(torrents.Skip(1), t => Assert.False(t.IsRunning));
+            var lines = Assert.Single(app.Notifications.Warnings).Split(Environment.NewLine);
+            Assert.Equal(["Could not start torrent: two.iso: Upload (kB/s): enter a value.", "three.iso: Upload (kB/s): enter a value.", "four.iso: Upload (kB/s): enter a value.", "... (+1)"], lines);
+        });
+
+        [Fact]
         public Task ALateChangeOfAnOldRunDoesNotTouchTheNewOne() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

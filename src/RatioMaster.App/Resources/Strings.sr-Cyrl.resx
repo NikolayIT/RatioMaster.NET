@@ -723,6 +723,9 @@
   <data name="CouldNotAddTorrent" xml:space="preserve">
     <value>Додавање торента није успело</value>
   </data>
+  <data name="CouldNotStartTorrent" xml:space="preserve">
+    <value>Could not start torrent</value>
+  </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>У фасцикли {0} нема .torrent датотека.</value>
   </data>

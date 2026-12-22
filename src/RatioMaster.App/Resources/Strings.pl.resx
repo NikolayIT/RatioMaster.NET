@@ -723,6 +723,9 @@
   <data name="CouldNotAddTorrent" xml:space="preserve">
     <value>Nie można dodać torrenta</value>
   </data>
+  <data name="CouldNotStartTorrent" xml:space="preserve">
+    <value>Could not start torrent</value>
+  </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>W folderze {0} nie ma plików .torrent.</value>
   </data>

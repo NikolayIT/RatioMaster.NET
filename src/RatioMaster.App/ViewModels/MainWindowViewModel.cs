@@ -759,14 +759,27 @@ namespace RatioMaster.App.ViewModels
 
         // ---- Per-torrent commands -------------------------------------------
 
-        [RelayCommand(CanExecute = nameof(CanStartSelected))]
-        private void StartSelected()
+        /// <summary>Starts torrents; those whose settings are not complete are named instead of being left out in silence.</summary>
+        private void StartTorrents(IEnumerable<TorrentItemViewModel> torrents)
         {
-            foreach (var torrent in this.Targets.Where(t => t.CanStart))
+            var problems = new List<string>();
+            foreach (var torrent in torrents.Where(CanBeStarted).ToList())
             {
-                torrent.Start();
+                if (torrent.CanStart)
+                {
+                    torrent.Start();
+                }
+                else
+                {
+                    problems.Add($"{torrent.DisplayName}: {torrent.Settings.ValidationMessage}");
+                }
             }
+
+            this.ReportProblems(Strings.CouldNotStartTorrent, problems);
         }
+
+        [RelayCommand(CanExecute = nameof(CanStartSelected))]
+        private void StartSelected() => this.StartTorrents(this.Targets);
 
         // A torrent whose tracker does not answer takes a while to stop, and the others can be stopped meanwhile.
         [RelayCommand(CanExecute = nameof(CanStopSelected), AllowConcurrentExecutions = true)]
@@ -892,13 +905,7 @@ namespace RatioMaster.App.ViewModels
         // ---- Bulk commands ---------------------------------------------------
 
         [RelayCommand(CanExecute = nameof(CanStartAny))]
-        private void StartAll()
-        {
-            foreach (var torrent in this.Torrents.Where(t => t.CanStart))
-            {
-                torrent.Start();
-            }
-        }
+        private void StartAll() => this.StartTorrents(this.Torrents);
 
         [RelayCommand(CanExecute = nameof(CanStopAny), AllowConcurrentExecutions = true)]
         private async Task StopAllAsync() => await StopAllOfAsync(this.Torrents);
@@ -1052,10 +1059,11 @@ namespace RatioMaster.App.ViewModels
                     var item = this.CreateItem(descriptor, entry.Settings, string.IsNullOrWhiteSpace(entry.Name) ? descriptor.Name : entry.Name);
                     this.Torrents.Add(item);
                     loaded.Add(item);
-                    if (startImmediately)
-                    {
-                        item.Start();
-                    }
+                }
+
+                if (startImmediately)
+                {
+                    this.StartTorrents(loaded);
                 }
             }
             finally

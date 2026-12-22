@@ -931,6 +931,10 @@
     <value>Could not add torrent</value>
     <comment>Notification title; the reason follows.</comment>
   </data>
+  <data name="CouldNotStartTorrent" xml:space="preserve">
+    <value>Could not start torrent</value>
+    <comment>Title of a notification. The text under it names the torrent and what is missing in its settings.</comment>
+  </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>There are no .torrent files in {0}.</value>
     <comment>Notification text after Add torrents from folder, under the CouldNotAddTorrent title. {0} = the folder's path. Keep .torrent as it is.</comment>
