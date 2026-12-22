@@ -117,6 +117,7 @@
 - RM: The Add dialog takes a torrent twice when it is for two trackers, as adding without the dialog does
 - RM: The name and the tracker typed in in the Add dialog are kept when more torrents are added there with "Browse"
 - Global: Adding many torrents, or from a slow or unreachable drive, no longer freezes the window
+- Global: An error of the update server is not taken for a new version any more
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

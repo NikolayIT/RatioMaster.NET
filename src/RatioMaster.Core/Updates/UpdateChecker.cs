@@ -7,7 +7,7 @@ namespace RatioMaster.Core.Updates
 
     /// <summary>
     /// Asks ratiomaster.net whether a newer build exists. Same contract as the 0.43 checker
-    /// (GET /vc.php?v=NNNN returning exactly four characters) but over HTTPS and without the Windows username.
+    /// (GET /vc.php?v=NNNN returning exactly four digits) but over HTTPS and without the Windows username.
     /// </summary>
     public sealed class UpdateChecker
     {
@@ -38,7 +38,7 @@ namespace RatioMaster.Core.Updates
                 response.EnsureSuccessStatusCode();
 
                 var body = (await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)).Trim();
-                if (body.Length != 4)
+                if (body.Length != 4 || !body.All(char.IsAsciiDigit))
                 {
                     return new UpdateCheckResult { Error = Strings.UpdateUnexpectedReply };
                 }

@@ -42,10 +42,14 @@ namespace RatioMaster.Core.Tests.Updates
             Assert.False(olderResult.UpdateAvailable);
         }
 
-        [Fact]
-        public async Task RejectsRepliesThatAreNotFourCharacters()
+        [Theory]
+        [InlineData("<html>oops</html>")]
+        [InlineData("null")]
+        [InlineData("oops")]
+        [InlineData("-999")]
+        public async Task RejectsRepliesThatAreNotFourDigits(string reply)
         {
-            await using var server = FakeTracker.Start(FakeTracker.TextResponse("<html>oops</html>"));
+            await using var server = FakeTracker.Start(FakeTracker.TextResponse(reply));
             var result = await new UpdateChecker(Client(), server.BaseUrl).CheckAsync(Ct);
 
             Assert.False(result.Succeeded);
