@@ -139,16 +139,15 @@ namespace RatioMaster.Core.Tracker
                     break;
                 }
 
-                var sizeText = Encoding.ASCII.GetString(body, position, lineEnd - position).Split(';')[0].Trim();
-                if (!int.TryParse(sizeText, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var chunkSize) || chunkSize <= 0)
+                if (HttpMessageFraming.ParseChunkSize(body.AsSpan(position, lineEnd - position)) is not (> 0 and var chunkSize))
                 {
                     break;
                 }
 
                 position = lineEnd + 2;
-                chunkSize = Math.Min(chunkSize, body.Length - position);
-                output.Write(body, position, chunkSize);
-                position += chunkSize + 2; // skip the chunk data and its trailing CRLF
+                var length = (int)Math.Min(chunkSize, body.Length - position);
+                output.Write(body, position, length);
+                position += length + 2; // skip the chunk data and its trailing CRLF
             }
 
             return output.ToArray();

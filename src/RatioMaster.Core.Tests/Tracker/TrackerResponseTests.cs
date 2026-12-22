@@ -118,10 +118,13 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.NotNull(response.Dictionary);
         }
 
-        [Fact]
-        public void ChunkSizesBeyondTheBodyAreCutToIt()
+        [Theory]
+        [InlineData("7fffffff")]
+        [InlineData("80000000")]
+        [InlineData("ffffffffff;name=value")]
+        public void ChunkSizesBeyondTheBodyAreCutToIt(string size)
         {
-            byte[] body = [.. "7fffffff\r\n"u8, .. SampleAnnounceBody()];
+            byte[] body = [.. Encoding.ASCII.GetBytes(size + "\r\n"), .. SampleAnnounceBody()];
 
             var response = TrackerResponse.Parse(Http("Transfer-Encoding: chunked\r\n", body));
 

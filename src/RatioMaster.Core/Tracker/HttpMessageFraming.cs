@@ -110,6 +110,12 @@ namespace RatioMaster.Core.Tracker
             return -1;
         }
 
+        /// <summary>Gets the length that the first line of a chunk states, or null when it states none.</summary>
+        internal static long? ParseChunkSize(ReadOnlySpan<byte> line) =>
+            long.TryParse(Encoding.ASCII.GetString(line).Split(';')[0].Trim(), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var size) && size >= 0
+                ? size
+                : null;
+
         private static bool IsChunkedBodyComplete(ReadOnlySpan<byte> body)
         {
             var position = 0;
@@ -121,8 +127,7 @@ namespace RatioMaster.Core.Tracker
                     return false;
                 }
 
-                var sizeText = Encoding.ASCII.GetString(body.Slice(position, lineEnd)).Split(';')[0].Trim();
-                if (!long.TryParse(sizeText, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var chunkSize) || chunkSize < 0)
+                if (ParseChunkSize(body.Slice(position, lineEnd)) is not { } chunkSize)
                 {
                     // Malformed chunk size: let the caller read until the server closes.
                     return false;
