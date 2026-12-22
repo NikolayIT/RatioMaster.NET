@@ -32,8 +32,6 @@ namespace RatioMaster.Core.MemoryScan
         /// <summary>How much of a block is searched again together with the next one: more than the longest announce.</summary>
         private const int OverlapSize = 4 * 1024;
 
-        private const string PeerIdParameter = "&peer_id=";
-
         private readonly IProcessMemoryScanner scanner;
         private readonly ISystemClock clock;
         private readonly Lock gate = new();
@@ -176,8 +174,9 @@ namespace RatioMaster.Core.MemoryScan
                 at >= 0 && best is not { Worth: Announce.Whole };
                 at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                var announce = AnnounceAt(at, text, keyLength);
-                if (best is null || announce.Worth > best.Worth)
+                // Behind the "?" that a marker can have in it, for one is where the announce begins.
+                var announce = AnnounceAt(at + marker.LastIndexOf('?') + 1, text, keyLength);
+                if (announce is not null && (best is null || announce.Worth > best.Worth))
                 {
                     best = announce;
                 }
@@ -187,44 +186,42 @@ namespace RatioMaster.Core.MemoryScan
         }
 
         /// <summary>
-        /// Cuts out an announce from its peer ID on, up to a space, a control character or a byte over 0x7e. What stands before
-        /// that is mostly the address of the tracker, which can have a key of its own in it: the user's private one. The memory
-        /// of an old announce can be in use again for something else, which cuts it off at any place, so one whose key is
-        /// shorter than the client's is not a whole one.
+        /// Cuts out what the client itself has put into the announce that is around a place in the text: from the info hash or
+        /// the peer ID on, whichever comes first. What stands before them belongs to the address of the tracker, which can have
+        /// a key of its own in it: the user's private one. That is all there is when there is no peer ID, so there is no
+        /// announce then. The memory of an old announce can be in use again for something else, which cuts it off at any place,
+        /// so one whose key is shorter than the client's is not a whole one.
         /// </summary>
-        private static Announce AnnounceAt(int marker, string text, int keyLength)
+        private static Announce? AnnounceAt(int place, string text, int keyLength)
         {
-            var end = marker;
-            while (end < text.Length && IsPartOfAnnounce(text[end]))
-            {
-                end++;
-            }
-
-            var announce = text[FindPeerId(marker, end, text)..end] + " ";
-            var worth = PeerIdRegex().IsMatch(announce) && PortRegex().IsMatch(announce) && Match(KeyRegex(), announce) is { } key
-                ? key.Length == keyLength ? Announce.Whole : Announce.WithKey
-                : 0;
-            return new Announce(announce, worth, end == text.Length);
-        }
-
-        /// <summary>
-        /// Gets where the peer ID of an announce begins. Mostly it is what is searched for, but the one of an own client in
-        /// clients.json can be any part of the announce: only the ID itself, or what stands before or after it.
-        /// </summary>
-        private static int FindPeerId(int marker, int end, string text)
-        {
-            var start = marker;
-            while (start > 0 && marker - start < OverlapSize && IsPartOfAnnounce(text[start - 1]))
+            var start = place;
+            while (start > 0 && place - start < OverlapSize && IsPartOfQuery(text[start - 1]))
             {
                 start--;
             }
 
-            var before = text.AsSpan(start, Math.Min(end, marker + PeerIdParameter.Length) - start).LastIndexOf(PeerIdParameter, StringComparison.Ordinal);
-            var after = text.AsSpan(marker, end - marker).IndexOf(PeerIdParameter, StringComparison.Ordinal);
-            return before >= 0 ? start + before : marker + Math.Max(after, 0);
+            var end = place;
+            while (end < text.Length && IsPartOfQuery(text[end]))
+            {
+                end++;
+            }
+
+            // Every parameter gets a "&" before it, also the first one, which has a "?" there.
+            var query = "&" + text[start..end] + " ";
+            var own = OwnParametersRegex().Match(query);
+            if (!own.Success || Match(PeerIdRegex(), own.Value) is null)
+            {
+                return null;
+            }
+
+            var worth = PortRegex().IsMatch(own.Value) && Match(KeyRegex(), own.Value) is { } key
+                ? key.Length == keyLength ? Announce.Whole : Announce.WithKey
+                : 0;
+            return new Announce(own.Value, worth, end == text.Length);
         }
 
-        private static bool IsPartOfAnnounce(char character) => character is > ' ' and <= '~';
+        /// <summary>Tells whether a character can be in the part of an address behind the "?".</summary>
+        private static bool IsPartOfQuery(char character) => character is > ' ' and <= '~' and not '?';
 
         private static ScanValues Extract(string text, ClientProfile profile, Action<string>? log)
         {
@@ -277,6 +274,9 @@ namespace RatioMaster.Core.MemoryScan
             var match = regex.Match(text);
             return match.Success ? match.Groups[1].Value : null;
         }
+
+        [GeneratedRegex("&(info_hash|peer_id)=.*")]
+        private static partial Regex OwnParametersRegex();
 
         [GeneratedRegex("&peer_id=(.+?)(&| )")]
         private static partial Regex PeerIdRegex();

@@ -126,6 +126,43 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal(("-UT360S-abc123", "DEADBEEF", "54321", "175"), (identity.PeerId, identity.Key, identity.Port, identity.NumWant));
         }
 
+        /// <summary>Not every client has the peer ID in the second place: KTorrent begins with it.</summary>
+        [Theory]
+        [InlineData("info_hash=%aa&port=54321&key=DEADBEEF&numwant=175&peer_id=-XX1000-abc123")]
+        [InlineData("info_hash=%aa&key=DEADBEEF&peer_id=-XX1000-abc123&port=54321&numwant=175&compact=1")]
+        [InlineData("peer_id=-XX1000-abc123&port=54321&key=DEADBEEF&numwant=175&info_hash=%aa")]
+        public void ReadsAnAnnounceInAnyOrder(string parameters)
+        {
+            var client = Catalog.GetByName("uTorrent 3.6.0");
+            foreach (var marker in new[] { "peer_id=-XX1000-", "info_hash=", "&key=", "/announce?", "GET /announce?" })
+            {
+                foreach (var address in new[] { "GET /announce?", "GET /announce?uid=7&key=PRIVATE1&port=1&numwant=3&" })
+                {
+                    client = client with { MemoryScan = client.MemoryScan! with { SearchString = marker } };
+                    var scanner = new ClientValueScanner(new FakeProcessMemoryScanner(MemoryWith(address + parameters + " HTTP/1.1")));
+
+                    var identity = scanner.TryScan(client, Fallback);
+
+                    Assert.True(identity is not null, $"{marker} in {address}{parameters}");
+                    Assert.Equal(("-XX1000-abc123", "DEADBEEF", "54321", "175"), (identity.PeerId, identity.Key, identity.Port, identity.NumWant));
+                }
+            }
+        }
+
+        /// <summary>A key in the address of a tracker is the user's private one, and must not go to other trackers.</summary>
+        [Theory]
+        [InlineData("GET /announce?uid=7&key=PRIVATE1&port=1 HTTP/1.1")]
+        [InlineData("http://tracker.example/announce?uid=7&key=PRIVATE1&port=1&numwant=3")]
+        [InlineData("GET /announce?uid=7&key=PRIVATE1&port=1&info_hash=%aa&port=54321 HTTP/1.1")]
+        [InlineData("http://one.example/?uid=7&key=PRIVATE1http://two.example/announce?info_hash=%aa&port=54321&key=DEADBEEF")]
+        public void TakesNothingFromAnAddressWithoutAPeerId(string address)
+        {
+            var client = Catalog.GetByName("uTorrent 3.6.0");
+            client = client with { MemoryScan = client.MemoryScan! with { SearchString = "&key=" } };
+
+            Assert.Null(new ClientValueScanner(new FakeProcessMemoryScanner(MemoryWith(address + "\0"))).TryScan(client, Fallback));
+        }
+
         /// <summary>A block that is only partly mapped cannot be read in one go, which used to skip what is there.</summary>
         [Fact]
         public void ReadsABlockThatIsOnlyPartlyMapped()
