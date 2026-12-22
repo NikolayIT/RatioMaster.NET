@@ -80,6 +80,7 @@
 - Global: Regenerate gives the values of the client that is chosen, also when another one was picked while it searched the memory of the running client
 - Global: The settings and the session are saved also when another program, such as a virus scanner, has the file open for a moment
 - Global: The list is sorted at the next start as it was when the program was closed. A third click on a header brings back the order the torrents were added in
+- Global: Corrected texts in Arabic, Croatian, Danish, Dutch, French, German, Greek, Hebrew and Norwegian
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -94,7 +94,7 @@
     <value>Erreur du tracker : {0}</value>
   </data>
   <data name="LogTrackerWarning" xml:space="preserve">
-    <value>Avertissement du tracker : {0}</value>
+    <value>Avertissement du tracker : {0}</value>
   </data>
   <data name="LogPeers" xml:space="preserve">
     <value>pairs : ({0})</value>

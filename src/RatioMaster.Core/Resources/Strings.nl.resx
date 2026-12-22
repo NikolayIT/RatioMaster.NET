@@ -247,7 +247,7 @@
     <value>De clientcatalogus van de gebruiker is leeg.</value>
   </data>
   <data name="CatalogUserCannotRead" xml:space="preserve">
-    <value>Kan de clientcatalogus van de gebruiker "{0}" niet lezen: {1}</value>
+    <value>Kan de clientcatalogus "{0}" van de gebruiker niet lezen: {1}</value>
   </data>
   <data name="CatalogEntryIncomplete" xml:space="preserve">
     <value>Bij clientitem "{0}" ontbreken verplichte velden.</value>

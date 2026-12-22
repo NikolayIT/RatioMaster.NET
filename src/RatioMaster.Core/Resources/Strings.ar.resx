@@ -29,7 +29,8 @@
     <value>كانت استجابة المتتبع فارغة.</value>
   </data>
   <data name="TrackerCertificateNotTrusted" xml:space="preserve">
-    <value>شهادة TLS الخاصة بـ {0} غير موثوق بها: {1} يمكنك تفعيل الخيار «تجاهل أخطاء شهادات TLS» في إعدادات التورنت إذا كنت تثق بهذا المتتبع.</value>
+    <value>شهادة TLS الخاصة بـ {0} غير موثوق بها: {1}&#x200E; يمكنك تفعيل الخيار «تجاهل أخطاء شهادات TLS» في إعدادات التورنت إذا كنت تثق بهذا المتتبع.</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
     <value>تعذّر الاتصال بـ {0}:{1} (عدد المحاولات: {2}): {3}&#x200E;</value>
@@ -62,10 +63,12 @@
     <value>ليس للمتتبع {0} عنوان IPv4، وهو ما يحتاج إليه وكيل SOCKS4. أما الوكيل من النوع SOCKS4a أو SOCKS5 فيبحث عن العنوان بنفسه.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
-    <value>فشل إرسال الإعلان إلى {0}: {1}</value>
+    <value>فشل إرسال الإعلان إلى {0}: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerScrapeFailed" xml:space="preserve">
-    <value>فشل طلب scrape إلى {0}: {1}</value>
+    <value>فشل طلب scrape إلى {0}: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerScrapeUnsupported" xml:space="preserve">
     <value>هذا المتتبع لا يدعم scrape.</value>
@@ -83,10 +86,12 @@
     <value>جارٍ إرسال إعلان تحديث إلى المتتبع</value>
   </data>
   <data name="LogUnexpectedError" xml:space="preserve">
-    <value>خطأ غير متوقع: {0}</value>
+    <value>خطأ غير متوقع: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="StopReasonUnexpectedError" xml:space="preserve">
-    <value>خطأ غير متوقع: {0}</value>
+    <value>خطأ غير متوقع: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="LogNewTrackerKey" xml:space="preserve">
     <value>تم إنشاء مفتاح متتبع جديد، كما يفعل العميل المُحاكى.</value>
@@ -95,7 +100,8 @@
     <value>ستُعاد المحاولة بعد {0} ث.</value>
   </data>
   <data name="LogTrackerError" xml:space="preserve">
-    <value>خطأ من المتتبع: {0}</value>
+    <value>خطأ من المتتبع: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="LogTrackerWarning" xml:space="preserve">
     <value>تحذير من المتتبع: {0}</value>
@@ -149,7 +155,8 @@
     <value>فشل إعلان «stopped»: {0}</value>
   </data>
   <data name="ListenerStartFailed" xml:space="preserve">
-    <value>تعذّر بدء مستمع TCP على المنفذ {0} (هل هو مستخدم بالفعل؟): {1}</value>
+    <value>تعذّر بدء مستمع TCP على المنفذ {0} (هل هو مستخدم بالفعل؟): {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="ListenerStarted" xml:space="preserve">
     <value>تم بدء مستمع TCP على المنفذ {0}</value>
@@ -173,10 +180,12 @@
     <value>لن يُعاد البحث عن العملية {0} بعد: لم يعثر البحث الذي أُجري قبل أقل من دقيقة على شيء.</value>
   </data>
   <data name="TorrentCannotRead" xml:space="preserve">
-    <value>تعذّرت قراءة «{0}»: {1}</value>
+    <value>تعذّرت قراءة «&#x200E;{0}»، والسبب: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TorrentInvalid" xml:space="preserve">
-    <value>ملف تورنت غير صالح: {0}</value>
+    <value>ملف تورنت غير صالح: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TorrentNoInfo" xml:space="preserve">
     <value>لا توجد معلومات داخلية للتورنت (القاموس «info»).</value>
@@ -251,7 +260,8 @@
     <value>كتالوج العملاء الخاص بالمستخدم فارغ.</value>
   </data>
   <data name="CatalogUserCannotRead" xml:space="preserve">
-    <value>تعذّرت قراءة كتالوج العملاء الخاص بالمستخدم «{0}»: {1}</value>
+    <value>تعذّرت قراءة كتالوج العملاء الخاص بالمستخدم «&#x200E;{0}»، والسبب: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="CatalogEntryIncomplete" xml:space="preserve">
     <value>إدخال العميل «{0}» تنقصه حقول مطلوبة.</value>

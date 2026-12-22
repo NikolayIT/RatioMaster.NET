@@ -259,7 +259,7 @@
     <value>Ενημέρωση</value>
   </data>
   <data name="StateStopping" xml:space="preserve">
-    <value>Τερματισμός</value>
+    <value>Διακοπή</value>
   </data>
   <data name="StateStopped" xml:space="preserve">
     <value>Σταματημένο</value>

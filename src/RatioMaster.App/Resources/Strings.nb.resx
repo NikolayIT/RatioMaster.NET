@@ -457,7 +457,7 @@
     <value>Stopp</value>
   </data>
   <data name="IdentityAutomatic" xml:space="preserve">
-    <value>Automatisk: generer verdier, og kopier dem fra den kjørende klienten når det er mulig</value>
+    <value>Automatisk: Generer verdier, og kopier dem fra den kjørende klienten når det er mulig</value>
   </data>
   <data name="IdentityCustom" xml:space="preserve">
     <value>Egendefinert</value>

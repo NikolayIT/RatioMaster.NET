@@ -112,10 +112,10 @@
     <value>Opplastingen er gjenopptatt: {0}.</value>
   </data>
   <data name="ResumeReasonLeechers" xml:space="preserve">
-    <value>sporeren rapporterer at antallet snyltere er {0}</value>
+    <value>Sporeren rapporterer at antallet snyltere er {0}</value>
   </data>
   <data name="ResumeReasonPauseSwitchedOff" xml:space="preserve">
-    <value>automatisk pause ved fravær av snyltere ble slått av</value>
+    <value>Automatisk pause ved fravær av snyltere ble slått av</value>
   </data>
   <data name="StopReasonRanFor" xml:space="preserve">
     <value>kjørte i {0} s</value>
@@ -166,7 +166,7 @@
     <value>Søket mislyktes. Kontroller at {0} kjører med minst én aktiv torrent.</value>
   </data>
   <data name="ScanSkippedAfterMiss" xml:space="preserve">
-    <value>Ser ikke etter prosessen {0} igjen ennå: et søk for under ett minutt siden fant ingenting.</value>
+    <value>Ser ikke etter prosessen {0} igjen ennå: Et søk for under ett minutt siden fant ingenting.</value>
   </data>
   <data name="TorrentCannotRead" xml:space="preserve">
     <value>Kan ikke lese «{0}»: {1}</value>

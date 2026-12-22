@@ -250,7 +250,7 @@
     <value>Startet</value>
   </data>
   <data name="StateDownloading" xml:space="preserve">
-    <value>Wird geladen</value>
+    <value>Lädt herunter</value>
   </data>
   <data name="StateSeeding" xml:space="preserve">
     <value>Seedet</value>

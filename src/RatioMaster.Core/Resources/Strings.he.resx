@@ -29,7 +29,8 @@
     <value>תגובת העוקבן הייתה ריקה.</value>
   </data>
   <data name="TrackerCertificateNotTrusted" xml:space="preserve">
-    <value>תעודת ה-TLS של {0} אינה מהימנה: {1} אם העוקבן הזה מהימן בעיניך, יש להפעיל את "התעלם משגיאות בתעודות TLS" בהגדרות הטורנט.</value>
+    <value>תעודת ה-TLS של {0} אינה מהימנה: {1}&#x200E; אם העוקבן הזה מהימן בעיניך, יש להפעיל את "התעלם משגיאות בתעודות TLS" בהגדרות הטורנט.</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
     <value>לא ניתן להתחבר אל {0}:{1} (מספר ניסיונות: {2}): {3}&#x200E;</value>
@@ -62,10 +63,12 @@
     <value>לעוקבן {0} אין כתובת IPv4, ופרוקסי SOCKS4 זקוק לכתובת כזו. פרוקסי מסוג SOCKS4a או SOCKS5 מאתר את הכתובת בעצמו.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
-    <value>ההכרזה אל {0} נכשלה: {1}</value>
+    <value>ההכרזה אל {0} נכשלה: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerScrapeFailed" xml:space="preserve">
-    <value>בקשת ה-scrape אל {0} נכשלה: {1}</value>
+    <value>בקשת ה-scrape אל {0} נכשלה: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerScrapeUnsupported" xml:space="preserve">
     <value>עוקבן זה אינו תומך ב-scrape.</value>
@@ -83,10 +86,12 @@
     <value>שולח לעוקבן הכרזת עדכון</value>
   </data>
   <data name="LogUnexpectedError" xml:space="preserve">
-    <value>שגיאה בלתי צפויה: {0}</value>
+    <value>שגיאה בלתי צפויה: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="StopReasonUnexpectedError" xml:space="preserve">
-    <value>שגיאה בלתי צפויה: {0}</value>
+    <value>שגיאה בלתי צפויה: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="LogNewTrackerKey" xml:space="preserve">
     <value>נוצר מפתח עוקבן חדש, כפי שעושה הלקוח המדומה.</value>
@@ -95,7 +100,8 @@
     <value>ניסיון חוזר בעוד {0} שנ'.</value>
   </data>
   <data name="LogTrackerError" xml:space="preserve">
-    <value>שגיאת עוקבן: {0}</value>
+    <value>שגיאת עוקבן: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="LogTrackerWarning" xml:space="preserve">
     <value>אזהרת עוקבן: {0}</value>
@@ -149,7 +155,8 @@
     <value>הכרזת "stopped" נכשלה: {0}</value>
   </data>
   <data name="ListenerStartFailed" xml:space="preserve">
-    <value>לא ניתן להפעיל מאזין TCP בפתחה {0} (אולי היא כבר בשימוש?): {1}</value>
+    <value>לא ניתן להפעיל מאזין TCP בפתחה {0} (אולי היא כבר בשימוש?): {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="ListenerStarted" xml:space="preserve">
     <value>מאזין TCP הופעל בפתחה {0}</value>
@@ -173,10 +180,12 @@
     <value>התהליך {0} לא יחופש שוב בינתיים: חיפוש שבוצע לפני פחות מדקה לא מצא דבר.</value>
   </data>
   <data name="TorrentCannotRead" xml:space="preserve">
-    <value>לא ניתן לקרוא את "{0}": {1}</value>
+    <value>לא ניתן לקרוא את "&#x200E;{0}", הסיבה: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TorrentInvalid" xml:space="preserve">
-    <value>קובץ טורנט לא תקין: {0}</value>
+    <value>קובץ טורנט לא תקין: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TorrentNoInfo" xml:space="preserve">
     <value>אין מידע טורנט פנימי (מילון "info").</value>
@@ -251,7 +260,8 @@
     <value>קטלוג הלקוחות של המשתמש ריק.</value>
   </data>
   <data name="CatalogUserCannotRead" xml:space="preserve">
-    <value>לא ניתן לקרוא את קטלוג הלקוחות של המשתמש "{0}": {1}</value>
+    <value>לא ניתן לקרוא את קטלוג הלקוחות של המשתמש "&#x200E;{0}", הסיבה: {1}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="CatalogEntryIncomplete" xml:space="preserve">
     <value>ברשומת הלקוח "{0}" חסרים שדות חובה.</value>
