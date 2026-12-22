@@ -20,14 +20,23 @@ namespace RatioMaster.Core.MemoryScan
         /// when it runs: starting a thousand uTorrent torrents at once kept the window busy for 11 seconds.
         /// </summary>
         internal const int MissWaitSeconds = 60;
+
+        /// <summary>
+        /// How long the values read out of a running client are used again, so that torrents started together read its
+        /// memory once (issue #60). A few seconds later the client may have rolled its key.
+        /// </summary>
         internal const int HitWaitSeconds = 5;
 
         private const int BlockSize = 64 * 1024;
+
+        /// <summary>How much of a block is searched again together with the next one: more than the longest announce.</summary>
+        private const int OverlapSize = 4 * 1024;
 
         private readonly IProcessMemoryScanner scanner;
         private readonly ISystemClock clock;
         private readonly Lock gate = new();
 
+        /// <summary>The newest search that ended for each profile, by name: its number, when it ended, and what it found (null when nothing).</summary>
         private readonly Dictionary<string, (long Search, DateTimeOffset CheckedAt, ScanValues? Values)> results = new(StringComparer.Ordinal);
 
         private long searches;
@@ -96,7 +105,8 @@ namespace RatioMaster.Core.MemoryScan
             var values = this.Scan(profile, spec, log);
             lock (this.gate)
             {
-                // A newer forced scan must win even if an earlier scan finishes last.
+                // Searches can overlap (a start on the UI thread, Regenerate on the thread pool). The one that began last
+                // saw the client last, so an older one that ends after it does not undo what it found.
                 if (!this.results.TryGetValue(profile.Name, out var newest) || newest.Search < search)
                 {
                     this.results[profile.Name] = (search, this.clock.Now, values);
@@ -104,6 +114,99 @@ namespace RatioMaster.Core.MemoryScan
             }
 
             return values is null ? null : ApplyFallback(values, fallback);
+        }
+
+        /// <summary>
+        /// Gets the first announce in the client's memory. It can lie across two blocks, so the end of each block is
+        /// searched again with the next one, and an announce that runs into the end of a block waits for the rest of it:
+        /// taking what the first block has would put made-up values next to the client's own.
+        /// </summary>
+        private static string? FindAnnounce(ProcessMemorySession session, ClientMemoryScanSpec spec)
+        {
+            var block = new byte[BlockSize];
+            var searched = new byte[OverlapSize + BlockSize];
+            var kept = 0;
+            string? cutOff = null;
+            for (var offset = spec.StartOffset; offset < spec.MaxOffset; offset += BlockSize)
+            {
+                var read = session.ReadAroundGaps(offset, block);
+                if (read <= 0)
+                {
+                    if (cutOff is not null)
+                    {
+                        return cutOff;
+                    }
+
+                    kept = 0;
+                    continue;
+                }
+
+                block.AsSpan(0, read).CopyTo(searched.AsSpan(kept));
+                var length = kept + read;
+                var announce = FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length), out var goesOn);
+                if (cutOff is not null)
+                {
+                    return announce ?? cutOff;
+                }
+
+                if (announce is not null && !goesOn)
+                {
+                    return announce;
+                }
+
+                cutOff = announce;
+                kept = Math.Min(OverlapSize, length);
+                searched.AsSpan(length - kept, kept).CopyTo(searched);
+            }
+
+            return cutOff;
+        }
+
+        /// <summary>
+        /// Gets the first announce in the text that has a port and a key, or else the first one there is, so that all the
+        /// values come from one announce and none from another nearby. <paramref name="goesOn"/> says that it reaches the
+        /// end of the text, so the rest of it may still follow.
+        /// </summary>
+        private static string? FindAnnounce(string marker, string text, out bool goesOn)
+        {
+            goesOn = false;
+            string? first = null;
+            for (var at = text.IndexOf(marker, StringComparison.Ordinal); at >= 0; at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
+            {
+                var announce = AnnounceAround(at, text, out var reachesTheEnd);
+                var isWhole = PortRegex().IsMatch(announce) && KeyRegex().IsMatch(announce);
+                if (first is null || isWhole)
+                {
+                    first = announce;
+                    goesOn = reachesTheEnd;
+                }
+
+                if (isWhole)
+                {
+                    break;
+                }
+            }
+
+            return first;
+        }
+
+        /// <summary>Cuts out the announce that a position lies in: it has no spaces, control characters or bytes over 0x7e.</summary>
+        private static string AnnounceAround(int at, string text, out bool reachesTheEnd)
+        {
+            var start = at;
+            while (start > 0 && text[start - 1] is > ' ' and <= '~')
+            {
+                start--;
+            }
+
+            var end = at;
+            while (end < text.Length && text[end] is > ' ' and <= '~')
+            {
+                end++;
+            }
+
+            reachesTheEnd = end == text.Length;
+            return text[start..end] + " ";
         }
 
         private static ScanValues Extract(string text, ClientProfile profile, Action<string>? log)
@@ -178,28 +281,15 @@ namespace RatioMaster.Core.MemoryScan
                 return null;
             }
 
-            var buffer = new byte[BlockSize];
-            for (var offset = spec.StartOffset; offset < spec.MaxOffset; offset += BlockSize)
+            if (FindAnnounce(session, spec) is not { } announce)
             {
-                var read = session.Read(offset, buffer);
-                if (read <= 0)
-                {
-                    continue;
-                }
-
-                var text = Encoding.ASCII.GetString(buffer, 0, read);
-                if (!text.Contains(spec.SearchString, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                var values = Extract(text, profile, log);
-                log?.Invoke(Strings.ScanSucceeded);
-                return values;
+                log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanFailed, profile.Name));
+                return null;
             }
 
-            log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanFailed, profile.Name));
-            return null;
+            var values = Extract(announce, profile, log);
+            log?.Invoke(Strings.ScanSucceeded);
+            return values;
         }
 
         private bool IsRecent(DateTimeOffset checkedAt, int seconds)

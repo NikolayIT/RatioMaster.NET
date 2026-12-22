@@ -52,6 +52,71 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("200", identity.NumWant);
         }
 
+        /// <summary>
+        /// The memory is read in blocks of 64 KB. An announce across two of them gave the peer id and the port of the
+        /// client together with a key and a peer count of our own making.
+        /// </summary>
+        [Theory]
+        [InlineData(20)]
+        [InlineData(60)]
+        [InlineData(100)]
+        [InlineData(150)]
+        public void ReadsAnAnnounceThatLiesAcrossTwoBlocks(int bytesInTheFirstBlock)
+        {
+            const string announce = "GET /announce?info_hash=%aa&peer_id=-UT360S-abc123&port=54321&uploaded=0&downloaded=0&left=0&corrupt=0&key=DEADBEEF&event=started&numwant=175&compact=1&no_peer_id=1 HTTP/1.1";
+            var scanner = new ClientValueScanner(new FakeProcessMemoryScanner(MemoryWith(announce, padding: (64 * 1024) - bytesInTheFirstBlock)));
+
+            var identity = scanner.TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal("-UT360S-abc123", identity.PeerId);
+            Assert.Equal("54321", identity.Port);
+            Assert.Equal("DEADBEEF", identity.Key);
+            Assert.Equal("175", identity.NumWant);
+        }
+
+        [Fact]
+        public void TakesEveryValueFromTheSameAnnounce()
+        {
+            var memory = MemoryWith(
+                "GET /announce?passkey=1&key=11111111&port=1111&numwant=11&peer_id=-XX0000-other HTTP/1.1\0GET /announce?info_hash=%aa&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF&compact=1 HTTP/1.1\0&numwant=22&");
+            var scanner = new ClientValueScanner(new FakeProcessMemoryScanner(memory));
+
+            var identity = scanner.TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal("-UT360S-abc123", identity.PeerId);
+            Assert.Equal("54321", identity.Port);
+            Assert.Equal("DEADBEEF", identity.Key);
+            Assert.Equal("200", identity.NumWant); // its announce has none, and the one next to it belongs to another
+        }
+
+        /// <summary>A block that is only partly mapped cannot be read in one go, which used to skip what is there.</summary>
+        [Fact]
+        public void ReadsABlockThatIsOnlyPartlyMapped()
+        {
+            var process = new FakeProcessMemoryScanner(MemoryWith("&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF ", padding: 40_960)) { Unmapped = 32_768 };
+
+            var identity = new ClientValueScanner(process).TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.Equal("-UT360S-abc123", identity?.PeerId);
+        }
+
+        /// <summary>The peer id alone can be left in memory before a whole announce; the values are the whole announce's.</summary>
+        [Fact]
+        public void PrefersAnAnnounceThatHasAPortAndAKey()
+        {
+            var memory = MemoryWith("&peer_id=-UT360S-leftover\0 GET /announce?info_hash=%aa&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF&numwant=175 HTTP/1.1");
+            var scanner = new ClientValueScanner(new FakeProcessMemoryScanner(memory));
+
+            var identity = scanner.TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal("-UT360S-abc123", identity.PeerId);
+            Assert.Equal("54321", identity.Port);
+            Assert.Equal("DEADBEEF", identity.Key);
+        }
+
         [Fact]
         public void UsesTheProfileDefaultWhenNumWantIsNotANumber()
         {

@@ -15,23 +15,27 @@ namespace RatioMaster.Core.MemoryScan
         public ProcessMemorySession? Open(string processName)
         {
             ArgumentException.ThrowIfNullOrEmpty(processName);
-            var process = Process.GetProcessesByName(processName).FirstOrDefault();
-            if (process is null)
+            ProcessMemorySession? session = null;
+            foreach (var process in Process.GetProcessesByName(processName))
             {
-                return null;
+                using (process)
+                {
+                    session ??= OpenMemory(process.Id);
+                }
             }
 
-            using (process)
+            return session;
+        }
+
+        private static Session? OpenMemory(int processId)
+        {
+            try
             {
-                try
-                {
-                    var stream = new FileStream($"/proc/{process.Id}/mem", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                    return new Session(stream);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-                {
-                    return null;
-                }
+                return new Session(new FileStream($"/proc/{processId}/mem", FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return null;
             }
         }
 

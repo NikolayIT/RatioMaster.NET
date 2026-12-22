@@ -10,20 +10,23 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets or sets a value indicating whether the client is running.</summary>
         public bool CanOpen { get; set; } = canOpen;
 
+        /// <summary>Gets or sets how much of the memory from its start is not mapped: reading any of it fails, as in Windows.</summary>
+        public int Unmapped { get; set; }
+
         /// <summary>Gets how many times the client's process was looked for.</summary>
         public int Opens { get; private set; }
 
         public ProcessMemorySession? Open(string processName)
         {
             this.Opens++;
-            return this.CanOpen ? new Session(memory) : null;
+            return this.CanOpen ? new Session(memory, this.Unmapped) : null;
         }
 
-        private sealed class Session(byte[] memory) : ProcessMemorySession
+        private sealed class Session(byte[] memory, int unmapped) : ProcessMemorySession
         {
             public override int Read(long address, byte[] buffer)
             {
-                if (address >= memory.Length)
+                if (address >= memory.Length || address < unmapped)
                 {
                     return 0;
                 }

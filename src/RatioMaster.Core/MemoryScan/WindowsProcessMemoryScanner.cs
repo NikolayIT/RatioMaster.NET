@@ -15,17 +15,20 @@ namespace RatioMaster.Core.MemoryScan
         public ProcessMemorySession? Open(string processName)
         {
             ArgumentException.ThrowIfNullOrEmpty(processName);
-            var process = Process.GetProcessesByName(processName).FirstOrDefault();
-            if (process is null)
+            ProcessMemorySession? session = null;
+            foreach (var process in Process.GetProcessesByName(processName))
             {
-                return null;
+                using (process)
+                {
+                    // The first one that lets itself be read: another copy of the client may run as administrator.
+                    if (session is null && OpenProcess(ProcessVmRead, 0, (uint)process.Id) is var handle && handle != IntPtr.Zero)
+                    {
+                        session = new Session(handle);
+                    }
+                }
             }
 
-            using (process)
-            {
-                var handle = OpenProcess(ProcessVmRead, 1, (uint)process.Id);
-                return handle == IntPtr.Zero ? null : new Session(handle);
-            }
+            return session;
         }
 
         [LibraryImport("kernel32.dll", SetLastError = true)]
