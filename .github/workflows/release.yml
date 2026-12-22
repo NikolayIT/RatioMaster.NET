@@ -9,8 +9,15 @@ permissions:
   contents: write
 
 jobs:
+  # They also hold the version the program and the macOS bundle give against the one in the files.
+  tests:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
   publish:
     name: Publish ${{ matrix.rid }}
+    needs: tests
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
