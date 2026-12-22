@@ -148,6 +148,79 @@ namespace RatioMaster.Core.Tests.Sessions
             await session.StopAsync();
         }
 
+        /// <summary>The tracker is told of the download before the stop, as the torrent starts complete the next time.</summary>
+        [Fact]
+        public async Task AStopConditionIsMetAlsoWhenTheCompletedDownloadCouldNotBeAnnouncedYet()
+        {
+            var answer = this.HoldBack(TrackerEvent.None);
+            var settings = Settings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 20 } };
+            var session = await this.StartAsync(settings, totalLength: 10 * Down);
+            await this.PassAsync(session, 5);
+            await this.BeginUpdateAsync(session);
+            await this.PassAsync(session, 14);
+
+            await UntilAsync(() => session.State == TorrentSessionState.Stopping);
+            answer.SetResult();
+            await UntilAsync(() => session.State == TorrentSessionState.Stopped);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Completed, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
+            Assert.All(this.tracker.Announces.Skip(2), a => Assert.Equal((20 * Up, 10 * Down, 0), (a.Values.Uploaded, a.Values.Downloaded, a.Values.Left)));
+            await session.StopAsync();
+        }
+
+        [Fact]
+        public async Task StoppingByHandAnnouncesACompletedDownloadFirst()
+        {
+            this.tracker.BeforeScrapeAnswer = token => Task.Delay(Timeout.Infinite, token);
+            var session = await this.StartAsync(Settings() with { RequestScrape = true }, totalLength: 10 * Down);
+            await this.PassAsync(session, 12);
+            Assert.Equal([TrackerEvent.Started], this.tracker.Announces.Select(a => a.Event));
+
+            await session.StopAsync();
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
+        }
+
+        [Fact]
+        public async Task ACompletedAnnounceWithoutAnAnswerLeavesTimeForTheStoppedOne()
+        {
+            this.HoldBack(TrackerEvent.Completed);
+            var session = await this.StartAsync(Settings(), totalLength: 10 * Down);
+            var exchanges = new List<TrackerExchange>();
+            session.TrackerExchangeCompleted += (_, exchange) => exchanges.Add(exchange);
+            await this.PassAsync(session, 10);
+            await UntilAsync(() => this.tracker.Announces.Count == 2);
+
+            // The one on its way is given up, and gets another try before the goodbye.
+            var stopping = session.StopAsync();
+            await UntilAsync(() => this.tracker.Announces.Count == 3);
+            this.time.Advance(TimeSpan.FromSeconds(9));
+            Assert.Equal(3, this.tracker.Announces.Count);
+            this.time.Advance(TimeSpan.FromSeconds(1));
+            await stopping.WaitAsync(TimeSpan.FromMinutes(1), Ct);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Completed, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
+            Assert.Equal(["completed", "stopped"], exchanges.Select(e => e.Kind));
+            Assert.Contains("10", exchanges[0].Error, StringComparison.Ordinal);
+        }
+
+        /// <summary>A tracker that has just refused the torrent is told that it stops, and nothing else.</summary>
+        [Fact]
+        public async Task ARefusedTorrentDoesNotAnnounceACompletedDownload()
+        {
+            var answer = this.HoldBack(TrackerEvent.None);
+            var session = await this.StartAsync(Settings(), totalLength: 10 * Down);
+            await this.PassAsync(session, 5);
+            await this.BeginUpdateAsync(session);
+            await this.PassAsync(session, 14);
+
+            this.tracker.FailureReason = "torrent not registered";
+            answer.SetResult();
+            await UntilAsync(() => session.State == TorrentSessionState.Error);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
+        }
+
         /// <summary>A scrape can go unanswered for a minute as well, and nobody waits for it: not the counters, nor a stop.</summary>
         [Fact]
         public async Task AScrapeWithoutAnAnswerHoldsNothingUp()

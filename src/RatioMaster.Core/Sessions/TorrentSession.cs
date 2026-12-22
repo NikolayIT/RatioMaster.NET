@@ -102,7 +102,7 @@ namespace RatioMaster.Core.Sessions
         private bool startedSent;
         private bool completedSent;
 
-        /// <summary>Whether the download has completed and the tracker has still to be told, which waits for an announce on its way.</summary>
+        /// <summary>Whether the download has just completed and is to be announced, which waits for a request on its way.</summary>
         private bool completedDue;
 
         /// <summary>The key of the last announce, to log when it has changed.</summary>
@@ -246,6 +246,9 @@ namespace RatioMaster.Core.Sessions
         /// begun. Read under <see cref="gate"/>.
         /// </summary>
         private bool IsUnderWay => this.state is TorrentSessionState.Downloading or TorrentSessionState.Seeding or TorrentSessionState.Updating;
+
+        /// <summary>Gets a value indicating whether the download has completed and the tracker has not accepted that yet. Read under <see cref="gate"/>.</summary>
+        private bool IsCompletedPending => !this.completedSent && this.left == 0;
 
         private string LocalIp { get; set; } = LocalIpProvider.Fallback;
 
@@ -600,8 +603,7 @@ namespace RatioMaster.Core.Sessions
                         this.completedDue = true;
                     }
 
-                    // The tracker is told of the completed download first.
-                    if (!this.completedDue && this.EvaluateStopConditions() is { } reason)
+                    if (this.EvaluateStopConditions() is { } reason)
                     {
                         return reason;
                     }
@@ -828,7 +830,7 @@ namespace RatioMaster.Core.Sessions
         private TrackerEvent WithPendingEvent(TrackerEvent requested) => requested switch
         {
             TrackerEvent.None when !this.startedSent => TrackerEvent.Started,
-            TrackerEvent.None when !this.completedSent && this.left == 0 => TrackerEvent.Completed,
+            TrackerEvent.None when this.IsCompletedPending => TrackerEvent.Completed,
             _ => requested,
         };
 
@@ -1069,7 +1071,7 @@ namespace RatioMaster.Core.Sessions
                 // back, as in libtorrent. Saying it anyway kept a torrent of a dead tracker stopping for a minute.
                 if (this.startedSent)
                 {
-                    await this.SendStoppedAsync().ConfigureAwait(false);
+                    await this.SayGoodbyeAsync(wasRefused: isError).ConfigureAwait(false);
                 }
 
                 if (reason is not null)
@@ -1084,37 +1086,60 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Not cancelled with the run loop: a torrent can be stopped by hand, or the program closed, while the stopped
-        /// announce of a stop condition is on its way.
+        /// Tells the tracker that the torrent stops, and before that of a completed download it has not heard of, in the same
+        /// time: the next start begins with a complete torrent, which never says so. One that has just refused the torrent is
+        /// not asked again.
         /// </summary>
-        private async Task SendStoppedAsync()
+        private async Task SayGoodbyeAsync(bool wasRefused)
         {
-            var (_, values) = this.BuildAnnounce(TrackerEvent.Stopped);
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(StoppedTimeoutSeconds), this.Time);
+            bool isCompletedPending;
+            lock (this.gate)
+            {
+                isCompletedPending = this.IsCompletedPending && !wasRefused;
+            }
+
+            var seconds = StoppedTimeoutSeconds;
+            if (isCompletedPending)
+            {
+                seconds /= 2;
+                await this.SendLastAsync(TrackerEvent.Completed, "{0}", seconds).ConfigureAwait(false);
+            }
+
+            await this.SendLastAsync(TrackerEvent.Stopped, Strings.LogStoppedAnnounceFailed, seconds).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Sends one of the last announces. It is not cancelled with the run loop: a torrent can be stopped by hand, or the
+        /// program closed, while the stopped announce of a stop condition is on its way.
+        /// </summary>
+        private async Task SendLastAsync(TrackerEvent trackerEvent, string failure, int seconds)
+        {
+            var (_, values) = this.BuildAnnounce(trackerEvent);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds), this.Time);
             try
             {
                 var outcome = await this.tracker.AnnounceAsync(
-                    this.profile, this.descriptor.TrackerUrl, values, TrackerEvent.Stopped, this.settings.Proxy, this.settings.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
+                    this.profile, this.descriptor.TrackerUrl, values, trackerEvent, this.settings.Proxy, this.settings.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
             }
             catch (OperationCanceledException)
             {
-                var noResponse = string.Format(CultureInfo.CurrentCulture, Strings.TrackerNoResponse, StoppedTimeoutSeconds);
+                var noResponse = string.Format(CultureInfo.CurrentCulture, Strings.TrackerNoResponse, seconds);
                 this.TrackerExchangeCompleted?.Invoke(this, new TrackerExchange
                 {
                     Timestamp = this.clock.Now,
-                    Kind = "stopped",
-                    RequestUrl = AnnounceUrlBuilder.Build(this.descriptor.TrackerUrl, this.profile, values, TrackerEvent.Stopped),
-                    DurationMs = StoppedTimeoutSeconds * 1000,
+                    Kind = trackerEvent.ToString().ToLowerInvariant(),
+                    RequestUrl = AnnounceUrlBuilder.Build(this.descriptor.TrackerUrl, this.profile, values, trackerEvent),
+                    DurationMs = seconds * 1000,
                     Error = noResponse,
                 });
-                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogStoppedAnnounceFailed, noResponse));
+                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, failure, noResponse));
             }
             catch (Exception ex)
             {
-                // The stopped announce is best effort: whatever went wrong, the session still ends.
+                // The last announces are best effort: whatever went wrong, the session still ends.
                 this.ReportFailedExchange(ex);
-                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogStoppedAnnounceFailed, ex.Message));
+                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, failure, ex.Message));
             }
         }
 
