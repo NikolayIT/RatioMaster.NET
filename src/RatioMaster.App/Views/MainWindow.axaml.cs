@@ -6,6 +6,7 @@ namespace RatioMaster.App.Views
     using System.Linq;
 
     using Avalonia;
+    using Avalonia.Collections;
     using Avalonia.Controls;
     using Avalonia.Input;
     using Avalonia.Media;
@@ -60,6 +61,7 @@ namespace RatioMaster.App.Views
             this.AddHandler(DragDrop.DropEvent, this.OnDrop);
 
             this.TorrentGrid.SelectionChanged += this.OnGridSelectionChanged;
+            this.TorrentGrid.Sorting += this.OnGridSorting;
             this.DetailsSplitter.DragCompleted += this.OnDetailsSplitterDragCompleted;
             this.ContentGrid.SizeChanged += (_, _) => this.ApplyDetailsPaneHeight();
             this.SearchBox.KeyDown += this.OnSearchBoxKeyDown;
@@ -195,6 +197,11 @@ namespace RatioMaster.App.Views
             this.detailsPaneHeight = Math.Max(DetailsPaneMinHeight, settings.DetailsPaneHeight);
             this.ApplyDetailsPaneHeight();
             this.ApplyColumnLayout(settings.Columns);
+            if (settings.SortBy is { } path && this.TorrentGrid.Columns.Any(column => column.SortMemberPath == path))
+            {
+                var direction = settings.SortDescending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+                this.viewModel.TorrentsView.SortDescriptions.Add(DataGridSortDescription.FromPath(path, direction));
+            }
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -210,6 +217,21 @@ namespace RatioMaster.App.Views
             if (this.ViewModel is { } viewModel)
             {
                 viewModel.SetSelection(this.TorrentGrid.SelectedItems?.OfType<TorrentItemViewModel>() ?? []);
+            }
+        }
+
+        /// <summary>
+        /// A click on a header sorts by it, the next one the other way round, and the third brings back the order the
+        /// torrents were added in.
+        /// </summary>
+        private void OnGridSorting(object? sender, DataGridColumnEventArgs e)
+        {
+            if (this.ViewModel?.TorrentsView.SortDescriptions is { Count: 1 } sorts
+                && sorts[0].Direction == ListSortDirection.Descending
+                && sorts[0].PropertyPath == e.Column.SortMemberPath)
+            {
+                sorts.Clear();
+                e.Handled = true;
             }
         }
 
@@ -360,6 +382,7 @@ namespace RatioMaster.App.Views
                 return;
             }
 
+            var sort = viewModel.TorrentsView.SortDescriptions.FirstOrDefault();
             var size = this.normalSize ?? this.ClientSize;
             var placement = new WindowPlacement
             {
@@ -375,6 +398,8 @@ namespace RatioMaster.App.Views
                 Window = placement,
                 DetailsPaneHeight = this.detailsPaneHeight,
                 Columns = this.CaptureColumnLayout(),
+                SortBy = sort?.PropertyPath,
+                SortDescending = sort?.Direction == ListSortDirection.Descending,
             });
         }
 

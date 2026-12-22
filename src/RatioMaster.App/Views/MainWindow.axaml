@@ -203,7 +203,7 @@
                   ItemsSource="{Binding TorrentsView}"
                   SelectedItem="{Binding SelectedTorrent}">
           <DataGrid.Columns>
-            <DataGridTextColumn Tag="Name" Header="{x:Static res:Strings.Name}" Binding="{Binding DisplayName, Mode=OneWay}" Width="*" MinWidth="180" />
+            <DataGridTextColumn Tag="Name" Header="{x:Static res:Strings.Name}" Binding="{Binding DisplayName, Mode=OneWay}" SortMemberPath="DisplayName" Width="*" MinWidth="180" />
             <DataGridTemplateColumn Tag="Status" Header="{x:Static res:Strings.Status}" Width="135" MinWidth="80" SortMemberPath="State">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
@@ -224,7 +224,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Tag="Client" Header="{x:Static res:Strings.Client}" Binding="{Binding ClientName, Mode=OneWay}" Width="130" MinWidth="60" />
+            <DataGridTextColumn Tag="Client" Header="{x:Static res:Strings.Client}" Binding="{Binding ClientName, Mode=OneWay}" SortMemberPath="ClientName" Width="130" MinWidth="60" />
             <DataGridTemplateColumn Tag="Progress" Header="{x:Static res:Strings.ColumnProgress}" Width="110" MinWidth="70" SortMemberPath="Progress">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">

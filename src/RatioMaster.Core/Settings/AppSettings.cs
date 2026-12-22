@@ -60,6 +60,11 @@ namespace RatioMaster.Core.Settings
 
         public IReadOnlyList<ColumnLayout> Columns { get; set; } = [];
 
+        /// <summary>Gets or sets the property of the torrents the list is sorted by, or null for the order they were added in.</summary>
+        public string? SortBy { get; set; }
+
+        public bool SortDescending { get; set; }
+
         /// <summary>Gets or sets the settings a newly added torrent starts from.</summary>
         public TorrentSettings DefaultTorrentSettings { get; set; } = new();
 
