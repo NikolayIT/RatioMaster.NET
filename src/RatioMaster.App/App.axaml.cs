@@ -33,6 +33,12 @@ namespace RatioMaster.App
         /// </summary>
         private const int MaxRecentErrors = 50;
 
+        /// <summary>How long the torrents have to say goodbye when the user quits.</summary>
+        private static readonly TimeSpan QuitTimeout = TimeSpan.FromSeconds(5);
+
+        /// <summary>The same for when the system ends the program, which it waits only a few seconds for.</summary>
+        private static readonly TimeSpan EndTimeout = TimeSpan.FromSeconds(3);
+
         /// <summary>The files that wait for the window to be free for the dialog that adds them.</summary>
         private readonly List<string> filesToOpen = [];
 
@@ -93,12 +99,12 @@ namespace RatioMaster.App
                     notifications.ShowWarning(Strings.CustomClientsIgnored, catalogWarning);
                 }
 
-                viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop);
+                viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop, QuitTimeout);
                 viewModel.RestoreRequested += (_, _) => this.Restore(window);
                 desktop.ShutdownRequested += this.OnShutdownRequested;
                 if (!OperatingSystem.IsWindows())
                 {
-                    this.endSignals = new EndSignals(() => Dispatcher.UIThread.Post(async () => await this.ShutdownAsync(desktop)));
+                    this.endSignals = new EndSignals(() => Dispatcher.UIThread.Post(async () => await this.ShutdownAsync(desktop, EndTimeout)));
                 }
 
                 // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back, and files come
@@ -212,7 +218,7 @@ namespace RatioMaster.App
         private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)
         {
             this.shuttingDown = true;
-            this.mainViewModel?.ShutdownNow(TimeSpan.FromSeconds(3));
+            this.mainViewModel?.ShutdownNow(EndTimeout);
         }
 
         private void Restore(MainWindow window)
@@ -298,7 +304,7 @@ namespace RatioMaster.App
             }
         }
 
-        private async Task ShutdownAsync(IClassicDesktopStyleApplicationLifetime desktop)
+        private async Task ShutdownAsync(IClassicDesktopStyleApplicationLifetime desktop, TimeSpan timeout)
         {
             // The window's close button, File > Exit and the tray menu can all ask, also while the torrents are still
             // stopping.
@@ -314,7 +320,7 @@ namespace RatioMaster.App
                 this.services?.GetRequiredService<IMainWindowProvider>().Window?.Hide();
                 try
                 {
-                    await viewModel.ShutdownAsync(TimeSpan.FromSeconds(5));
+                    await viewModel.ShutdownAsync(timeout);
                 }
                 catch (Exception)
                 {
