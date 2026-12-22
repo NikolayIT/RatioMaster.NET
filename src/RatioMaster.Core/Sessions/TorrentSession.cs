@@ -63,7 +63,6 @@ namespace RatioMaster.Core.Sessions
 
         private long currentUploadRate;
         private long currentDownloadRate;
-        private bool uploadRandomEnabled;
 
         /// <summary>
         /// The speeds the last counted second ran at, random part included, which are the ones shown (issue #72).
@@ -143,7 +142,6 @@ namespace RatioMaster.Core.Sessions
             this.announcedKey = identity.Current.Key;
             this.currentUploadRate = settings.UploadRateBytes;
             this.currentDownloadRate = settings.DownloadRateBytes;
-            this.uploadRandomEnabled = settings.UploadRandomEnabled;
             this.currentInterval = ClampInterval(settings.IntervalSeconds);
         }
 
@@ -294,10 +292,19 @@ namespace RatioMaster.Core.Sessions
             lock (this.gate)
             {
                 pausedBefore = this.UploadPaused;
+
+                // A speed drawn at the last update stays when it was something else that changed.
+                if (settings.UploadRateBytes != this.settings.UploadRateBytes || settings.NextUpdateRandomUpload != this.settings.NextUpdateRandomUpload)
+                {
+                    this.currentUploadRate = settings.UploadRateBytes;
+                }
+
+                if (!this.seedMode && (settings.DownloadRateBytes != this.settings.DownloadRateBytes || settings.NextUpdateRandomDownload != this.settings.NextUpdateRandomDownload))
+                {
+                    this.currentDownloadRate = settings.DownloadRateBytes;
+                }
+
                 this.settings = settings;
-                this.currentUploadRate = settings.UploadRateBytes;
-                this.currentDownloadRate = this.seedMode ? 0 : settings.DownloadRateBytes;
-                this.uploadRandomEnabled = settings.UploadRandomEnabled;
                 pausedNow = this.UploadPaused;
             }
 
@@ -468,7 +475,6 @@ namespace RatioMaster.Core.Sessions
             this.stopReason = null;
             this.currentUploadRate = this.settings.UploadRateBytes;
             this.currentDownloadRate = this.settings.DownloadRateBytes;
-            this.uploadRandomEnabled = this.settings.UploadRandomEnabled;
             this.uploadSpeed = 0;
             this.downloadSpeed = 0;
             this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
@@ -537,8 +543,8 @@ namespace RatioMaster.Core.Sessions
         {
             if (!this.UploadPaused)
             {
-                this.uploadSpeed = this.SpeedOfThisSecond(this.currentUploadRate, this.uploadRandomEnabled, this.settings.UploadRandomMinKb, this.settings.UploadRandomMaxKb);
-                this.uploaded += this.uploadSpeed + this.Noise(this.uploadSpeed, this.uploadRandomEnabled);
+                this.uploadSpeed = this.SpeedOfThisSecond(this.currentUploadRate, this.settings.UploadRandomEnabled, this.settings.UploadRandomMinKb, this.settings.UploadRandomMaxKb);
+                this.uploaded += this.uploadSpeed + this.Noise(this.uploadSpeed, this.settings.UploadRandomEnabled);
             }
 
             if (!this.seedMode)

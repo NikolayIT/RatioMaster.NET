@@ -1121,6 +1121,38 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal((48 + 20) * KiB, session.Snapshot.Uploaded); // the 60 KiB before were announced as 48, a multiple of 16
         }
 
+        /// <summary>Applying any change to a running torrent used to put it back to the speeds typed in.</summary>
+        [Fact]
+        public async Task ASpeedDrawnAtAnUpdateStaysWhenSomethingElseChanges()
+        {
+            var settings = QuietSettings() with
+            {
+                NextUpdateRandomUpload = true,
+                NextUpdateUploadMinKb = 200,
+                NextUpdateUploadMaxKb = 200,
+                NextUpdateRandomDownload = true,
+                NextUpdateDownloadMinKb = 300,
+                NextUpdateDownloadMaxKb = 300,
+            };
+            var (session, _) = this.Create(settings);
+            await session.StartAsync(Ct);
+            session.RequestUpdate();
+            await this.TickAsync(session, 2);
+            Assert.Equal((200 * KiB, 300 * KiB), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+
+            session.UpdateLiveSettings(settings = settings with { RequestScrape = !settings.RequestScrape });
+            await this.TickAsync(session, 1);
+            Assert.Equal((200 * KiB, 300 * KiB), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+
+            session.UpdateLiveSettings(settings = settings with { UploadRateBytes = 7 * KiB });
+            await this.TickAsync(session, 1);
+            Assert.Equal((7 * KiB, 300 * KiB), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+
+            session.UpdateLiveSettings(settings with { NextUpdateRandomDownload = false });
+            await this.TickAsync(session, 1);
+            Assert.Equal((7 * KiB, settings.DownloadRateBytes), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+        }
+
         [Fact]
         public async Task UpdateLiveSettingsChangesTheRatesImmediately()
         {
