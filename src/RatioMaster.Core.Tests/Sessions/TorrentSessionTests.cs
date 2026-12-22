@@ -16,6 +16,7 @@ namespace RatioMaster.Core.Tests.Sessions
         private static readonly byte[] InfoHash = Enumerable.Range(0, 20).Select(i => (byte)((i * 3) + 1)).ToArray();
 
         private readonly FakeClock clock = new();
+        private readonly FakeLocalIpProvider localIp = new();
 
         private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -41,6 +42,21 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TorrentSessionState.Downloading, session.State);
             Assert.Equal(10, session.Snapshot.Seeders);
             Assert.Equal(5, session.Snapshot.Leechers);
+        }
+
+        /// <summary>A program that starts with the computer can be there before the network.</summary>
+        [Fact]
+        public async Task EveryAnnounceHasTheLocalIpOfItsTime()
+        {
+            var (session, tracker) = this.Create();
+            this.localIp.Ip = "127.0.0.1";
+            await session.StartAsync(Ct);
+
+            this.localIp.Ip = "192.168.1.5";
+            session.RequestUpdate();
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(["127.0.0.1", "192.168.1.5"], tracker.Announces.Select(a => a.Values.LocalIp));
         }
 
         [Fact]
@@ -1748,7 +1764,7 @@ namespace RatioMaster.Core.Tests.Sessions
                 identity ?? Identity(),
                 settings ?? QuietSettings(),
                 tracker,
-                new FakeLocalIpProvider(),
+                this.localIp,
                 random ?? new ScriptedRandomSource(),
                 this.clock,
                 listeners);

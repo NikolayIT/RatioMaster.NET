@@ -6,11 +6,30 @@ namespace RatioMaster.Core.Networking
 
     public sealed class LocalIpProvider : ILocalIpProvider
     {
-        public const string Fallback = "127.0.0.1";
+        private const string Fallback = "127.0.0.1";
+
+        /// <summary>How long an address is used again. Without a network it takes a while to find that there is none, and a thousand torrents ask for it.</summary>
+        private const int KeepMilliseconds = 5000;
+
+        private readonly Lock gate = new();
+        private string? last;
+        private long lastTime;
 
         public static LocalIpProvider Instance { get; } = new();
 
-        public ValueTask<string> GetLocalIpAsync(CancellationToken cancellationToken = default) => new(Resolve());
+        public ValueTask<string> GetLocalIpAsync(CancellationToken cancellationToken = default)
+        {
+            lock (this.gate)
+            {
+                if (this.last is null || Environment.TickCount64 - this.lastTime > KeepMilliseconds)
+                {
+                    this.last = Resolve();
+                    this.lastTime = Environment.TickCount64;
+                }
+
+                return new(this.last);
+            }
+        }
 
         /// <summary>
         /// Gets the address this computer reaches the internet from. Connecting a UDP socket sends nothing, but makes the

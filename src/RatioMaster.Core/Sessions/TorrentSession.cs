@@ -250,8 +250,6 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets a value indicating whether the download has completed and the tracker has not accepted that yet. Read under <see cref="gate"/>.</summary>
         private bool IsCompletedPending => !this.completedSent && this.left == 0;
 
-        private string LocalIp { get; set; } = LocalIpProvider.Fallback;
-
         /// <summary>
         /// Starts the background run loop (started announce, per-second ticks, stopped announce on cancel).
         /// A session that stopped on its own (stop condition, tracker error) can be started again.
@@ -373,7 +371,6 @@ namespace RatioMaster.Core.Sessions
                 return;
             }
 
-            this.LocalIp = await this.localIpProvider.GetLocalIpAsync(cancellationToken).ConfigureAwait(false);
             await this.WaitForRunsBeforeAsync(cancellationToken).ConfigureAwait(false);
             await this.AnnounceAsync(TrackerEvent.Started, cancellationToken).ConfigureAwait(false);
         }
@@ -746,8 +743,10 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>Gets the values to announce now, and the event that goes with them (<see cref="WithPendingEvent"/>).</summary>
-        private (TrackerEvent Sending, AnnounceValues Values) BuildAnnounce(TrackerEvent requested)
+        private async Task<(TrackerEvent Sending, AnnounceValues Values)> BuildAnnounceAsync(TrackerEvent requested)
         {
+            // The one the computer has now: it may have come into a network only after the torrent was started.
+            var localIp = await this.localIpProvider.GetLocalIpAsync().ConfigureAwait(false);
             var announcing = this.identity.ForAnnounce(this.profile, this.random, this.clock);
             bool keyChanged;
             TrackerEvent sending;
@@ -769,7 +768,7 @@ namespace RatioMaster.Core.Sessions
                     Left = amounts.Left,
                     Key = announcing.Key,
                     NumWant = this.NumWantOf(announcing),
-                    LocalIp = this.LocalIp,
+                    LocalIp = localIp,
                 };
             }
 
@@ -805,7 +804,7 @@ namespace RatioMaster.Core.Sessions
                 this.SetState(TorrentSessionState.Updating);
             }
 
-            var (sending, values) = this.BuildAnnounce(trackerEvent);
+            var (sending, values) = await this.BuildAnnounceAsync(trackerEvent).ConfigureAwait(false);
             this.Log(LogLevel.Info, AnnouncingText(sending));
             try
             {
@@ -1131,7 +1130,7 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private async Task SendLastAsync(TrackerEvent trackerEvent, TorrentSettings ranWith, string failure, int seconds)
         {
-            var (_, values) = this.BuildAnnounce(trackerEvent);
+            var (_, values) = await this.BuildAnnounceAsync(trackerEvent).ConfigureAwait(false);
             this.Log(LogLevel.Info, AnnouncingText(trackerEvent));
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds), this.Time);
             try
