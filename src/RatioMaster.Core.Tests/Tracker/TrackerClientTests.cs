@@ -98,6 +98,17 @@ namespace RatioMaster.Core.Tests.Tracker
         }
 
         [Fact]
+        public async Task AnExchangeDoesNotKeepHeadersWithoutLimit()
+        {
+            var answer = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nX: " + new string('x', 50_000) + "\r\n\r\nd8:intervali60ee");
+
+            var outcome = await ClientOver(new ScriptedTransport(answer)).AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.None, ProxySettings.None, false, Ct);
+
+            Assert.Equal(60, outcome.Response.Interval);
+            Assert.Equal(8 * 1024, outcome.Exchange.ResponseHeaders?.Length);
+        }
+
+        [Fact]
         public async Task AFailedConnectionIsAnExchangeWithoutAnAnswer()
         {
             var client = ClientOver(new ThrowingTransport(new IOException("gone")));

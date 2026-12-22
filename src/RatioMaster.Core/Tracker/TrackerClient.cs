@@ -16,6 +16,9 @@ namespace RatioMaster.Core.Tracker
         /// <summary>The longest text of an answer, in bytes, that is shown as the reason it is not a tracker's.</summary>
         private const int MaxShownText = 200;
 
+        /// <summary>The longest headers that are kept with an exchange: the Tracker tab has a hundred of them for each torrent.</summary>
+        private const int MaxShownHeaders = 8 * 1024;
+
         private readonly TrackerHttpClient http;
         private readonly ISystemClock clock;
 
@@ -134,7 +137,7 @@ namespace RatioMaster.Core.Tracker
             Timestamp = this.clock.Now,
             Kind = kind,
             RequestUrl = url,
-            ResponseHeaders = raw?.RawHeaders,
+            ResponseHeaders = raw?.RawHeaders[..Math.Min(raw.RawHeaders.Length, MaxShownHeaders)],
             DurationMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             Error = error,
         };

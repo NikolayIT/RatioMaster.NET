@@ -235,6 +235,18 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.InRange(response.Body.Length, 1, TrackerResponse.MaxLength + 100_000);
         }
 
+        /// <summary>All of it passed for headers, which are kept for the Tracker tab.</summary>
+        [Fact]
+        public async Task StopsReadingWhatHasNoEndOfItsHeaders()
+        {
+            var transport = new ScriptedTransport(Encoding.ASCII.GetBytes("HTTP/1.0 200 OK\r\nX: " + new string('x', 20_000_000)));
+
+            var response = await new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
+
+            Assert.InRange(response.RawHeaders.Length, 64 * 1024, 100_000);
+            Assert.Empty(response.Body);
+        }
+
         /// <summary>Every redirect used to start the 60 seconds anew.</summary>
         [Fact]
         public async Task TheTimeoutCoversAllTheRedirects()
