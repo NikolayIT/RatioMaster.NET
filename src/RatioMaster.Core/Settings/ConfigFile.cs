@@ -57,16 +57,14 @@ namespace RatioMaster.Core.Settings
 
         /// <summary>
         /// Keeps a copy of a file before something is written over it that does not have what is in it. Returns the copy's path.
-        /// An earlier copy with something else in it stays, as that is nowhere else either.
+        /// An earlier copy with something else in it stays, as that is nowhere else either, until there are too many.
         /// </summary>
         public static string SetAside(string path, string extension = ".broken")
         {
-            var copy = path + extension;
-            for (var number = 2; number <= Copies && File.Exists(copy) && !HaveSameContent(path, copy); number++)
-            {
-                copy = path + extension + number;
-            }
+            string[] copies = [path + extension, .. Enumerable.Range(2, Copies - 1).Select(number => path + extension + number)];
 
+            // A copy keeps the time of what it was made of, so this is the one with the oldest content.
+            var copy = Array.Find(copies, copy => !File.Exists(copy) || HaveSameContent(path, copy)) ?? copies.MinBy(File.GetLastWriteTimeUtc)!;
             File.Copy(path, copy, overwrite: true);
             return copy;
         }

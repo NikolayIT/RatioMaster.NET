@@ -204,15 +204,21 @@ namespace RatioMaster.Core.Tests.Settings
             this.Write("settings.json", "two");
             Assert.Equal(path + ".broken2", ConfigFile.SetAside(path));
             Assert.Equal(["one", "two"], new[] { ".broken", ".broken2" }.Select(extension => File.ReadAllText(path + extension)));
+        }
 
-            for (var i = 3; i < 20; i++)
+        [Fact]
+        public void TheTenNewestCopiesAreKept()
+        {
+            var path = Path.Combine(this.directory, "settings.json");
+            for (var i = 10; i < 35; i++)
             {
                 this.Write("settings.json", $"{i}");
-                ConfigFile.SetAside(path);
+                File.SetLastWriteTimeUtc(path, new DateTime(2026, 12, i - 9, 0, 0, 0, DateTimeKind.Utc));
+                Assert.Equal($"{i}", File.ReadAllText(ConfigFile.SetAside(path)));
             }
 
-            Assert.Equal(10, Directory.GetFiles(this.directory, "settings.json.broken*").Length);
-            Assert.Equal("19", File.ReadAllText(path + ".broken10"));
+            var copies = Directory.GetFiles(this.directory, "settings.json.broken*").Select(File.ReadAllText).Order(StringComparer.Ordinal);
+            Assert.Equal(Enumerable.Range(25, 10).Select(i => $"{i}"), copies);
         }
 
         [Fact]
