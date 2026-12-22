@@ -148,6 +148,7 @@
 - Global: Command+W closes a window on macOS and Command+M minimizes the main one, as in other programs
 - Global: On macOS the window has the size and the place it had before the full screen when the program was quit in it. It came up at the top left, as large as the screen
 - Global: On macOS closing the window in full screen brings back the desktop. The window was hidden, but the screen it had filled stayed black
+- Global: A dialog that is open while all windows are minimized is there again when the window comes back. With "Minimize to tray" on it was gone, and the settings, for one, could not be opened again until the next start
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

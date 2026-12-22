@@ -100,6 +100,12 @@ namespace RatioMaster.App.Views
 
         private MainWindowViewModel? ViewModel => this.viewModel;
 
+        /// <summary>
+        /// Gets a value indicating whether the window can go to the tray. An open dialog would go with it and not come back,
+        /// and what opened it would wait for its answer until the program is started again.
+        /// </summary>
+        private bool CanGoToTray => this.OwnedWindows.Count == 0;
+
         private RowDefinition ListRow => this.ContentGrid.RowDefinitions[0];
 
         private RowDefinition DetailsRow => this.ContentGrid.RowDefinitions[2];
@@ -223,13 +229,13 @@ namespace RatioMaster.App.Views
         /// <summary>What closing the window does.</summary>
         private void HideOrExit(MainWindowViewModel viewModel)
         {
-            if (viewModel.Settings.CloseToTray)
-            {
-                this.Hide();
-            }
-            else
+            if (!viewModel.Settings.CloseToTray)
             {
                 viewModel.ExitCommand.Execute(null);
+            }
+            else if (this.CanGoToTray)
+            {
+                this.Hide();
             }
         }
 
@@ -471,7 +477,7 @@ namespace RatioMaster.App.Views
                         });
                     }
                 }
-                else if (this.ViewModel is { Settings.MinimizeToTray: true })
+                else if (this.CanGoToTray && this.ViewModel is { Settings.MinimizeToTray: true })
                 {
                     this.minimizedToTray = this.IsVisible;
                     this.Hide();

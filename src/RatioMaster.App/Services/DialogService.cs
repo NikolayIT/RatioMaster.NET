@@ -41,6 +41,9 @@ namespace RatioMaster.App.Services
             try
             {
                 await window.ShowDialog(owner);
+
+                // A dialog that is hidden together with its owner, as when the program is quit, is over without being closed.
+                viewModel.CompleteWithDefault();
                 return await viewModel.Result;
             }
             finally

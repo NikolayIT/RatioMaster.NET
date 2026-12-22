@@ -1,5 +1,7 @@
 namespace RatioMaster.App.Tests.Services
 {
+    using System.Reflection;
+
     using Avalonia.Controls;
 
     using RatioMaster.App.Services;
@@ -60,5 +62,67 @@ namespace RatioMaster.App.Tests.Services
             await first;
             window.Close();
         });
+
+        /// <summary>It went to the tray with the window and did not come back, and the settings could not be opened again.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public Task AWindowWithADialogStaysOutOfTheTray(bool isClosed) => UiThread.Run(async () =>
+        {
+            using var app = new TestApp(settings => settings with { MinimizeToTray = true, CloseToTray = true });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            var dialogs = new DialogService(new MainWindowProvider { Window = window });
+            window.Show();
+
+            var answer = dialogs.ConfirmAsync("title", "text");
+            var dialog = Assert.Single(window.OwnedWindows);
+            Leave();
+            Assert.True(window.IsVisible);
+            Assert.True(dialog.IsVisible);
+
+            window.RestoreFromTray();
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            dialog.Close();
+            Assert.False(await answer);
+            Leave();
+            Assert.False(window.IsVisible);
+            window.Close();
+
+            void Leave()
+            {
+                if (isClosed)
+                {
+                    CloseByTheUser(window);
+                }
+                else
+                {
+                    window.WindowState = WindowState.Minimized;
+                }
+            }
+        });
+
+        [Fact]
+        public Task ADialogThatIsHiddenWithItsWindowIsCancelled() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var window = new MainWindow { DataContext = app.ViewModel };
+            var dialogs = new DialogService(new MainWindowProvider { Window = window });
+            window.Show();
+            var answer = dialogs.PromptAsync("title", "label", "text");
+
+            window.Hide();
+
+            Assert.Null(await answer.WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken));
+            Assert.Empty(window.OwnedWindows);
+            window.Close();
+        });
+
+        /// <summary>Closes the window as the button in its title bar does, which only the platform can.</summary>
+        private static void CloseByTheUser(Window window)
+        {
+            var platform = typeof(Window).GetProperty("PlatformImpl", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)?.GetValue(window);
+            var closing = platform?.GetType().GetProperty("Closing")?.GetValue(platform);
+            Assert.Equal(true, Assert.IsAssignableFrom<Delegate>(closing).DynamicInvoke(WindowCloseReason.WindowClosing));
+        }
     }
 }
