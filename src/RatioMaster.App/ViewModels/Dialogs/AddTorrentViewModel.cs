@@ -117,7 +117,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.IsReading = true;
             try
             {
-                (files, problems) = await TorrentReader.ReadAsync(paths);
+                (files, problems) = await TorrentReader.ReadAsync(paths, file => file);
             }
             finally
             {

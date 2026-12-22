@@ -802,23 +802,22 @@ namespace RatioMaster.App.ViewModels
 
         private async Task AddDirectlyAsync(IReadOnlyList<string> paths, TorrentSettings defaults, bool startImmediately)
         {
-            var (files, problems) = await TorrentReader.ReadAsync(paths);
+            var (descriptors, problems) = await TorrentReader.ReadAsync(paths, file => TorrentDescriptor.FromFile(file));
             var inList = this.ListKeys();
             var skipped = 0;
             var added = new List<TorrentItemViewModel>();
             this.deferredListChanges++;
             try
             {
-                foreach (var file in files)
+                foreach (var descriptor in descriptors)
                 {
-                    var descriptor = TorrentDescriptor.FromFile(file);
                     if (!inList.Add(ListKey(descriptor.InfoHash, descriptor.TrackerUrl)))
                     {
                         skipped++;
                         continue;
                     }
 
-                    var item = this.CreateItem(descriptor, defaults, file.Name);
+                    var item = this.CreateItem(descriptor, defaults, descriptor.Name);
                     this.Torrents.Add(item);
                     added.Add(item);
                 }

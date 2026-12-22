@@ -1,5 +1,6 @@
 namespace RatioMaster.App.Services
 {
+    using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
@@ -12,16 +13,19 @@ namespace RatioMaster.App.Services
     /// </summary>
     internal static class TorrentReader
     {
-        /// <summary>Reads the files that can be read, and says what is wrong with each of the others.</summary>
-        public static Task<(List<TorrentFile> Torrents, List<string> Problems)> ReadAsync(IReadOnlyList<string> paths) => Task.Run(() =>
+        /// <summary>
+        /// Reads the files that can be read, and says what is wrong with each of the others. Only what is wanted of each one is
+        /// kept: a large torrent has megabytes of hashes, and a folder can have thousands of them.
+        /// </summary>
+        public static Task<(List<T> Torrents, List<string> Problems)> ReadAsync<T>(IReadOnlyList<string> paths, Func<TorrentFile, T> select) => Task.Run(() =>
         {
-            var torrents = new List<TorrentFile>();
+            var torrents = new List<T>();
             var problems = new List<string>();
             foreach (var path in paths)
             {
                 try
                 {
-                    torrents.Add(TorrentFile.Load(path));
+                    torrents.Add(select(TorrentFile.Load(path)));
                 }
                 catch (TorrentFormatException ex)
                 {
