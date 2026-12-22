@@ -24,6 +24,7 @@ namespace RatioMaster.App.ViewModels
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Settings;
     using RatioMaster.Core.Torrents;
+    using RatioMaster.Core.Tracker;
     using RatioMaster.Core.Updates;
 
     /// <summary>How the torrent list is filtered.</summary>
@@ -474,7 +475,7 @@ namespace RatioMaster.App.ViewModels
         private static Task StopAllOfAsync(IEnumerable<TorrentItemViewModel> torrents) =>
             Task.WhenAll(torrents.Where(t => t.IsRunning).ToList().Select(t => t.StopAsync()));
 
-        private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
+        private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + TrackerUrl.ForRequest(trackerUrl);
 
         /// <summary>Saves torrents as a session. Returns what is wrong when that fails.</summary>
         private static string? Save(string path, IEnumerable<TorrentItemViewModel> torrents)

@@ -9,6 +9,7 @@ namespace RatioMaster.App.Tests.ViewModels
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Tests.Torrents;
     using RatioMaster.Core.Tracker;
 
     /// <summary>The commands on the list of torrents, and what the list shows.</summary>
@@ -45,6 +46,19 @@ namespace RatioMaster.App.Tests.ViewModels
 
             await list.RemoveSelectedCommand.ExecuteAsync(null);
             Assert.Equal(string.Empty, Available(list));
+        });
+
+        /// <summary>What is behind a "#" is not sent, so the two would announce to one tracker.</summary>
+        [Fact]
+        public Task ATorrentIsInTheListOnceForATrackerWithAndWithoutALabel() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("one.iso");
+            app.WriteTorrent("one.iso", announce: TorrentBuilder.DefaultAnnounce + "#second");
+
+            await app.ViewModel.AddTorrentsAsync([Path.Combine(app.Folder, "one.iso.torrent")], forceDialog: false);
+
+            Assert.Single(app.ViewModel.Torrents);
         });
 
         [Fact]

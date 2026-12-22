@@ -41,10 +41,11 @@ namespace RatioMaster.Core.Tracker
 
         /// <summary>
         /// Gets the address as a request begins with it: without blanks around it, and without a fragment ("#...") at its end,
-        /// which would take in all that is added to it and is never sent.
+        /// which would take in all that is added to it and is never sent. Two addresses with the same are one tracker.
         /// </summary>
-        internal static string ForRequest(string url)
+        public static string ForRequest(string url)
         {
+            ArgumentNullException.ThrowIfNull(url);
             var fragment = url.IndexOf('#', StringComparison.Ordinal);
             return (fragment < 0 ? url : url[..fragment]).Trim();
         }

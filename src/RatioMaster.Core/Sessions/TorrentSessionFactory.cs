@@ -69,12 +69,13 @@ namespace RatioMaster.Core.Sessions
 
             var profile = this.catalog.GetByName(settings.ClientName);
             var others = this.FindOthers(descriptor);
+            var address = TrackerUrl.ForRequest(descriptor.TrackerUrl);
 
             // Torrents started together look for the running client once, not once each.
             var identity = this.BuildIdentity(settings, log, ignoreRecentMiss: false, FindShared(others, profile));
             var session = new TorrentSession(descriptor, profile, identity, settings, this.tracker, this.localIpProvider, this.random, this.clock, this.listeners)
             {
-                RunsBefore = [.. others.Where(s => s.Descriptor.TrackerUrl == descriptor.TrackerUrl).Select(s => s.Ending)],
+                RunsBefore = [.. others.Where(s => TrackerUrl.ForRequest(s.Descriptor.TrackerUrl) == address).Select(s => s.Ending)],
             };
             this.Track(session);
             return session;

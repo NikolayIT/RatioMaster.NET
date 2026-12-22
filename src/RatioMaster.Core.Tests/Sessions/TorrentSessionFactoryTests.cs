@@ -322,8 +322,10 @@ namespace RatioMaster.Core.Tests.Sessions
         /// A row that is removed says goodbye in the background, and the same torrent can be added again meanwhile. It has the
         /// same peer ID then: a stopped announce that came after its started one would take it off the tracker's list again.
         /// </summary>
-        [Fact]
-        public async Task ATorrentThatIsAddedAgainIsAnnouncedAfterTheGoodbyeOfItsLastRun()
+        [Theory]
+        [InlineData("")]
+        [InlineData("#again")] // is not sent, so it is the same tracker
+        public async Task ATorrentThatIsAddedAgainIsAnnouncedAfterTheGoodbyeOfItsLastRun(string label)
         {
             var goodbye = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var tracker = new FakeTrackerClient { BeforeAnswer = (trackerEvent, _) => trackerEvent == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask };
@@ -334,7 +336,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await UntilAsync(() => removed.State == TorrentSessionState.Downloading);
             var leaving = removed.DisposeAsync().AsTask();
 
-            var again = factory.Create(Descriptor, settings);
+            var again = factory.Create(Descriptor with { TrackerUrl = Descriptor.TrackerUrl + label }, settings);
             var elsewhere = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
             again.Start();
             elsewhere.Start();
