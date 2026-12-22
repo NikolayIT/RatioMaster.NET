@@ -196,6 +196,26 @@ namespace RatioMaster.App.Tests.ViewModels
             IEnumerable<string?> Saved() => SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TrackerUrl);
         });
 
+        /// <summary>Before 1.4 a torrent could be there twice, for addresses that differ only in what a tracker never sees of them.</summary>
+        [Fact]
+        public Task ATorrentThatIsAddedAgainTakesThePlaceOfAllThatAreTheSame() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var path = Path.Combine(app.Folder, "drive", "away.torrent");
+            string?[] trackers = [null, TorrentBuilder.DefaultAnnounce + "#one", "http://elsewhere.test/announce", TorrentBuilder.DefaultAnnounce + "#two"];
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [.. trackers.Select(url => new SessionEntry { Name = "away", TorrentPath = path, TrackerUrl = url })] });
+            await app.ViewModel.InitializeAsync();
+
+            Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
+            File.Move(app.WriteTorrent("away.iso"), path);
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
+            app.ViewModel.SetSelection([.. app.ViewModel.Torrents]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+
+            Assert.Equal([trackers[0], trackers[2]], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TrackerUrl));
+        });
+
         /// <summary>They can be two files; which drives tell them apart is not known while they are not there.</summary>
         [Fact]
         public Task ATorrentOutOfReachIsKeptWhenOneWithAnotherSpellingIsAdded() => UiThread.Run(async () =>

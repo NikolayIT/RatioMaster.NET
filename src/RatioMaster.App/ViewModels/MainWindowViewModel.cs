@@ -849,17 +849,24 @@ namespace RatioMaster.App.ViewModels
         }
 
         /// <summary>
-        /// Adds a torrent to the list. It takes the place of the one out of reach that was made from the same file for the same
+        /// Adds a torrent to the list. It takes the place of what is out of reach and was made from the same file for the same
         /// tracker, which would come back as well with the next start.
         /// </summary>
         private void AddToList(TorrentItemViewModel item)
         {
             // A path in other letters can be another file, on macOS as well, and one torrent too many does less harm than a lost one.
-            var same = this.outOfReach.Find(entry => entry.TorrentPath == item.Descriptor.FilePath
-                && (string.IsNullOrWhiteSpace(entry.TrackerUrl) || TrackerUrl.ForRequest(entry.TrackerUrl) == TrackerUrl.ForRequest(item.TrackerUrl)));
-            if (same is not null)
+            var ofFile = this.outOfReach.Where(entry => entry.TorrentPath == item.Descriptor.FilePath).ToList();
+            var tracker = TrackerUrl.ForRequest(item.TrackerUrl);
+            var same = ofFile.Where(entry => !string.IsNullOrWhiteSpace(entry.TrackerUrl) && TrackerUrl.ForRequest(entry.TrackerUrl) == tracker).ToList();
+            if (same.Count == 0)
             {
-                this.outOfReach.Remove(same);
+                // One without a tracker goes by the one in the file.
+                same.AddRange(ofFile.Where(entry => string.IsNullOrWhiteSpace(entry.TrackerUrl)).Take(1));
+            }
+
+            foreach (var entry in same)
+            {
+                this.outOfReach.Remove(entry);
             }
 
             this.Torrents.Add(item);
