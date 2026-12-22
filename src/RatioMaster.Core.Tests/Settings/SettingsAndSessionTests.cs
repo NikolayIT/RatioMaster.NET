@@ -252,7 +252,7 @@ namespace RatioMaster.Core.Tests.Settings
         [Fact]
         public void LegacyXmlWithMissingElementsFallsBackToDefaults()
         {
-            const string xml = "<main><RatioMaster><Name>Minimal</Name></RatioMaster></main>";
+            const string xml = "<main><RatioMaster><Name>Minimal</Name><ProxyUser> me</ProxyUser><ProxyPass>secret </ProxyPass></RatioMaster></main>";
 
             var entry = Assert.Single(SessionFile.Parse(xml).Torrents);
 

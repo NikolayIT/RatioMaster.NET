@@ -102,8 +102,10 @@ namespace RatioMaster.Core.Sessions
             Type = LegacyValueParser.ParseProxyType(Text(element, "ProxyType")),
             Host = Text(element, "ProxyHost"),
             Port = Int(element, "ProxyPort", 0),
-            Username = Text(element, "ProxyUser"),
-            Password = Text(element, "ProxyPass"),
+
+            // As they are: a space at the end can be part of a password.
+            Username = element.Element("ProxyUser")?.Value ?? string.Empty,
+            Password = element.Element("ProxyPass")?.Value ?? string.Empty,
         };
 
         private static StopCondition ParseStopCondition(string type, string value) =>
