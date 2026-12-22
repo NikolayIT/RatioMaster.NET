@@ -238,7 +238,7 @@ namespace RatioMaster.Core.Tests.Sessions
 
             await this.TickAsync(session, 3);
 
-            Assert.Equal(9.21, session.Snapshot.ResumeFinishedPercent); // 92 160 bytes, 9.216 %, rounded down
+            Assert.Equal(9.216, session.Snapshot.ResumeFinishedPercent); // 92 160 bytes
         }
 
         /// <summary>
@@ -256,8 +256,8 @@ namespace RatioMaster.Core.Tests.Sessions
             var (second, tracker) = this.Create(QuietSettings() with { FinishedPercent = resume }, totalLength: 1_000_000);
             await second.StartAsync(Ct);
 
-            // 907 840 bytes were left, and a hundredth of a percent of this torrent is 100 bytes.
-            Assert.InRange(tracker.Announces[0].Values.Left, first.Snapshot.Left, first.Snapshot.Left + 100);
+            // A ten-thousandth of a percent of this torrent is one byte.
+            Assert.InRange(tracker.Announces[0].Values.Left, first.Snapshot.Left, first.Snapshot.Left + 1);
         }
 
         [Fact]
@@ -273,12 +273,13 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Theory]
-        [InlineData(999_999, 99.99)] // one byte short must not come back as complete, which would mean seed only
-        [InlineData(2_900, 0.29)] // 0.29 is 0.28999... in binary, so rounding the percentage itself down gives 0.28
-        public async Task TheResumePointIsRoundedDownToWholeHundredths(int downloaded, double expected)
+        [InlineData(99_999_999, 100_000_000, 99.9999)] // one byte short must not come back as complete, which would mean seed only
+        [InlineData(2_900, 1_000_000, 0.29)] // 0.29 is 0.28999... in binary, so rounding the percentage itself down gives 0.2899
+        [InlineData(5 * 60 * 30 * KiB, 1L << 40, 0.0008)] // five minutes of a slow download, of 1 TB
+        public async Task TheResumePointIsRoundedDownToFourDecimals(long downloaded, long totalLength, double expected)
         {
             var settings = QuietSettings() with { DownloadRateBytes = downloaded };
-            var (session, _) = this.Create(settings, totalLength: 1_000_000);
+            var (session, _) = this.Create(settings, totalLength: totalLength);
             await session.StartAsync(Ct);
 
             await this.TickAsync(session, 1);

@@ -1246,8 +1246,9 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Counted in whole bytes rather than from <see cref="ComputeFinishedPercent"/>: rounding the double down would
-        /// sometimes lose a hundredth (0.29 is 0.28999... in binary).
+        /// Rounded down to four decimals, so that nothing comes back as complete that is not; two would be 100 MB of a torrent
+        /// of 1 TB, hours of a slow download. Counted in whole bytes rather than from <see cref="ComputeFinishedPercent"/>:
+        /// rounding the double down would sometimes lose a digit (0.29 is 0.28999... in binary).
         /// </summary>
         private double? ComputeResumeFinishedPercent()
         {
@@ -1262,8 +1263,8 @@ namespace RatioMaster.Core.Sessions
                 return 100;
             }
 
-            var hundredths = (long)((Int128)(total - this.left) * 10_000 / total);
-            return hundredths / 100d;
+            var tenThousandths = (long)((Int128)(total - this.left) * 1_000_000 / total);
+            return tenThousandths / 10_000d;
         }
 
         private TimeSpan? ComputeStopAfterRemaining()

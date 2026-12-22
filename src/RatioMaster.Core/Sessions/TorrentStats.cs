@@ -24,8 +24,8 @@ namespace RatioMaster.Core.Sessions
         public double FinishedPercent { get; init; }
 
         /// <summary>
-        /// Gets the Finished (%) to start from next time: the progress reached, in hundredths of a percent rounded down,
-        /// so a torrent never resumes as complete before it is. Null while this run has downloaded nothing.
+        /// Gets the Finished (%) to start from next time: the progress reached, rounded down to four decimals, so a torrent
+        /// never resumes as complete before it is. Null while this run has downloaded nothing.
         /// </summary>
         public double? ResumeFinishedPercent { get; init; }
 
