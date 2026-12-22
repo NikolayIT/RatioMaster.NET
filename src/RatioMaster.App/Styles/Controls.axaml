@@ -36,8 +36,14 @@
     <Setter Property="MinHeight" Value="30" />
     <Setter Property="Padding" Value="8,0,4,0" />
     <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
-    <Setter Property="Background" Value="{DynamicResource HeaderBackgroundBrush}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="ToolTip.Tip" Value="{Binding $self.Content}" />
+  </Style>
+
+  <!-- One background behind all of the headers. At 125% or 175% a header begins a pixel too early, and with a background of
+       its own it covers the line at the end of the one before it. -->
+  <Style Selector="DataGrid.torrents DataGridColumnHeadersPresenter">
+    <Setter Property="Background" Value="{DynamicResource HeaderBackgroundBrush}" />
   </Style>
 
   <!-- A header too long for its column (translations vary in length) ends in an ellipsis; the tooltip has it all. -->
@@ -79,7 +85,12 @@
     <Setter Property="MinHeight" Value="28" />
     <Setter Property="Padding" Value="8,0,4,0" />
     <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="ToolTip.Tip" Value="{Binding $self.Content}" />
+  </Style>
+
+  <Style Selector="DataGrid.compact DataGridColumnHeadersPresenter">
+    <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderBackgroundBrush}" />
   </Style>
 
   <Style Selector="DataGrid.compact DataGridCell">
