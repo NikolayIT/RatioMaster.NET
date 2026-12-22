@@ -217,6 +217,19 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Fact]
+        public async Task ATorrentBelowAHundredPercentHasSomethingLeft()
+        {
+            var settings = QuietSettings() with { FinishedPercent = 99.99, DownloadRateBytes = 0 };
+            var (session, tracker) = this.Create(settings, totalLength: 1024);
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 3);
+
+            Assert.Equal(1, Assert.Single(tracker.Announces).Values.Left);
+            Assert.Equal(TorrentSessionState.Downloading, session.State);
+        }
+
+        [Fact]
         public async Task TheResumePointFollowsTheDownload()
         {
             var (session, _) = this.Create(totalLength: 1_000_000);

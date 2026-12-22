@@ -495,24 +495,16 @@ namespace RatioMaster.Core.Sessions
 
         private void InitializeSizeFromFinishedPercent()
         {
-            var finished = Math.Clamp(this.settings.FinishedPercent, 0, 100);
-            if (finished <= 0)
+            // Below 100% at least a byte is missing, or a small torrent would announce itself complete without a download.
+            var length = this.descriptor.TotalLength;
+            this.totalSize = this.settings.FinishedPercent switch
             {
-                this.totalSize = this.descriptor.TotalLength;
-                this.seedMode = false;
-            }
-            else if (finished >= 100)
-            {
-                this.totalSize = 0;
-                this.seedMode = true;
-            }
-            else
-            {
-                this.totalSize = (long)(this.descriptor.TotalLength * (100 - finished) / 100);
-                this.seedMode = false;
-            }
-
+                <= 0 => length,
+                >= 100 => 0,
+                var finished => Math.Clamp((long)(length * (100 - finished) / 100), Math.Min(1, length), length),
+            };
             this.left = this.totalSize;
+            this.seedMode = this.left == 0;
             if (this.seedMode)
             {
                 this.currentDownloadRate = 0;
