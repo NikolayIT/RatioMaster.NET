@@ -111,7 +111,13 @@ namespace RatioMaster.Core.Clients
                 if (!versions.Add((profile.Family, profile.Version)))
                 {
                     // A copy of another one with only the name changed: the lists of families and versions tell them apart by it.
-                    profiles[i] = profile with { Version = profile.Name };
+                    var version = profile.Name;
+                    for (var number = 2; !versions.Add((profile.Family, version)); number++)
+                    {
+                        version = $"{profile.Name} ({number})";
+                    }
+
+                    profiles[i] = profile with { Version = version };
                 }
             }
 

@@ -352,15 +352,22 @@ namespace RatioMaster.Core.Tests.Clients
         [Fact]
         public void TwoProfilesOfTheSameVersionAreToldApartByTheirNames()
         {
-            var entry = """
-                "family": "Mine", "version": "1.0", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
+            const string entry = """
+                "family": "Mine", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
                 "peerId": { "prefix": "-XX0000-", "type": "random", "length": 12 }, "headers": ["Host: {host}"], "query": "info_hash={infohash}"
                 """;
-            var catalog = ClientProfileCatalog.Parse($$"""{ "clients": [{ "name": "First", {{entry}} }, { "name": "Second", {{entry}} }] }""");
+            var catalog = ClientProfileCatalog.Parse($$"""
+                { "clients": [
+                    { "name": "First", "version": "1.0", {{entry}} },
+                    { "name": "Second", "version": "1.0", {{entry}} },
+                    { "name": "Third", "version": "Second", {{entry}} },
+                    { "name": "1.0", "version": "1.0", {{entry}} }] }
+                """);
 
-            Assert.Equal(["1.0", "Second"], catalog.VersionsOf("Mine"));
+            Assert.Equal(["1.0", "Second", "Third", "1.0 (2)"], catalog.VersionsOf("Mine"));
             Assert.Equal("First", catalog.Find("Mine", "1.0")?.Name);
             Assert.Equal("Second", catalog.Find("Mine", "Second")?.Name);
+            Assert.Equal("1.0", catalog.Find("Mine", "1.0 (2)")?.Name);
             Assert.Null(catalog.Find("Mine", "2.0"));
         }
 
