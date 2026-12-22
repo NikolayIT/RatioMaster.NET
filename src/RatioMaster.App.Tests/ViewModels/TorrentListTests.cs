@@ -37,6 +37,21 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task ALateChangeOfAnOldRunDoesNotTouchTheNewOne() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await StartAsync(app, "one.iso"))[0];
+
+            // Its last states are posted to this thread, which only gets to them after the new run has begun.
+            await Task.Run(torrent.StopInBackgroundAsync, TestContext.Current.CancellationToken);
+            torrent.Refresh();
+            torrent.Start();
+            Assert.Equal(TorrentSessionState.Starting, torrent.State);
+            await TestApp.WaitUntilAsync(() => torrent.State is not TorrentSessionState.Starting);
+            Assert.Equal(TorrentSessionState.Downloading, torrent.State);
+        });
+
+        [Fact]
         public Task ATorrentWithAUdpTrackerFirstGetsItsHttpTracker() => UiThread.Run(async () =>
         {
             const string http = "https://tracker.example.org/announce";

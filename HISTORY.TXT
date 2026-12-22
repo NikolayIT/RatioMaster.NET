@@ -42,6 +42,7 @@
 - Global: "Stop all and save session" asks where to save first. It stopped all the torrents before that, also when nothing was saved in the end
 - Global: When the settings, a session or a log cannot be saved, because the disk is full or the folder is read-only, a notice says so. The program closed with an error
 - RM: A removed torrent leaves the list at once. It stayed there for up to a minute when its tracker did not answer. The tracker is told in the background, and closing the program waits for that as for the others
+- RM: A torrent that is started again right after it was stopped is no longer shown as stopped while it runs. The last state of the run before could arrive after the new one had begun
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -345,12 +345,23 @@ namespace RatioMaster.App.ViewModels
 
             session.LogEmitted += (_, entry) => this.Log.Enqueue(entry);
             session.TrackerExchangeCompleted += (_, exchange) => this.Tracker.Enqueue(exchange);
+
+            // What an earlier run still had to say must not pass for the state of the one started since.
             session.StateChanged += (_, state) => this.dispatcher.Post(() =>
             {
-                this.State = state;
-                this.StopReason = session.Snapshot.StopReason;
+                if (ReferenceEquals(this.session, session))
+                {
+                    this.State = state;
+                    this.StopReason = session.Snapshot.StopReason;
+                }
             });
-            session.Adjusted += (_, adjustment) => this.dispatcher.Post(() => this.ApplyEngineAdjustment(adjustment));
+            session.Adjusted += (_, adjustment) => this.dispatcher.Post(() =>
+            {
+                if (ReferenceEquals(this.session, session))
+                {
+                    this.ApplyEngineAdjustment(adjustment);
+                }
+            });
 
             this.PeerIdInUse = session.Identity.PeerId;
             this.KeyInUse = session.Identity.Key;
