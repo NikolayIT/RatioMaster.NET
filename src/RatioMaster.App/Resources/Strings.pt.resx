@@ -358,10 +358,10 @@
     <value>Pare o torrent para alterar as definições bloqueadas.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: introduza um valor.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: o mínimo é superior ao máximo.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Reverter</value>
@@ -424,7 +424,7 @@
     <value>máx.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>"+ aleatório" soma à velocidade um valor aleatório entre mín. e máx. (kB/s), que muda a cada segundo.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pausar o envio enquanto o rastreador não indicar nenhum leecher</value>
@@ -433,7 +433,7 @@
     <value>Recomendado. Um rastreador pode detetar envio sem leechers, um dos motivos que podem levar ao banimento de uma conta.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Em cada atualização do rastreador, substituir a velocidade acima por uma aleatória entre os valores mín. e máx. abaixo</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Envio</value>
@@ -463,10 +463,10 @@
     <value>Personalizada</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Um peer ID tem {0} bytes; este tem {1}. Os rastreadores recusam-no.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Deixe um campo em branco para usar o valor do próprio cliente.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Chave</value>
@@ -724,7 +724,7 @@
     <value>Não foi possível adicionar o torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Não foi possível iniciar o torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Não há ficheiros .torrent em {0}.</value>
@@ -784,19 +784,19 @@
     <value>Não foi possível carregar a sessão</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Não foi possível ler as definições</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} O ficheiro ficou guardado com o nome {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Não foi possível guardar</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Algo correu mal</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Os detalhes estão em {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sessão carregada</value>

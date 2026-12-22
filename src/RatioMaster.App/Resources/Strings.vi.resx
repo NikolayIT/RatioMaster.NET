@@ -358,10 +358,10 @@
     <value>Hãy dừng torrent để thay đổi các cài đặt đang bị khóa.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: hãy nhập một giá trị.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: giá trị “từ” lớn hơn giá trị “đến”.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Hoàn tác</value>
@@ -424,7 +424,7 @@
     <value>đến</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ ngẫu nhiên” cộng thêm vào tốc độ một giá trị ngẫu nhiên trong khoảng “từ” – “đến” (kB/s), thay đổi mỗi giây.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Tạm dừng tải lên khi tracker báo không có leecher</value>
@@ -433,7 +433,7 @@
     <value>Nên bật. Tracker có thể nhận ra việc tải lên khi không có leecher, và đó là một trong những lý do có thể khiến tài khoản bị cấm.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Mỗi lần gửi thông báo cập nhật tới tracker, thay tốc độ ở trên bằng một tốc độ ngẫu nhiên trong khoảng “từ” – “đến”</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Tải lên</value>
@@ -463,10 +463,10 @@
     <value>Tùy chỉnh</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Peer ID phải dài {0} byte, nhưng giá trị đã nhập dài {1} byte. Tracker sẽ từ chối peer ID này.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Ô nào để trống sẽ dùng giá trị của chính client.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Khóa</value>
@@ -724,7 +724,7 @@
     <value>Không thể thêm torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Không thể bắt đầu torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Không có tệp .torrent nào trong {0}.</value>
@@ -784,19 +784,19 @@
     <value>Không thể mở phiên</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Không thể đọc cài đặt</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Tệp gốc được giữ lại với tên {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Không thể lưu</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Đã xảy ra sự cố</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Xem chi tiết trong {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Đã mở phiên</value>

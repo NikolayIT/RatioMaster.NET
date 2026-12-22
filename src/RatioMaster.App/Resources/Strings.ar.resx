@@ -362,10 +362,10 @@
     <value>يجب إيقاف التورنت لتغيير الإعدادات المقفلة.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: يُرجى إدخال قيمة.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: الحد الأدنى أكبر من الحد الأقصى.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>تراجع</value>
@@ -428,7 +428,7 @@
     <value>أقصى</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>يضيف الخيار «+ عشوائي» إلى السرعة مقدارًا عشوائيًا بين «أدنى» و«أقصى» (ك.ب/ث)، ويتغير هذا المقدار كل ثانية.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>إيقاف الرفع مؤقتًا ما دام المتتبع لا يُبلغ عن أي مُنزِّلين</value>
@@ -437,7 +437,7 @@
     <value>موصى به. قد يلاحظ المتتبع رفعًا دون وجود مُنزِّلين، وهذا من الأمور التي قد تؤدي إلى حظر الحساب.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>عند كل تحديث للمتتبع، تحل سرعة عشوائية بين «أدنى» و«أقصى» محل السرعة المُدخلة أعلاه</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>الرفع</value>
@@ -467,10 +467,10 @@
     <value>مخصص</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>يجب أن يكون طول معرّف القرين {0} بايت، لكن طول هذا المعرّف هو {1}. سترفضه المتتبعات.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>يمكنك ترك أي حقل فارغًا لاستخدام القيمة الخاصة بالعميل.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>المفتاح</value>
@@ -729,7 +729,7 @@
     <value>تعذّرت إضافة التورنت</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>تعذّر بدء التورنت</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>لا توجد ملفات &#x200E;.torrent في {0}.</value>
@@ -790,19 +790,21 @@
     <value>تعذّر تحميل الجلسة</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>تعذّرت قراءة الإعدادات</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>&#x200E;{0}&#x200E; تم الاحتفاظ بنسخة من الملف باسم «{1}».</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>تعذّر الحفظ</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>حدث خطأ ما</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>&#x200E;{0}&#x200E; توجد التفاصيل في الملف «&#x200E;{1}».</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>تم تحميل الجلسة</value>

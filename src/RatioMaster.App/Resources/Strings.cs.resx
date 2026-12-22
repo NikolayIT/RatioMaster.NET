@@ -358,10 +358,10 @@
     <value>Chcete-li změnit uzamčená nastavení, zastavte torrent.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: zadejte hodnotu.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: minimum je vyšší než maximum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Vrátit zpět</value>
@@ -424,7 +424,7 @@
     <value>max.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>Možnost „+ náhodná hodnota“ přičítá k rychlosti náhodnou hodnotu mezi min. a max. (kB/s), každou sekundu jinou.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pozastavit odesílání, když tracker nehlásí žádné leechery</value>
@@ -433,7 +433,7 @@
     <value>Doporučeno. Tracker si může všimnout odesílání bez leecherů, což je jeden z důvodů, proč může být účet zablokován.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Při každé aktualizaci u trackeru nahradit rychlost zadanou výše náhodnou hodnotou (mezi min. a max.)</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Odesílání</value>
@@ -463,10 +463,10 @@
     <value>Ručně</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Peer ID musí mít {0} bajtů, ale toto má {1}. Trackery ho odmítnou.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Pokud pole necháte prázdné, použije se hodnota emulovaného klienta.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Klíč</value>
@@ -724,7 +724,7 @@
     <value>Torrent nelze přidat</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrent nelze spustit</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Ve složce {0} nejsou žádné soubory .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Relaci nelze načíst</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Nastavení nelze načíst</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Soubor byl zachován pod názvem {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Soubor nelze uložit</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Došlo k neočekávané chybě</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Podrobnosti najdete v souboru {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Relace načtena</value>

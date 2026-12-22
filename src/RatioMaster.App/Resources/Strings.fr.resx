@@ -319,7 +319,7 @@
     <value>Si le ratio leechers/seeders est &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Lorsque le ratio envoi/réception ≥</value>
+    <value>Si le ratio envoi/réception est ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>secondes</value>
@@ -358,10 +358,10 @@
     <value>Arrêtez le torrent pour modifier les paramètres verrouillés.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0} : saisissez une valeur.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0} : le minimum est supérieur au maximum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Rétablir</value>
@@ -424,7 +424,7 @@
     <value>max</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>« + aléatoire » ajoute à la vitesse une valeur aléatoire comprise entre min et max (Ko/s), renouvelée chaque seconde.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Suspendre l’envoi tant que le tracker ne signale aucun leecher</value>
@@ -433,7 +433,7 @@
     <value>Recommandé. Un tracker peut repérer un envoi alors qu’il n’y a aucun leecher, l’un des comportements qui peuvent faire bannir un compte.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>À chaque annonce au tracker, remplacer la vitesse ci-dessus par une vitesse aléatoire comprise entre min et max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Envoi</value>
@@ -463,10 +463,10 @@
     <value>Personnalisée</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Un ID de pair compte {0} octets ; celui-ci en compte {1}. Les trackers le refusent.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Laissez un champ vide pour utiliser la valeur du client émulé.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Clé</value>
@@ -724,7 +724,7 @@
     <value>Impossible d’ajouter le torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Impossible de démarrer le torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Il n’y a aucun fichier .torrent dans {0}.</value>
@@ -784,19 +784,19 @@
     <value>Impossible de charger la session</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Impossible de lire les paramètres</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Le fichier est conservé sous le nom {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Impossible d’enregistrer</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Un problème est survenu</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Les détails se trouvent dans {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Session chargée</value>
@@ -847,7 +847,7 @@
     <value>{0} Go</value>
   </data>
   <data name="SizeTerabytes" xml:space="preserve">
-    <value>{0} To</value>
+    <value>{0} To</value>
   </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} Ko/s</value>

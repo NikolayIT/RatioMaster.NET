@@ -319,7 +319,7 @@
     <value>Jika leecher/seeder &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Ketika rasio unggah/unduh ≥</value>
+    <value>Jika rasio unggah/unduh ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>detik</value>
@@ -358,10 +358,10 @@
     <value>Hentikan torrent untuk mengubah pengaturan yang terkunci.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: masukkan nilai.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: nilai minimum lebih besar daripada nilai maksimum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Kembalikan</value>
@@ -424,7 +424,7 @@
     <value>maks</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ acak” menambahkan nilai acak antara min dan maks (kB/s) ke kecepatan, dengan nilai baru setiap detik.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Jeda unggahan selama pelacak melaporkan tidak ada leecher</value>
@@ -433,7 +433,7 @@
     <value>Disarankan. Pelacak dapat mendeteksi unggahan saat tidak ada leecher, dan itu salah satu hal yang dapat membuat akun diblokir.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Pada setiap pembaruan ke pelacak, ganti kecepatan di atas dengan kecepatan acak antara min dan maks</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Unggah</value>
@@ -463,10 +463,10 @@
     <value>Kustom</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Panjang ID peer harus {0} byte, sedangkan yang ini {1} byte. Pelacak akan menolaknya.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Kotak yang dibiarkan kosong akan menggunakan nilai bawaan klien.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Kunci</value>
@@ -724,7 +724,7 @@
     <value>Tidak dapat menambahkan torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Tidak dapat memulai torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Tidak ada berkas .torrent di {0}.</value>
@@ -784,19 +784,19 @@
     <value>Tidak dapat memuat sesi</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Tidak dapat membaca pengaturan</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Berkas aslinya disimpan sebagai {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Tidak dapat menyimpan</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Terjadi masalah</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detailnya ada di {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sesi dimuat</value>

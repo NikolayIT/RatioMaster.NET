@@ -31,31 +31,31 @@
     <value>Сертификат TLS для {0} не является доверенным: {1} Если вы доверяете этому трекеру, включите «Игнорировать ошибки сертификатов TLS» в настройках торрента.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Не удалось подключиться к {0}:{1} (попыток: {2}): {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Сервер ответил, но не как трекер: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Прокси-сервер отклонил соединение: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Прокси-сервер требует имя пользователя и пароль.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Прокси-сервер не принял имя пользователя и пароль.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Имя пользователя и пароль для SOCKS5 не могут быть длиннее 255 символов.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Похоже, прокси-сервер не использует {0}. Проверьте тип прокси.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Прокси-сервер закрыл соединение, не ответив. Проверьте тип прокси.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>У {0} нет IPv4-адреса, а для прокси типа SOCKS4 он необходим. Прокси-серверы типа SOCKS4a и SOCKS5 находят адрес сами.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Ошибка анонса на {0}: {1}</value>
@@ -106,7 +106,7 @@
     <value>Трекер сообщает об отсутствии личей; отдача приостановлена, пока они не появятся.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Единственный лич, о котором сообщает трекер, — этот торрент; отдача приостановлена, пока не появятся другие.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Отдача возобновлена: {0}.</value>
@@ -136,7 +136,7 @@
     <value>личи/сиды &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>соотношение отдачи/загрузки ≥ {0}</value>
+    <value>соотношение отдано/загружено ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Остановлен: {0}</value>

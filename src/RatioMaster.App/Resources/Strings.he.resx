@@ -323,7 +323,7 @@
     <value>כשיחס עלוקות/זורעים &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>כאשר יחס ההעלאה/הורדה ≥</value>
+    <value>כשיחס העלאה/הורדה ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>שנ'</value>
@@ -362,10 +362,10 @@
     <value>יש לעצור את הטורנט כדי לשנות את ההגדרות הנעולות.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: יש להזין ערך.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: המינימום גבוה מהמקסימום.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>בטל שינויים</value>
@@ -428,7 +428,7 @@
     <value>מקס'</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>"+ אקראי" מוסיף למהירות ערך אקראי בין מינ' למקס' (kB/s), שמתחלף בכל שנייה.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>השהה את ההעלאה כל עוד העוקבן אינו מדווח על עלוקות</value>
@@ -437,7 +437,7 @@
     <value>מומלץ. עוקבן עלול להבחין בהעלאה כשאין עלוקות, וזה אחד הדברים שעלולים לגרום לחסימת חשבון.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>בכל עדכון מול העוקבן, החלף את המהירות שלעיל במהירות אקראית בין מינ' למקס'</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>העלאה</value>
@@ -467,10 +467,10 @@
     <value>מותאם אישית</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>מזהה עמית צריך להיות באורך {0} בתים, אבל אורך המזהה הזה הוא {1}. עוקבנים ידחו אותו.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>אפשר להשאיר שדה ריק כדי להשתמש בערך של הלקוח עצמו.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>מפתח</value>
@@ -729,7 +729,7 @@
     <value>לא ניתן להוסיף את הטורנט</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>לא ניתן להתחיל את הטורנט</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>אין קובצי &#x200E;.torrent בתיקייה {0}.</value>
@@ -790,19 +790,21 @@
     <value>לא ניתן לטעון את הסשן</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>לא ניתן לקרוא את ההגדרות</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>&#x200E;{0}&#x200E; עותק של הקובץ נשמר בשם "{1}".</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>לא ניתן לשמור</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>משהו השתבש</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>&#x200E;{0}&#x200E; הפרטים נמצאים בקובץ "&#x200E;{1}".</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>הסשן נטען</value>

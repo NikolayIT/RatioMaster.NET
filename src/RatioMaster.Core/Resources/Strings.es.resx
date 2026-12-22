@@ -31,31 +31,31 @@
     <value>El certificado TLS de {0} no es de confianza: {1} Active "Ignorar los errores de certificado TLS" en la configuración del torrent si confía en este tracker.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>No se pudo conectar con {0}:{1} tras {2} intentos: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>La respuesta del servidor no es la de un tracker: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>El proxy rechazó la conexión: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>El proxy requiere usuario y contraseña.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>El proxy rechazó el usuario o la contraseña.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Con SOCKS5, el usuario y la contraseña pueden tener como máximo 255 caracteres cada uno.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Parece que el proxy no usa {0}. Compruebe el tipo de proxy.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>El proxy cerró la conexión sin responder. Compruebe el tipo de proxy.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} no tiene dirección IPv4, y un proxy SOCKS4 necesita una. Los proxies SOCKS4a y SOCKS5 buscan la dirección por su cuenta.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Falló el anuncio a {0}: {1}</value>
@@ -106,7 +106,7 @@
     <value>El tracker indica que no hay leechers; subida en pausa hasta que indique alguno.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>El único leecher que indica el tracker es este torrent; subida en pausa hasta que indique otros.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Subida reanudada: {0}.</value>
@@ -136,7 +136,7 @@
     <value>leechers/semillas &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>relación subida/descarga ≥ {0}</value>
+    <value>ratio subida/descarga ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Detenido: {0}</value>

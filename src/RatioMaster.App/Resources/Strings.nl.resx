@@ -295,7 +295,7 @@
     <value>Leechers/seeders &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Upload-/downloadverhouding ≥ {0}</value>
+    <value>Ratio upload/download ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Nooit</value>
@@ -319,7 +319,7 @@
     <value>Als leechers/seeders &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Wanneer de upload-/downloadverhouding ≥</value>
+    <value>Als ratio upload/download ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>seconden</value>
@@ -358,10 +358,10 @@
     <value>Stop de torrent om de vergrendelde instellingen te wijzigen.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: voer een waarde in.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: het minimum is hoger dan het maximum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Terugzetten</value>
@@ -424,7 +424,7 @@
     <value>max.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>"+ willekeurig" verhoogt de snelheid met een willekeurige waarde tussen min. en max. (kB/s), die elke seconde opnieuw wordt gekozen.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Upload pauzeren zolang de tracker geen leechers meldt</value>
@@ -433,7 +433,7 @@
     <value>Aanbevolen. Een tracker kan merken dat er wordt geüpload zonder leechers, en dat is een van de redenen waarom een account geblokkeerd kan worden.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Bij elke trackerupdate de hierboven ingestelde snelheid door een willekeurige snelheid tussen min. en max. vervangen</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -463,10 +463,10 @@
     <value>Aangepast</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Een peer-ID is {0} bytes lang; deze heeft een lengte van {1} en wordt door trackers geweigerd.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Laat een veld leeg om de eigen waarde van de client te gebruiken.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Sleutel</value>
@@ -724,7 +724,7 @@
     <value>Kan torrent niet toevoegen</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Kan torrent niet starten</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Er staan geen .torrent-bestanden in {0}.</value>
@@ -784,19 +784,19 @@
     <value>Kan sessie niet laden</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Kan instellingen niet lezen</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Het bestand blijft bewaard als {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Opslaan mislukt</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Er is iets misgegaan</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Details staan in {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sessie geladen</value>

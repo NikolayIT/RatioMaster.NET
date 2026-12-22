@@ -358,10 +358,10 @@
     <value>Zaustavite torrent da biste promijenili zaključane postavke.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: unesite vrijednost.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: minimum je veći od maksimuma.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Vrati</value>
@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>Mogućnost „+ nasumično“ dodaje brzini nasumičnu vrijednost između min. i maks. (kB/s), svake sekunde drugu.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pauziraj slanje dok tracker ne javlja nijednog leechera</value>
@@ -433,7 +433,7 @@
     <value>Preporučeno. Tracker može primijetiti slanje bez leechera, a to je jedan od razloga zbog kojih račun može biti blokiran.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Pri svakom ažuriranju na trackeru zamijeni gore unesenu brzinu nasumičnom vrijednošću (između min. i maks.)</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Slanje</value>
@@ -463,10 +463,10 @@
     <value>Prilagođeno</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Peer ID mora imati {0} bajtova, a ovaj ih ima {1}. Trackeri će ga odbiti.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Ako polje ostavite prazno, koristit će se vrijednost emuliranog klijenta.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Ključ</value>
@@ -724,7 +724,7 @@
     <value>Dodavanje torrenta nije uspjelo</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Pokretanje torrenta nije uspjelo</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>U mapi {0} nema datoteka .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Učitavanje sesije nije uspjelo</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Učitavanje postavki nije uspjelo</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Datoteka je sačuvana pod nazivom {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Spremanje nije uspjelo</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Došlo je do neočekivane pogreške</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detalji su u datoteci {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sesija je učitana</value>

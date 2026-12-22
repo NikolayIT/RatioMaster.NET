@@ -31,31 +31,31 @@
     <value>Certifikát TLS serveru {0} není důvěryhodný: {1} Pokud tomuto trackeru důvěřujete, zapněte v nastavení torrentu možnost „Ignorovat chyby certifikátů TLS“.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Nelze se připojit k serveru {0}:{1} (počet pokusů: {2}): {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Server neodpověděl jako tracker: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Proxy server odmítl připojení: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Proxy server vyžaduje uživatelské jméno a heslo.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Proxy server nepřijal uživatelské jméno a heslo.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Uživatelské jméno ani heslo pro SOCKS5 nesmí mít více než 255 znaků.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Proxy server zřejmě nepoužívá protokol {0}. Zkontrolujte typ proxy.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Proxy server ukončil připojení bez odpovědi. Zkontrolujte typ proxy.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>Tracker {0} nemá adresu IPv4, kterou proxy server SOCKS4 potřebuje. Proxy servery SOCKS4a a SOCKS5 si adresu trackeru zjistí samy.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Oznámení trackeru {0} selhalo: {1}</value>
@@ -106,7 +106,7 @@
     <value>Tracker nehlásí žádné leechery; odesílání je pozastaveno, dokud nějaké nenahlásí.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Jediným leecherem, kterého tracker hlásí, je tento torrent; odesílání je pozastaveno, dokud tracker nenahlásí další.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Odesílání obnoveno: {0}.</value>

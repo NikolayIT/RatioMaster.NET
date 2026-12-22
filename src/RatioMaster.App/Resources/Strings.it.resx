@@ -295,7 +295,7 @@
     <value>Leecher/seeder &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Rapporto upload/download ≥ {0}</value>
+    <value>Ratio upload/download ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Mai</value>
@@ -319,7 +319,7 @@
     <value>Se leecher/seeder &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Quando il rapporto upload/download ≥</value>
+    <value>Se il ratio upload/download ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>secondi</value>
@@ -358,10 +358,10 @@
     <value>Ferma il torrent per modificare le impostazioni bloccate.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: inserisci un valore.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: il minimo è maggiore del massimo.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Ripristina</value>
@@ -424,7 +424,7 @@
     <value>max</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ casuale” aggiunge alla velocità un valore casuale tra min e max (kB/s), che cambia ogni secondo.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Sospendi l'upload finché il tracker non segnala alcun leecher</value>
@@ -433,7 +433,7 @@
     <value>Consigliato. Un tracker può accorgersi di un upload in assenza di leecher, uno dei comportamenti che possono far bannare un account.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>A ogni annuncio al tracker, sostituisci la velocità qui sopra con una casuale tra min e max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -463,10 +463,10 @@
     <value>Personalizzata</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Un ID peer è lungo {0} byte; questo ne ha {1}. I tracker lo rifiutano.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Lascia vuoto un campo per usare il valore del client emulato.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Chiave</value>
@@ -724,7 +724,7 @@
     <value>Impossibile aggiungere il torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Impossibile avviare il torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Non ci sono file .torrent in {0}.</value>
@@ -784,19 +784,19 @@
     <value>Impossibile caricare la sessione</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Impossibile leggere le impostazioni</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Il file è stato conservato con il nome {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Impossibile salvare</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Si è verificato un problema</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} I dettagli sono in {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sessione caricata</value>

@@ -295,7 +295,7 @@
     <value>Çeken/gönderen &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Yükleme/indirme oranı ≥ {0}</value>
+    <value>Gönderme/indirme oranı ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Hiçbir zaman</value>
@@ -319,7 +319,7 @@
     <value>Çeken/gönderen oranı &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Yükleme/indirme oranı ≥</value>
+    <value>Gönderme/indirme oranı ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>saniye</value>
@@ -358,10 +358,10 @@
     <value>Kilitli ayarları değiştirmek için torrent'i durdurun.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: bir değer girin.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: “en az” değeri “en çok” değerinden büyük.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Geri al</value>
@@ -424,7 +424,7 @@
     <value>en çok</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ rastgele” seçeneği, hıza “en az” ile “en çok” (kB/sn) arasında her saniye değişen rastgele bir miktar ekler.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>İzleyici hiç çeken bildirmediği sürece gönderimi duraklat</value>
@@ -433,7 +433,7 @@
     <value>Önerilir. İzleyici, çeken yokken yapılan gönderimi fark edebilir; bu, bir hesabın yasaklanmasına yol açabilecek şeylerden biridir.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Her izleyici güncellemesinde yukarıdaki hızı “en az” ile “en çok” arasında rastgele bir değerle değiştir</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Gönderme</value>
@@ -463,10 +463,10 @@
     <value>Özel</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Kişi kimliği {0} bayt uzunluğunda olmalıdır; bu kimlik {1} bayt. İzleyiciler bunu reddeder.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>İstemcinin kendi değerini kullanmak için ilgili alanı boş bırakın.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Anahtar</value>
@@ -724,7 +724,7 @@
     <value>Torrent eklenemedi</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrent başlatılamadı</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>{0} klasöründe .torrent dosyası yok.</value>
@@ -784,19 +784,19 @@
     <value>Oturum yüklenemedi</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Ayarlar okunamadı</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Dosya {1} adıyla saklanıyor.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Kaydedilemedi</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Bir sorun oluştu</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Ayrıntılar {1} dosyasında.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Oturum yüklendi</value>

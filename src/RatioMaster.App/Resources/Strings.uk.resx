@@ -295,7 +295,7 @@
     <value>Лічери/сідери &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Співвідношення віддачі/завантаження ≥ {0}</value>
+    <value>Співвідношення відвантажено/завантажено ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Ніколи</value>
@@ -319,7 +319,7 @@
     <value>Коли лічери/сідери &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Коли співвідношення віддачі/завантаження ≥</value>
+    <value>Коли відвантажено/завантажено ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>с</value>
@@ -358,10 +358,10 @@
     <value>Щоб змінити заблоковані налаштування, зупиніть торрент.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: введіть значення.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: мінімальне значення більше за максимальне.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Скасувати зміни</value>
@@ -424,7 +424,7 @@
     <value>до</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>«+ випадкове значення» додає до швидкості випадкове значення між «від» і «до» (КБ/с), яке змінюється щосекунди.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Призупиняти відвантаження, поки трекер повідомляє про відсутність лічерів</value>
@@ -433,7 +433,7 @@
     <value>Рекомендовано. Трекер може помітити відвантаження за відсутності лічерів, а це одна з причин, через які обліковий запис можуть заблокувати.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Під час кожного оновлення трекера замінювати вказану вище швидкість випадковим значенням між «від» і «до»</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Відвантаження</value>
@@ -463,10 +463,10 @@
     <value>Вручну</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Довжина ID піра має становити {0} байтів, а тут — {1}. Трекери такий ID не приймають.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Якщо залишити поле порожнім, буде використано власне значення емульованого клієнта.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Ключ</value>
@@ -724,7 +724,7 @@
     <value>Не вдалося додати торрент</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Не вдалося запустити торрент</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>У теці {0} немає файлів .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Не вдалося завантажити сеанс</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Не вдалося прочитати налаштування</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Файл збережено як {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Не вдалося зберегти файл</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Сталася неочікувана помилка</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Подробиці записано у файл {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Сеанс завантажено</value>

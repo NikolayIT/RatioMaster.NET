@@ -31,31 +31,31 @@
     <value>Chứng chỉ TLS của {0} không được tin cậy: {1} Nếu bạn tin tưởng tracker này, hãy bật “Bỏ qua lỗi chứng chỉ TLS” trong cài đặt torrent.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Không thể kết nối tới {0}:{1} sau {2} lần thử: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Máy chủ trả về phản hồi không phải của tracker: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Proxy đã từ chối kết nối: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Proxy này yêu cầu tên người dùng và mật khẩu.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Proxy không chấp nhận tên người dùng và mật khẩu đã nhập.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Tên người dùng hoặc mật khẩu SOCKS5 không được dài quá 255 ký tự.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Có vẻ proxy này không dùng giao thức {0}. Hãy kiểm tra loại proxy.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Proxy đã đóng kết nối mà không phản hồi. Hãy kiểm tra loại proxy.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} không có địa chỉ IPv4 mà proxy SOCKS4 cần. Proxy SOCKS4a và SOCKS5 thì tự tra cứu địa chỉ.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Gửi thông báo tới {0} thất bại: {1}</value>
@@ -106,7 +106,7 @@
     <value>Tracker báo không có leecher; tạm dừng tải lên cho đến khi tracker báo có leecher.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Leecher duy nhất mà tracker báo có chính là torrent này; tạm dừng tải lên cho đến khi tracker báo có leecher khác.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Đã tiếp tục tải lên: {0}.</value>

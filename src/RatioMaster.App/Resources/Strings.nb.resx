@@ -295,7 +295,7 @@
     <value>Snyltere/delere &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Opplastings-/nedlastingsforhold ≥ {0}</value>
+    <value>Forhold opplastet/nedlastet ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Aldri</value>
@@ -319,7 +319,7 @@
     <value>Når snyltere/delere &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Når opplastings-/nedlastingsforholdet ≥</value>
+    <value>Når forholdet opplastet/nedlastet ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>sekunder</value>
@@ -358,10 +358,10 @@
     <value>Stopp torrenten for å endre de låste innstillingene.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: Angi en verdi.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: Minimumsverdien er høyere enn maksimumsverdien.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Tilbakestill</value>
@@ -424,7 +424,7 @@
     <value>maks</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>«+ tilfeldig» øker hastigheten med en tilfeldig verdi mellom min og maks (kB/s), som velges på nytt hvert sekund.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Sett opplastingen på pause mens sporeren ikke rapporterer noen snyltere</value>
@@ -433,7 +433,7 @@
     <value>Anbefalt. En sporer kan legge merke til opplasting uten snyltere, og det er en av tingene som kan føre til at en konto blir utestengt.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Erstatt hastigheten ovenfor med en tilfeldig hastighet mellom min og maks ved hver oppdatering mot sporeren</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Opplasting</value>
@@ -463,10 +463,10 @@
     <value>Egendefinert</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>En likemanns-ID er {0} byte lang, men denne er på {1} byte og avvises av sporere.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>La et felt stå tomt for å bruke klientens egen verdi.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Nøkkel</value>
@@ -724,7 +724,7 @@
     <value>Kunne ikke legge til torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Kunne ikke starte torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Det finnes ingen .torrent-filer i {0}.</value>
@@ -784,19 +784,19 @@
     <value>Kunne ikke laste inn økt</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Kunne ikke lese innstillingene</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Filen er beholdt som {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Kunne ikke lagre</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Noe gikk galt</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detaljer finnes i {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Økt lastet inn</value>

@@ -31,31 +31,31 @@
     <value>Het TLS-certificaat van {0} wordt niet vertrouwd: {1} Schakel "TLS-certificaatfouten negeren" in bij de instellingen van de torrent als u deze tracker vertrouwt.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Kan na {2} pogingen geen verbinding maken met {0}:{1}: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Het antwoord van de server is niet dat van een tracker: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>De proxy heeft de verbinding geweigerd: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>De proxy vereist een gebruikersnaam en wachtwoord.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>De proxy heeft de gebruikersnaam en het wachtwoord niet geaccepteerd.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Een gebruikersnaam of wachtwoord voor SOCKS5 mag maximaal 255 tekens lang zijn.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>De proxy lijkt geen {0} te gebruiken. Controleer het proxytype.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>De proxy heeft de verbinding verbroken zonder antwoord te geven. Controleer het proxytype.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} heeft geen IPv4-adres, terwijl een SOCKS4-proxy er een nodig heeft. SOCKS4a- en SOCKS5-proxy's zoeken het adres zelf op.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Aankondiging bij {0} mislukt: {1}</value>
@@ -106,7 +106,7 @@
     <value>De tracker meldt geen leechers; upload gepauzeerd totdat er leechers worden gemeld.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>De tracker meldt alleen deze torrent als leecher; upload gepauzeerd totdat er andere leechers worden gemeld.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Upload hervat: {0}.</value>
@@ -136,7 +136,7 @@
     <value>leechers/seeders &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>upload-/downloadverhouding ≥ {0}</value>
+    <value>ratio upload/download ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Gestopt: {0}</value>

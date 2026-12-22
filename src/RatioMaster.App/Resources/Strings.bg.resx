@@ -295,7 +295,7 @@
     <value>Лийчъри/сийдъри &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Съотношение качване/изтегляне ≥ {0}</value>
+    <value>Съотношение качени/свалени ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Никога</value>
@@ -319,7 +319,7 @@
     <value>При лийчъри/сийдъри &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Когато съотношението качване/изтегляне ≥</value>
+    <value>При качени/свалени ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>с</value>
@@ -358,10 +358,10 @@
     <value>Спрете торента, за да промените заключените настройки.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: въведете стойност.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: минималната стойност е по-голяма от максималната.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Отмени промените</value>
@@ -424,7 +424,7 @@
     <value>до</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>„+ случайна стойност“ добавя към скоростта случайна стойност между „от“ и „до“ (КБ/с), която се сменя всяка секунда.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Спирай временно качването, докато тракерът не отчита лийчъри</value>
@@ -433,7 +433,7 @@
     <value>Препоръчва се. Тракерът може да забележи качване при липса на лийчъри, а това е едно от нещата, заради които акаунтът може да бъде блокиран.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>При всяко обновяване на тракера заменяй зададената по-горе скорост със случайна стойност между „от“ и „до“</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Качване</value>
@@ -463,10 +463,10 @@
     <value>Ръчно</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Дължината на ID на пиъра трябва да е {0} байта, а тук е {1}. Тракерите няма да го приемат.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Ако оставите поле празно, ще се използва собствената стойност на емулирания клиент.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Ключ</value>
@@ -724,7 +724,7 @@
     <value>Торентът не можа да бъде добавен</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Торентът не можа да бъде стартиран</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>В {0} няма .torrent файлове.</value>
@@ -784,19 +784,19 @@
     <value>Сесията не можа да бъде заредена</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Настройките не можаха да се прочетат</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Файлът е запазен като {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Файлът не можа да бъде запазен</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Възникна неочаквана грешка</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Подробностите са във файла {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Сесията е заредена</value>

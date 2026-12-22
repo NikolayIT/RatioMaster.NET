@@ -319,7 +319,7 @@
     <value>リーチャー/シーダー &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>アップロード/ダウンロード比が ≥</value>
+    <value>アップロード/ダウンロード比 ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>秒</value>
@@ -358,10 +358,10 @@
     <value>ロックされている設定を変更するには、Torrent を停止してください。</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}：値を入力してください。</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}：最小値が最大値より大きくなっています。</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>元に戻す</value>
@@ -424,7 +424,7 @@
     <value>最大</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>「+ ランダム」は、最小と最大の間のランダムな値 (kB/s) を速度に加算します。値は 1 秒ごとに変わります。</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>トラッカーがリーチャーなしと報告している間はアップロードを一時停止する</value>
@@ -433,7 +433,7 @@
     <value>推奨設定です。リーチャーがいないのにアップロードしていると、トラッカーに気付かれる可能性があります。これはアカウント停止につながる要因の 1 つです。</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>トラッカーの更新ごとに、上記の速度を最小と最大の間のランダムな速度に置き換える</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>アップロード</value>
@@ -463,10 +463,10 @@
     <value>カスタム</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>ピア ID の長さは {0} バイトですが、入力された値は {1} バイトです。このままではトラッカーに拒否されます。</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>項目を空欄にすると、クライアント本来の値が使用されます。</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>キー</value>
@@ -724,7 +724,7 @@
     <value>Torrent を追加できませんでした</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrent を開始できませんでした</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>{0} に .torrent ファイルがありません。</value>
@@ -784,19 +784,19 @@
     <value>セッションを読み込めませんでした</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>設定を読み込めませんでした</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} 元のファイルは「{1}」として保存されています。</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>保存できませんでした</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>問題が発生しました</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} 詳細は {1} に記録されています。</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>セッションを読み込みました</value>

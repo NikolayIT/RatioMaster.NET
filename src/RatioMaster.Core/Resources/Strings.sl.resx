@@ -31,31 +31,31 @@
     <value>Potrdilo TLS strežnika {0} ni zaupanja vredno: {1} Če temu sledilniku zaupate, v nastavitvah torrenta vklopite možnost »Prezri napake potrdil TLS«.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Vzpostavitev povezave s strežnikom {0}:{1} ni uspela (število poskusov: {2}): {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Strežnik ni odgovoril kot sledilnik: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Strežnik proxy je zavrnil povezavo: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Strežnik proxy zahteva uporabniško ime in geslo.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Strežnik proxy ni sprejel uporabniškega imena in gesla.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Uporabniško ime in geslo za SOCKS5 imata lahko največ po 255 znakov.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Kot kaže, strežnik proxy ne uporablja protokola {0}. Preverite vrsto strežnika proxy.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Strežnik proxy je prekinil povezavo brez odgovora. Preverite vrsto strežnika proxy.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>Sledilnik {0} nima naslova IPv4, ki ga potrebuje strežnik proxy SOCKS4. Strežniki proxy SOCKS4a in SOCKS5 naslov sledilnika poiščejo sami.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Obveščanje sledilnika {0} ni uspelo: {1}</value>
@@ -106,7 +106,7 @@
     <value>Sledilnik ne javlja nobene pijavke; pošiljanje je začasno ustavljeno, dokler jih ne javi.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Edina pijavka, ki jo javlja sledilnik, je ta torrent; pošiljanje je začasno ustavljeno, dokler sledilnik ne javi drugih.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Pošiljanje se nadaljuje: {0}.</value>
@@ -136,7 +136,7 @@
     <value>pijavke/sejalci &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>razmerje oddano/preneseno ≥ {0}</value>
+    <value>razmerje poslano/prejeto ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Ustavljen: {0}</value>

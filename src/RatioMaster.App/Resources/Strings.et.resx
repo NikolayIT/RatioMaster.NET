@@ -358,10 +358,10 @@
     <value>Lukustatud sätete muutmiseks peatage torrent.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: sisestage väärtus.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: miinimum on suurem kui maksimum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Ennista</value>
@@ -424,7 +424,7 @@
     <value>maks</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>„+ juhuslik“ lisab kiirusele juhusliku väärtuse vahemikust min–maks (kB/s); väärtus muutub iga sekund.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pane üleslaadimine pausile, kui jälgija ei teata ühestki allalaadijast</value>
@@ -433,7 +433,7 @@
     <value>Soovitatav. Jälgija võib märgata üleslaadimist ilma allalaadijateta ja see on üks asjadest, mille tõttu võidakse konto blokeerida.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Asenda ülalolev kiirus iga jälgija värskenduse korral juhusliku kiirusega vahemikust min–maks</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Üleslaadimine</value>
@@ -463,10 +463,10 @@
     <value>Kohandatud</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Partneri ID pikkus peab olema {0} baiti, aga praegu on see {1}. Jälgijad lükkavad sellise ID tagasi.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Kliendi enda väärtuse kasutamiseks jätke väli tühjaks.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Võti</value>
@@ -724,7 +724,7 @@
     <value>Torrentit ei saanud lisada</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrentit ei saanud käivitada</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Kaustas {0} pole .torrent-faile.</value>
@@ -784,19 +784,19 @@
     <value>Seanssi ei saanud laadida</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Sätteid ei saanud lugeda</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Fail on säilitatud nimega {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Salvestamine ebaõnnestus</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Midagi läks valesti</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Üksikasjad on failis {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Seanss laaditud</value>

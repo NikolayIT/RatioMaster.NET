@@ -31,31 +31,31 @@
     <value>TLS сертификат за {0} није поуздан: {1} Ако верујете овом трекеру, укључите „Занемари грешке TLS сертификата“ у подешавањима торента.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Повезивање са {0}:{1} није успело након {2} покушаја: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Сервер је одговорио, али не као трекер: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Прокси сервер је одбио везу: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Прокси сервер захтева корисничко име и лозинку.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Прокси сервер није прихватио корисничко име и лозинку.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Корисничко име и лозинка за SOCKS5 могу да имају највише по 255 знакова.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Изгледа да прокси сервер не користи {0}. Проверите тип проксија.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Прокси сервер је затворио везу без одговора. Проверите тип проксија.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} нема IPv4 адресу, која је неопходна за прокси типа SOCKS4. Прокси сервери типа SOCKS4a и SOCKS5 сами проналазе адресу.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Најава трекеру {0} није успела: {1}</value>
@@ -106,7 +106,7 @@
     <value>Трекер не пријављује ниједну пијавицу; слање је паузирано док их не пријави.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Трекер пријављује само једну пијавицу, а то је овај торент; слање је паузирано док не пријави друге.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Слање је настављено: {0}.</value>
@@ -136,7 +136,7 @@
     <value>пијавице/сејачи &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>однос отпремања/преузимања ≥ {0}</value>
+    <value>однос послато/преузето ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Заустављено: {0}</value>

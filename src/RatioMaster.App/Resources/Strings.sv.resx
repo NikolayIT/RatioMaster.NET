@@ -295,7 +295,7 @@
     <value>Leechare/seedare &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Uppladdnings-/nedladdningskvot ≥ {0}</value>
+    <value>Kvot uppladdat/nedladdat ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Aldrig</value>
@@ -319,7 +319,7 @@
     <value>När leechare/seedare &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>När uppladdnings-/nedladdningskvoten ≥</value>
+    <value>När kvoten uppladdat/nedladdat ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>sekunder</value>
@@ -358,10 +358,10 @@
     <value>Stoppa torrenten för att ändra de låsta inställningarna.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: ange ett värde.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: minvärdet är högre än maxvärdet.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Återställ</value>
@@ -424,7 +424,7 @@
     <value>max</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>”+ slumpvärde” ökar hastigheten med ett slumpmässigt värde mellan min och max (kB/s), som väljs på nytt varje sekund.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pausa uppladdningen så länge trackern inte rapporterar några leechare</value>
@@ -433,7 +433,7 @@
     <value>Rekommenderas. En tracker kan märka uppladdning utan leechare, vilket är en av de saker som kan leda till att ett konto stängs av.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Ersätt hastigheten ovan med en slumpmässig hastighet mellan min och max vid varje trackeruppdatering</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Uppladdning</value>
@@ -463,10 +463,10 @@
     <value>Anpassat</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Ett peer-ID är {0} byte långt, men det här är på {1} byte och avvisas av trackers.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Lämna ett fält tomt för att använda klientens eget värde.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Nyckel</value>
@@ -724,7 +724,7 @@
     <value>Det gick inte att lägga till torrenten</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Det gick inte att starta torrenten</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Det finns inga .torrent-filer i {0}.</value>
@@ -784,19 +784,19 @@
     <value>Det gick inte att läsa in sessionen</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Det gick inte att läsa inställningarna</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Filen finns kvar som {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Det gick inte att spara</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Något gick fel</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detaljer finns i {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sessionen har lästs in</value>

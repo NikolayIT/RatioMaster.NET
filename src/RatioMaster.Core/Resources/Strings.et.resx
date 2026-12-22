@@ -31,31 +31,31 @@
     <value>Serveri {0} TLS-sertifikaat pole usaldusväärne: {1} Kui usaldate seda jälgijat, lülitage torrenti sätetes sisse „Eira TLS-sertifikaadi vigu“.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Ühenduse loomine aadressiga {0}:{1} ebaõnnestus pärast {2} katset: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Server ei vastanud nii, nagu jälgija peaks: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Puhverserver keeldus ühendusest: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Puhverserver nõuab kasutajanime ja parooli.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Puhverserver ei võtnud kasutajanime ja parooli vastu.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>SOCKS5-puhverserveri kasutajanimi või parool võib olla kuni 255 märki pikk.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Näib, et puhverserver ei kasuta {0}-protokolli. Kontrollige puhverserveri tüüpi.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Puhverserver sulges ühenduse vastust andmata. Kontrollige puhverserveri tüüpi.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>Serveril {0} pole IPv4-aadressi, mida SOCKS4-puhverserver vajab. SOCKS4a- ja SOCKS5-puhverserverid leiavad aadressi ise.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Jälgija {0} teavitamine ebaõnnestus: {1}</value>
@@ -106,7 +106,7 @@
     <value>Jälgija ei teata ühestki allalaadijast; üleslaadimine on pausil, kuni jälgija mõnest teatab.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Ainus allalaadija, kellest jälgija teatab, on see torrent; üleslaadimine on pausil, kuni jälgija ka teistest teatab.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Üleslaadimine jätkub: {0}.</value>

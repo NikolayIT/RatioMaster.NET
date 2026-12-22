@@ -31,31 +31,31 @@
     <value>TLS-sertifikatet til {0} er ikke klarert: {1} Slå på «Ignorer TLS-sertifikatfeil» i torrentinnstillingene hvis du stoler på denne sporeren.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Kunne ikke koble til {0}:{1} etter {2} forsøk: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Tjeneren svarte ikke som en sporer: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Mellomtjeneren avviste tilkoblingen: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Mellomtjeneren krever brukernavn og passord.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Mellomtjeneren godtok ikke brukernavnet og passordet.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Et brukernavn eller passord for SOCKS5 kan inneholde høyst 255 tegn.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Mellomtjeneren ser ikke ut til å bruke {0}. Kontroller mellomtjenertypen.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Mellomtjeneren lukket tilkoblingen uten å svare. Kontroller mellomtjenertypen.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} har ingen IPv4-adresse, men en SOCKS4-mellomtjener trenger en slik. SOCKS4a- og SOCKS5-mellomtjenere slår opp adressen selv.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Annonsering til {0} mislyktes: {1}</value>
@@ -106,7 +106,7 @@
     <value>Sporeren rapporterer ingen snyltere; opplastingen er satt på pause til den rapporterer noen.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Sporeren rapporterer ingen andre snyltere enn denne torrenten; opplastingen er satt på pause til den rapporterer noen.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Opplastingen er gjenopptatt: {0}.</value>
@@ -136,7 +136,7 @@
     <value>snyltere/delere &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>opplastings-/nedlastingsforhold ≥ {0}</value>
+    <value>forhold opplastet/nedlastet ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Stoppet: {0}</value>

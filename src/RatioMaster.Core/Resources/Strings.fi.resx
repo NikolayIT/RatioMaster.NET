@@ -31,31 +31,31 @@
     <value>Palvelimen {0} TLS-varmenne ei ole luotettu: {1} Ota torrentin asetuksissa käyttöön ”Ohita TLS-varmennevirheet”, jos luotat tähän seurantapalvelimeen.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Yhteyttä kohteeseen {0}:{1} ei saatu {2} yrityksen jälkeen: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Palvelin ei vastannut niin kuin seurantapalvelimen pitäisi: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Välityspalvelin kieltäytyi yhteydestä: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Välityspalvelin vaatii käyttäjänimen ja salasanan.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Välityspalvelin ei hyväksynyt käyttäjänimeä ja salasanaa.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>SOCKS5-välityspalvelimen käyttäjänimessä tai salasanassa voi olla enintään 255 merkkiä.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Välityspalvelin ei näytä käyttävän {0}-protokollaa. Tarkista välityspalvelimen tyyppi.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Välityspalvelin sulki yhteyden vastaamatta. Tarkista välityspalvelimen tyyppi.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>Palvelimella {0} ei ole IPv4-osoitetta, jonka SOCKS4-välityspalvelin tarvitsee. SOCKS4a- ja SOCKS5-välityspalvelimet selvittävät osoitteen itse.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Ilmoitus kohteeseen {0} epäonnistui: {1}</value>
@@ -106,7 +106,7 @@
     <value>Seurantapalvelin ei ilmoita lataajia; lähetys on keskeytetty, kunnes lataajia ilmoitetaan.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Ainoa seurantapalvelimen ilmoittama lataaja on tämä torrent; lähetys on keskeytetty, kunnes muita lataajia ilmoitetaan.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Lähetystä jatkettu: {0}.</value>
@@ -136,7 +136,7 @@
     <value>lataajat/jakajat &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>lähetys-/lataussuhde ≥ {0}</value>
+    <value>jakosuhde ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Pysäytetty: {0}</value>

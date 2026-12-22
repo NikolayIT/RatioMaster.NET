@@ -295,7 +295,7 @@
     <value>Lataajat/jakajat &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Lähetys-/lataussuhde ≥ {0}</value>
+    <value>Jakosuhde ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Ei koskaan</value>
@@ -319,7 +319,7 @@
     <value>Kun lataajat/jakajat &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Kun lähetys-/lataussuhde ≥</value>
+    <value>Kun jakosuhde ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>s</value>
@@ -358,10 +358,10 @@
     <value>Pysäytä torrent, jos haluat muuttaa lukittuja asetuksia.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: anna arvo.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: vähimmäisarvo on suurempi kuin enimmäisarvo.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Palauta</value>
@@ -424,7 +424,7 @@
     <value>maks</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>”+ satunnainen” lisää nopeuteen satunnaisen määrän väliltä min–maks (kt/s); määrä vaihtuu joka sekunti.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Keskeytä lähetys, kun seurantapalvelin ei ilmoita yhtään lataajaa</value>
@@ -433,7 +433,7 @@
     <value>Suositeltava. Seurantapalvelin voi havaita lähetyksen silloin, kun lataajia ei ole, ja se on yksi asioista, joiden vuoksi tili voidaan estää.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Korvaa yllä oleva nopeus satunnaisella nopeudella väliltä min–maks aina, kun seurantapalvelimelle ilmoitetaan</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Lähetys</value>
@@ -463,10 +463,10 @@
     <value>Mukautettu</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Vertais-ID:n pituus on {0} tavua, mutta tämän pituus on {1}. Seurantapalvelimet hylkäävät sen.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Jätä kenttä tyhjäksi, jos haluat käyttää asiakasohjelman omaa arvoa.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Avain</value>
@@ -724,7 +724,7 @@
     <value>Torrentin lisääminen epäonnistui</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrentin käynnistäminen epäonnistui</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Kansiossa {0} ei ole .torrent-tiedostoja.</value>
@@ -784,19 +784,19 @@
     <value>Istunnon avaaminen epäonnistui</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Asetusten lukeminen epäonnistui</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Tiedosto on säilytetty nimellä {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Tallentaminen epäonnistui</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Jokin meni vikaan</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Lisätietoja on tiedostossa {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Istunto avattu</value>

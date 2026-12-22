@@ -295,7 +295,7 @@
     <value>Личи/сиды &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Соотношение отдачи/загрузки ≥ {0}</value>
+    <value>Соотношение отдано/загружено ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Никогда</value>
@@ -319,7 +319,7 @@
     <value>Когда личи/сиды &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Когда соотношение отдачи/загрузки ≥</value>
+    <value>Когда отдано/загружено ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>с</value>
@@ -358,10 +358,10 @@
     <value>Чтобы изменить заблокированные настройки, остановите торрент.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: введите значение.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: минимальное значение больше максимального.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Отменить изменения</value>
@@ -424,7 +424,7 @@
     <value>до</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>«+ случайная прибавка» добавляет к скорости случайное значение между «от» и «до» (КБ/с), которое меняется каждую секунду.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Приостанавливать отдачу, пока трекер сообщает об отсутствии личей</value>
@@ -433,7 +433,7 @@
     <value>Рекомендуется. Трекер может заметить отдачу при отсутствии личей, а это одна из причин, по которым аккаунт могут заблокировать.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>При каждом обновлении трекера заменять указанную выше скорость случайным значением между «от» и «до»</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Отдача</value>
@@ -463,10 +463,10 @@
     <value>Вручную</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Длина ID пира должна составлять {0} байт, а здесь — {1}. Трекеры такой ID не принимают.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Если оставить поле пустым, будет использоваться собственное значение эмулируемого клиента.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Ключ</value>
@@ -724,7 +724,7 @@
     <value>Не удалось добавить торрент</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Не удалось запустить торрент</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>В папке {0} нет файлов .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Не удалось загрузить сессию</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Не удалось прочитать настройки</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Файл сохранён как {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Не удалось сохранить файл</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Произошла непредвиденная ошибка</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Подробные сведения записаны в файл {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Сессия загружена</value>

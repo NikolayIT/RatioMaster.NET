@@ -31,31 +31,31 @@
     <value>ใบรับรอง TLS ของ {0} ไม่น่าเชื่อถือ: {1} หากคุณเชื่อถือแทร็กเกอร์นี้ ให้เปิด “ละเว้นข้อผิดพลาดใบรับรอง TLS” ในการตั้งค่าทอร์เรนต์</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>ไม่สามารถเชื่อมต่อกับ {0}:{1} หลังจากพยายาม {2} ครั้ง: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>ข้อมูลตอบกลับจากเซิร์ฟเวอร์ไม่ใช่ของแทร็กเกอร์: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>พร็อกซีปฏิเสธการเชื่อมต่อ: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>พร็อกซีต้องใช้ชื่อผู้ใช้และรหัสผ่าน</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>พร็อกซีไม่ยอมรับชื่อผู้ใช้และรหัสผ่าน</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>ชื่อผู้ใช้หรือรหัสผ่านของ SOCKS5 ยาวได้ไม่เกิน 255 อักขระ</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>ดูเหมือนว่าพร็อกซีไม่ได้ใช้ {0} โปรดตรวจสอบประเภทพร็อกซี</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>พร็อกซีปิดการเชื่อมต่อโดยไม่ตอบกลับ โปรดตรวจสอบประเภทพร็อกซี</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} ไม่มีที่อยู่ IPv4 ซึ่งพร็อกซี SOCKS4 จำเป็นต้องใช้ ส่วนพร็อกซี SOCKS4a และ SOCKS5 จะค้นหาที่อยู่เอง</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>การประกาศไปยัง {0} ล้มเหลว: {1}</value>
@@ -106,7 +106,7 @@
     <value>แทร็กเกอร์รายงานว่าไม่มีลีชเชอร์ จึงหยุดอัปโหลดชั่วคราวจนกว่าจะมีรายงานว่ามีลีชเชอร์</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>ลีชเชอร์รายเดียวที่แทร็กเกอร์รายงานคือทอร์เรนต์นี้ จึงหยุดอัปโหลดชั่วคราวจนกว่าจะมีรายงานว่ามีลีชเชอร์รายอื่น</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>กลับมาอัปโหลดต่อแล้ว: {0}</value>

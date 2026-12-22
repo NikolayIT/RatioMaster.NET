@@ -358,10 +358,10 @@
     <value>Ndalni torrentin për të ndryshuar cilësimet e kyçura.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: vendosni një vlerë.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: minimumi është më i madh se maksimumi.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Rikthe</value>
@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ vlerë e rastësishme” i shton shpejtësisë një sasi të rastësishme midis min. dhe maks. (kB/s), që ndryshon çdo sekondë.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pezullo ngarkimin kur gjurmuesi nuk raporton asnjë shkarkues</value>
@@ -433,7 +433,7 @@
     <value>Rekomandohet. Gjurmuesi mund ta vërejë ngarkimin pa shkarkues, një nga arsyet që mund të çojnë në bllokimin e llogarisë.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Në çdo përditësim te gjurmuesi, zëvendëso shpejtësinë e mësipërme me një të rastësishme midis vlerave min. dhe maks. më poshtë</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Ngarkimi</value>
@@ -463,10 +463,10 @@
     <value>E personalizuar</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>ID-ja e kolegut duhet të ketë {0} bajte; kjo ka {1}. Gjurmuesit e refuzojnë.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Lëreni një fushë bosh për të përdorur vlerën e vetë klientit.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Çelësi</value>
@@ -724,7 +724,7 @@
     <value>Torrenti nuk mund të shtohej</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrenti nuk mund të nisej</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Nuk ka skedarë .torrent në {0}.</value>
@@ -784,19 +784,19 @@
     <value>Seanca nuk mund të hapej</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Cilësimet nuk mund të lexoheshin</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Skedari u ruajt me emrin {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Ruajtja dështoi</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Ndodhi një gabim</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detajet gjenden në {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Seanca u hap</value>

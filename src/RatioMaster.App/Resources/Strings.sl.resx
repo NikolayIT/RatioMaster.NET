@@ -295,7 +295,7 @@
     <value>Pijavke/sejalci &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Razmerje oddano/preneseno ≥ {0}</value>
+    <value>Razmerje poslano/prejeto ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Nikoli</value>
@@ -319,7 +319,7 @@
     <value>Ko je razmerje pijavk in sejalcev &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Ko razmerje oddano/preneseno ≥</value>
+    <value>Ko je razmerje poslano/prejeto ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>s</value>
@@ -358,10 +358,10 @@
     <value>Če želite spremeniti zaklenjene nastavitve, ustavite torrent.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: vnesite vrednost.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: najmanjša vrednost je večja od največje.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Povrni</value>
@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>Možnost »+ naključno« hitrosti prišteva naključno vrednost med min. in maks. (kB/s), vsako sekundo drugačno.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Začasno ustavi pošiljanje, ko sledilnik ne javlja nobene pijavke</value>
@@ -433,7 +433,7 @@
     <value>Priporočeno. Sledilnik lahko opazi pošiljanje brez pijavk, kar je eden od razlogov, zaradi katerih je lahko račun blokiran.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Ob vsaki posodobitvi pri sledilniku nadomesti zgoraj vneseno hitrost z naključno vrednostjo (med min. in maks.)</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Pošiljanje</value>
@@ -463,10 +463,10 @@
     <value>Ročno</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>ID soležnika mora imeti {0} bajtov, ta pa jih ima {1}. Sledilniki ga bodo zavrnili.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Če pustite polje prazno, se uporabi vrednost emuliranega odjemalca.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Ključ</value>
@@ -724,7 +724,7 @@
     <value>Torrenta ni bilo mogoče dodati</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrenta ni bilo mogoče zagnati</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>V mapi {0} ni datotek .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Seje ni bilo mogoče naložiti</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Nastavitev ni bilo mogoče prebrati</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Datoteka je ohranjena pod imenom {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Datoteke ni bilo mogoče shraniti</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Prišlo je do nepričakovane napake</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Podrobnosti so v datoteki {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Seja naložena</value>

@@ -295,7 +295,7 @@
     <value>Leecher/Seeder &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Upload-/Download-Verhältnis ≥ {0}</value>
+    <value>Verhältnis Upload/Download ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Nie</value>
@@ -319,7 +319,7 @@
     <value>Wenn Leecher/Seeder &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Wenn das Upload-/Download-Verhältnis ≥</value>
+    <value>Wenn Verhältnis Upload/Download ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>Sekunden</value>
@@ -358,10 +358,10 @@
     <value>Stoppen Sie den Torrent, um die gesperrten Einstellungen zu ändern.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: Geben Sie einen Wert ein.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: Das Minimum ist größer als das Maximum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Verwerfen</value>
@@ -424,7 +424,7 @@
     <value>max.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>„+ Zufallswert“ erhöht die Geschwindigkeit um einen zufälligen Wert zwischen min. und max. (kB/s), der jede Sekunde neu gewählt wird.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Upload pausieren, solange der Tracker keine Leecher meldet</value>
@@ -433,7 +433,7 @@
     <value>Empfohlen. Ein Tracker kann Uploads ohne Leecher bemerken; das ist einer der Gründe, aus denen ein Konto gesperrt werden kann.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Bei jedem Tracker-Update die oben eingestellte Geschwindigkeit durch eine zufällige zwischen min. und max. ersetzen</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -463,10 +463,10 @@
     <value>Benutzerdefiniert</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Eine Peer-ID ist {0} Byte lang; diese hat {1} Byte und wird von Trackern abgelehnt.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Lassen Sie ein Feld leer, um den eigenen Wert des Clients zu verwenden.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Schlüssel</value>
@@ -724,7 +724,7 @@
     <value>Torrent konnte nicht hinzugefügt werden</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrent konnte nicht gestartet werden</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>In {0} gibt es keine .torrent-Dateien.</value>
@@ -784,19 +784,19 @@
     <value>Sitzung konnte nicht geladen werden</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Einstellungen konnten nicht gelesen werden</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Die Datei bleibt als {1} erhalten.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Speichern fehlgeschlagen</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Es ist ein Problem aufgetreten</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Details stehen in {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sitzung geladen</value>

@@ -31,31 +31,31 @@
     <value>Serverio {0} TLS sertifikatas nėra patikimas: {1} Jei pasitikite šiuo sekliu, torento nustatymuose įjunkite „Nepaisyti TLS sertifikatų klaidų“.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Nepavyko prisijungti prie {0}:{1} (bandymų: {2}): {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Serveris atsakė ne kaip seklys: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Įgaliotasis serveris atmetė ryšį: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Įgaliotasis serveris reikalauja naudotojo vardo ir slaptažodžio.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Įgaliotasis serveris nepriėmė naudotojo vardo ir slaptažodžio.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>SOCKS5 naudotojo vardą arba slaptažodį gali sudaryti ne daugiau kaip 255 simboliai.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Atrodo, kad įgaliotasis serveris nenaudoja {0} protokolo. Patikrinkite įgaliotojo serverio tipą.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Įgaliotasis serveris nutraukė ryšį neatsakęs. Patikrinkite įgaliotojo serverio tipą.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>Serveris {0} neturi IPv4 adreso, kurio reikia SOCKS4 įgaliotajam serveriui. SOCKS4a ir SOCKS5 įgaliotieji serveriai adresą suranda patys.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Nepavyko pranešti sekliui {0}: {1}</value>
@@ -106,7 +106,7 @@
     <value>Seklys nepraneša apie jokius siuntėjus; išsiuntimas pristabdytas, kol jis praneš apie bent vieną.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Vienintelis siuntėjas, apie kurį praneša seklys, yra šis torentas; išsiuntimas pristabdytas, kol seklys praneš apie kitus.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Išsiuntimas tęsiamas: {0}.</value>
@@ -136,7 +136,7 @@
     <value>siuntėjai/skleidėjai &lt; {0}</value>
   </data>
   <data name="StopReasonUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>įkėlimo / atsisiuntimo santykis ≥ {0}</value>
+    <value>išsiuntimo/atsiuntimo santykis ≥ {0}</value>
   </data>
   <data name="LogStopped" xml:space="preserve">
     <value>Sustabdytas: {0}</value>

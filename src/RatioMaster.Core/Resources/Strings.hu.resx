@@ -31,31 +31,31 @@
     <value>A(z) {0} kiszolgáló TLS-tanúsítványa nem megbízható: {1} Ha megbízik ebben a trackerben, kapcsolja be a „TLS-tanúsítványhibák figyelmen kívül hagyása” beállítást a torrent beállításaiban.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Nem sikerült csatlakozni ehhez: {0}:{1} ({2} próbálkozás után): {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>A kiszolgáló nem trackerként válaszolt: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>A proxy elutasította a kapcsolatot: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>A proxyhoz felhasználónév és jelszó szükséges.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>A proxy nem fogadta el a felhasználónevet és a jelszót.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>A SOCKS5-proxy felhasználóneve és jelszava egyenként legfeljebb 255 karakterből állhat.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Úgy tűnik, hogy a proxy nem a {0}-protokollt használja. Ellenőrizze a proxy típusát.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>A proxy válasz nélkül bontotta a kapcsolatot. Ellenőrizze a proxy típusát.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>A(z) {0} kiszolgálónak nincs IPv4-címe, pedig a SOCKS4-proxyhoz az szükséges. A SOCKS4a- és SOCKS5-proxyk maguk derítik ki a címet.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>A bejelentés sikertelen ({0}): {1}</value>
@@ -106,7 +106,7 @@
     <value>A tracker nem jelent leechert; a feltöltés szünetel, amíg nem jelent legalább egyet.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>A tracker által jelentett egyetlen leecher ez a torrent; a feltöltés szünetel, amíg a tracker nem jelent másikat.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Feltöltés folytatva: {0}.</value>

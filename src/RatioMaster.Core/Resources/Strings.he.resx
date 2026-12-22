@@ -32,31 +32,34 @@
     <value>תעודת ה-TLS של {0} אינה מהימנה: {1} אם העוקבן הזה מהימן בעיניך, יש להפעיל את "התעלם משגיאות בתעודות TLS" בהגדרות הטורנט.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>לא ניתן להתחבר אל {0}:{1} (מספר ניסיונות: {2}): {3}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>תגובת השרת אינה תגובה של עוקבן: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>הפרוקסי דחה את החיבור: {0}&#x200E;</value>
+    <comment>Contains left-to-right marks (U+200E, written &amp;#x200E;) that keep the dot of .torrent, the full stop of a message of the system and the first slash of a path in place in right-to-left text.</comment>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>הפרוקסי דורש שם משתמש וסיסמה.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>הפרוקסי דחה את שם המשתמש והסיסמה.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>האורך המרבי של שם משתמש או סיסמה ב-SOCKS5 הוא 255 תווים.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>נראה שהפרוקסי אינו משתמש ב-{0}. יש לבדוק את סוג הפרוקסי.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>הפרוקסי סגר את החיבור בלי להשיב. יש לבדוק את סוג הפרוקסי.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>לעוקבן {0} אין כתובת IPv4, ופרוקסי SOCKS4 זקוק לכתובת כזו. פרוקסי מסוג SOCKS4a או SOCKS5 מאתר את הכתובת בעצמו.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>ההכרזה אל {0} נכשלה: {1}</value>
@@ -107,7 +110,7 @@
     <value>העוקבן אינו מדווח על עלוקות; ההעלאה מושהית עד שידווח על כאלה.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>העלוקה היחידה שהעוקבן מדווח עליה היא הטורנט הזה; ההעלאה מושהית עד שידווח על עלוקות אחרות.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>ההעלאה חודשה: {0}.</value>

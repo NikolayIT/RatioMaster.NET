@@ -358,10 +358,10 @@
     <value>A zárolt beállítások módosításához állítsa le a torrentet.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: adjon meg egy értéket.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: a minimum nagyobb a maximumnál.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Visszaállítás</value>
@@ -424,7 +424,7 @@
     <value>max.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>A „+ véletlenszerű” egy min. és max. közötti véletlenszerű értéket (kB/s) ad hozzá a sebességhez; az érték másodpercenként változik.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>A feltöltés szüneteltetése, amíg a tracker nem jelent leechert</value>
@@ -433,7 +433,7 @@
     <value>Ajánlott. A tracker észreveheti a leecherek nélküli feltöltést, ami az egyik oka lehet a fiók kitiltásának.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>A fenti sebesség lecserélése minden trackerfrissítéskor egy min. és max. közötti véletlenszerű sebességre</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Feltöltés</value>
@@ -463,10 +463,10 @@
     <value>Egyéni</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>A peer ID hossza {0} bájt, ezé viszont {1}. A trackerek az ilyet elutasítják.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>A kliens saját értékének használatához hagyja üresen az adott mezőt.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Kulcs</value>
@@ -724,7 +724,7 @@
     <value>Nem sikerült hozzáadni a torrentet</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Nem sikerült elindítani a torrentet</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>A(z) {0} mappában nincs .torrent fájl.</value>
@@ -784,19 +784,19 @@
     <value>Nem sikerült betölteni a munkamenetet</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Nem sikerült beolvasni a beállításokat</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} A fájl {1} néven megmaradt.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Nem sikerült a mentés</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Hiba történt</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} A részletek itt találhatók: {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Munkamenet betöltve</value>

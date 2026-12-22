@@ -358,10 +358,10 @@
     <value>Stop torrenten for at ændre de låste indstillinger.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: Angiv en værdi.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: Minimum er højere end maksimum.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Fortryd</value>
@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>»+ tilfældigt tillæg« øger hastigheden med en tilfældig værdi mellem min. og maks. (kB/s), der vælges på ny hvert sekund.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Sæt upload på pause, så længe trackeren ikke melder om leechere</value>
@@ -433,7 +433,7 @@
     <value>Anbefales. En tracker kan opdage upload uden leechere, og det er en af de ting, der kan få en konto spærret.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Erstat hastigheden ovenfor med en tilfældig hastighed mellem min. og maks. ved hver trackeropdatering</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -463,10 +463,10 @@
     <value>Brugerdefineret</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Et peer-ID er {0} byte langt, men dette er på {1} byte og afvises af trackere.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Lad et felt stå tomt for at bruge klientens egen værdi.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Nøgle</value>
@@ -724,7 +724,7 @@
     <value>Torrenten kunne ikke tilføjes</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Torrenten kunne ikke startes</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>Der er ingen .torrent-filer i {0}.</value>
@@ -784,19 +784,19 @@
     <value>Sessionen kunne ikke indlæses</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Indstillingerne kunne ikke læses</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Filen er bevaret som {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Kunne ikke gemme</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Noget gik galt</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Detaljer findes i {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Session indlæst</value>

@@ -295,7 +295,7 @@
     <value>Пијавице/сејачи &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Однос отпремања/преузимања ≥ {0}</value>
+    <value>Однос послато/преузето ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Никад</value>
@@ -319,7 +319,7 @@
     <value>Кад је однос пијавица/сејача &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Када је однос отпремања/преузимања ≥</value>
+    <value>Кад је однос послато/преузето ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>с</value>
@@ -358,10 +358,10 @@
     <value>Зауставите торент да бисте променили закључана подешавања.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: унесите вредност.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: минимум је већи од максимума.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Врати</value>
@@ -424,7 +424,7 @@
     <value>макс.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>„+ насумично“ додаје брзини насумичну вредност између „мин.“ и „макс.“ (КБ/с), која се мења сваке секунде.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Паузирај слање док трекер не пријављује ниједну пијавицу</value>
@@ -433,7 +433,7 @@
     <value>Препоручено. Трекер може да примети слање без пијавица, а то је један од разлога због којих налог може бити блокиран.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>При сваком ажурирању на трекеру замени горе задату брзину насумичном вредношћу између „мин.“ и „макс.“</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Слање</value>
@@ -463,10 +463,10 @@
     <value>Прилагођено</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>ИД парњака мора да има {0} бајтова, а овај има {1}. Трекери га неће прихватити.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Ако оставите поље празно, користиће се сопствена вредност емулираног клијента.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Кључ</value>
@@ -724,7 +724,7 @@
     <value>Додавање торента није успело</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Покретање торента није успело</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>У фасцикли {0} нема .torrent датотека.</value>
@@ -784,19 +784,19 @@
     <value>Учитавање сесије није успело</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Читање подешавања није успело</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Датотека је сачувана као {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Чување датотеке није успело</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Дошло је до неочекиване грешке</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Детаљи су у датотеци {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Сесија је учитана</value>

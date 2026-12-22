@@ -358,10 +358,10 @@
     <value>लॉक की गई सेटिंग्स बदलने के लिए टोरेंट रोकें।</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: कोई मान दर्ज करें।</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: न्यूनतम मान अधिकतम मान से बड़ा है।</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>पूर्ववत करें</value>
@@ -424,7 +424,7 @@
     <value>अधिकतम</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ रैंडम” गति में न्यूनतम और अधिकतम (kB/s) के बीच का एक रैंडम मान जोड़ता है, जो हर सेकंड बदलता है।</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>जब तक ट्रैकर कोई लीचर न बताए, अपलोड रोके रखें</value>
@@ -433,7 +433,7 @@
     <value>अनुशंसित। ट्रैकर बिना लीचर वाले अपलोड को पकड़ सकता है, और यह उन बातों में से एक है जिनसे खाता बैन हो सकता है।</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>हर ट्रैकर अपडेट पर ऊपर दी गई गति को न्यूनतम और अधिकतम के बीच की रैंडम गति से बदलें</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>अपलोड</value>
@@ -463,10 +463,10 @@
     <value>कस्टम</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>पीयर आईडी {0} बाइट की होनी चाहिए, लेकिन यह {1} बाइट की है। ट्रैकर इसे अस्वीकार कर देंगे।</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>क्लाइंट के अपने मान का उपयोग करने के लिए संबंधित फ़ील्ड खाली छोड़ें।</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>कुंजी</value>
@@ -724,7 +724,7 @@
     <value>टोरेंट नहीं जोड़ा जा सका</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>टोरेंट शुरू नहीं हो सका</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>{0} में कोई .torrent फ़ाइल नहीं है।</value>
@@ -784,19 +784,19 @@
     <value>सत्र लोड नहीं हो सका</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>सेटिंग्स पढ़ी नहीं जा सकीं</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} फ़ाइल की एक कॉपी {1} नाम से रखी गई है।</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>सहेजा नहीं जा सका</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>कुछ गड़बड़ हो गई</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} विवरण {1} फ़ाइल में है।</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>सत्र लोड किया गया</value>

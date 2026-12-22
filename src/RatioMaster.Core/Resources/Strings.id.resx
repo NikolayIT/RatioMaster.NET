@@ -31,31 +31,31 @@
     <value>Sertifikat TLS milik {0} tidak tepercaya: {1} Jika Anda memercayai pelacak ini, aktifkan “Abaikan galat sertifikat TLS” di pengaturan torrent.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>Tidak dapat terhubung ke {0}:{1} setelah {2} kali percobaan: {3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>Respons server bukan respons pelacak: {0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>Proksi menolak koneksi: {0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>Proksi ini memerlukan nama pengguna dan kata sandi.</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>Proksi menolak nama pengguna dan kata sandi yang dimasukkan.</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>Nama pengguna dan kata sandi SOCKS5 masing-masing maksimal 255 karakter.</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>Proksi ini tampaknya tidak menggunakan {0}. Periksa jenis proksi.</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>Proksi menutup koneksi tanpa memberikan respons. Periksa jenis proksi.</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} tidak memiliki alamat IPv4, padahal proksi SOCKS4 memerlukannya. Proksi SOCKS4a dan SOCKS5 mencari sendiri alamatnya.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Gagal mengumumkan ke {0}: {1}</value>
@@ -106,7 +106,7 @@
     <value>Pelacak melaporkan tidak ada leecher; unggahan dijeda sampai pelacak melaporkan adanya leecher.</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Satu-satunya leecher yang dilaporkan pelacak adalah torrent ini; unggahan dijeda sampai pelacak melaporkan adanya leecher lain.</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Unggahan dilanjutkan: {0}.</value>

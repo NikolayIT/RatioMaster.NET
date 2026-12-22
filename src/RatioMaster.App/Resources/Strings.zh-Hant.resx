@@ -319,7 +319,7 @@
     <value>下載者/做種者 &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>當上傳/下載比率 ≥</value>
+    <value>上傳/下載比率 ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>秒</value>
@@ -358,10 +358,10 @@
     <value>若要變更已鎖定的設定，請先停止此 Torrent。</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}：請輸入值。</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}：最小值不可大於最大值。</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>還原</value>
@@ -424,7 +424,7 @@
     <value>最大</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>「+ 隨機」會在速度上加一個介於「最小」與「最大」之間的隨機值 (kB/s)，該值每秒變動一次。</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>當追蹤器顯示沒有下載者時暫停上傳</value>
@@ -433,7 +433,7 @@
     <value>建議開啟。在沒有下載者的情況下仍有上傳，可能會被追蹤器察覺，這是可能導致帳號遭停權的原因之一。</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>每次向追蹤器回報時，將上方的速度取代為介於「最小」與「最大」之間的隨機速度</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>上傳</value>
@@ -463,10 +463,10 @@
     <value>自訂</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>對等節點 ID 的長度應為 {0} 個位元組，目前為 {1} 個位元組。追蹤器會拒絕此 ID。</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>留空則使用用戶端本身的值。</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>金鑰</value>
@@ -724,7 +724,7 @@
     <value>無法新增 Torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>無法啟動 Torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>{0} 中沒有 .torrent 檔案。</value>
@@ -784,19 +784,19 @@
     <value>無法載入工作階段</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>無法讀取設定</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} 原始檔案已備份為「{1}」。</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>無法儲存</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>發生問題</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} 詳細資料已記錄在 {1} 中。</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>工作階段已載入</value>

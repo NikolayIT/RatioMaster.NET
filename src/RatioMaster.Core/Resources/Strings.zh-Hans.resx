@@ -31,31 +31,31 @@
     <value>{0} 的 TLS 证书不受信任：{1} 如果您信任此 Tracker，请在 Torrent 设置中启用“忽略 https Tracker 的 TLS 证书错误”。</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <value>尝试 {2} 次后仍无法连接到 {0}:{1}：{3}</value>
   </data>
   <data name="TrackerNotATracker" xml:space="preserve">
-    <value>The server did not answer like a tracker: {0}</value>
+    <value>服务器返回的不是 Tracker 响应：{0}</value>
   </data>
   <data name="ProxyRefused" xml:space="preserve">
-    <value>The proxy refused the connection: {0}</value>
+    <value>代理拒绝了连接：{0}</value>
   </data>
   <data name="ProxySignInRequired" xml:space="preserve">
-    <value>The proxy requires a user name and password.</value>
+    <value>此代理需要用户名和密码。</value>
   </data>
   <data name="ProxySignInRefused" xml:space="preserve">
-    <value>The proxy did not accept the user name and password.</value>
+    <value>代理不接受所填的用户名和密码。</value>
   </data>
   <data name="ProxySignInTooLong" xml:space="preserve">
-    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <value>SOCKS5 用户名和密码均不能超过 255 个字符。</value>
   </data>
   <data name="ProxyWrongAnswer" xml:space="preserve">
-    <value>The proxy does not seem to use {0}. Check the proxy type.</value>
+    <value>此代理似乎不是 {0} 代理。请检查代理类型。</value>
   </data>
   <data name="ProxyClosedConnection" xml:space="preserve">
-    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <value>代理未作任何响应就关闭了连接。请检查代理类型。</value>
   </data>
   <data name="ProxyNoIpv4Address" xml:space="preserve">
-    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <value>{0} 没有 SOCKS4 代理所需的 IPv4 地址。SOCKS4a 和 SOCKS5 代理则会自行解析地址。</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>向 {0} 汇报失败：{1}</value>
@@ -106,7 +106,7 @@
     <value>Tracker 显示没有下载者；上传已暂停，直到 Tracker 显示有下载者为止。</value>
   </data>
   <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
-    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <value>Tracker 显示的唯一下载者就是此 Torrent；上传已暂停，直到 Tracker 显示有其他下载者为止。</value>
   </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>上传已恢复：{0}。</value>

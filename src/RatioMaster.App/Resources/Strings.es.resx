@@ -295,7 +295,7 @@
     <value>Leechers/semillas &lt; {0}</value>
   </data>
   <data name="StopSummaryUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Relación subida/descarga ≥ {0}</value>
+    <value>Ratio subida/descarga ≥ {0}</value>
   </data>
   <data name="StopTypeNever" xml:space="preserve">
     <value>Nunca</value>
@@ -319,7 +319,7 @@
     <value>Cuando leechers/semillas &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>Cuando la relación subida/descarga ≥</value>
+    <value>Cuando el ratio subida/descarga ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>segundos</value>
@@ -358,10 +358,10 @@
     <value>Detenga el torrent para cambiar las opciones bloqueadas.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: introduzca un valor.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: el mínimo es mayor que el máximo.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Revertir</value>
@@ -424,7 +424,7 @@
     <value>máx.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>"+ aleatorio" suma a la velocidad una cantidad aleatoria entre mín. y máx. (kB/s), que cambia cada segundo.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pausar la subida mientras el tracker indique que no hay leechers</value>
@@ -433,7 +433,7 @@
     <value>Recomendado. Un tracker puede detectar una subida sin leechers, y ese es uno de los motivos por los que se banean cuentas.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>En cada actualización del tracker, usar una velocidad aleatoria entre mín. y máx. en lugar de la indicada arriba</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Subida</value>
@@ -463,10 +463,10 @@
     <value>Personalizada</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Un peer ID tiene {0} bytes; este tiene {1}. Los trackers lo rechazan.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Deje un campo vacío para usar el valor del cliente emulado.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Clave</value>
@@ -724,7 +724,7 @@
     <value>No se pudo agregar el torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>No se pudo iniciar el torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>No hay archivos .torrent en {0}.</value>
@@ -784,19 +784,19 @@
     <value>No se pudo cargar la sesión</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>No se pudo leer la configuración</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} El archivo se conserva con el nombre {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>No se pudo guardar</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Se produjo un problema</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Los detalles están en {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Sesión cargada</value>

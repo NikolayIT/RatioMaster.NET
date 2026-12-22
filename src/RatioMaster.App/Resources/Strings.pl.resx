@@ -358,10 +358,10 @@
     <value>Zatrzymaj torrent, aby zmienić zablokowane ustawienia.</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}: wprowadź wartość.</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}: wartość minimalna jest większa niż maksymalna.</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Przywróć</value>
@@ -424,7 +424,7 @@
     <value>maks.</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>Opcja „+ losowo” dodaje do prędkości losową wartość między min. a maks. (kB/s), co sekundę inną.</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Wstrzymuj wysyłanie, gdy tracker nie zgłasza żadnych pijawek</value>
@@ -433,7 +433,7 @@
     <value>Zalecane. Tracker może zauważyć wysyłanie przy braku pijawek, co jest jednym z możliwych powodów zablokowania konta.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>Przy każdej aktualizacji w trackerze zastępuj prędkość podaną wyżej losową wartością (między min. a maks.)</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Wysyłanie</value>
@@ -463,10 +463,10 @@
     <value>Ręcznie</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Peer ID musi mieć {0} bajtów, a ten ma {1}. Trackery go odrzucą.</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>Pozostaw pole puste, aby użyć wartości właściwej dla emulowanego klienta.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Klucz</value>
@@ -724,7 +724,7 @@
     <value>Nie można dodać torrenta</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>Nie można uruchomić torrenta</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>W folderze {0} nie ma plików .torrent.</value>
@@ -784,19 +784,19 @@
     <value>Nie można wczytać sesji</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>Nie można odczytać ustawień</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} Plik zachowano pod nazwą {1}.</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>Nie można zapisać pliku</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>Wystąpił nieoczekiwany błąd</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} Szczegóły zapisano w pliku {1}.</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Wczytano sesję</value>

@@ -319,7 +319,7 @@
     <value>下载者/做种者 &lt;</value>
   </data>
   <data name="StopTypeUploadDownloadRatioAtLeast" xml:space="preserve">
-    <value>当上传/下载比率 ≥</value>
+    <value>上传/下载比率 ≥</value>
   </data>
   <data name="UnitSeconds" xml:space="preserve">
     <value>秒</value>
@@ -358,10 +358,10 @@
     <value>要更改已锁定的设置，请先停止该 Torrent。</value>
   </data>
   <data name="ValidationMissing" xml:space="preserve">
-    <value>{0}: enter a value.</value>
+    <value>{0}：请输入一个值。</value>
   </data>
   <data name="ValidationRange" xml:space="preserve">
-    <value>{0}: the minimum is higher than the maximum.</value>
+    <value>{0}：最小值不能大于最大值。</value>
   </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>还原</value>
@@ -424,7 +424,7 @@
     <value>最大</value>
   </data>
   <data name="RandomExtraHint" xml:space="preserve">
-    <value>"+ random" adds a random amount between min and max (kB/s) to the speed, a new one every second.</value>
+    <value>“+ 随机”会在速度上加一个介于“最小”和“最大”之间的随机值 (kB/s)，该值每秒变化一次。</value>
   </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>当 Tracker 显示没有下载者时暂停上传</value>
@@ -433,7 +433,7 @@
     <value>建议开启。在没有下载者的情况下仍有上传，可能会被 Tracker 察觉，这是可能导致账号被封禁的原因之一。</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <value>每次向 Tracker 汇报时，将上面的速度替换为介于“最小”和“最大”之间的随机速度</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>上传</value>
@@ -463,10 +463,10 @@
     <value>自定义</value>
   </data>
   <data name="PeerIdLengthWarning" xml:space="preserve">
-    <value>A peer ID is {0} bytes long; this one is {1}. Trackers refuse it.</value>
+    <value>Peer ID 的长度应为 {0} 字节，当前为 {1} 字节。Tracker 会拒绝此 Peer ID。</value>
   </data>
   <data name="IdentityCustomHint" xml:space="preserve">
-    <value>Leave a box empty to use the client's own value.</value>
+    <value>留空则使用客户端自身的值。</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>密钥</value>
@@ -724,7 +724,7 @@
     <value>无法添加 Torrent</value>
   </data>
   <data name="CouldNotStartTorrent" xml:space="preserve">
-    <value>Could not start torrent</value>
+    <value>无法启动 Torrent</value>
   </data>
   <data name="NoTorrentsInFolder" xml:space="preserve">
     <value>{0} 中没有 .torrent 文件。</value>
@@ -784,19 +784,19 @@
     <value>无法加载会话</value>
   </data>
   <data name="CouldNotReadSettings" xml:space="preserve">
-    <value>Could not read the settings</value>
+    <value>无法读取设置</value>
   </data>
   <data name="UnreadableFileKept" xml:space="preserve">
-    <value>{0} The file is kept as {1}.</value>
+    <value>{0} 原文件已备份为“{1}”。</value>
   </data>
   <data name="CouldNotSave" xml:space="preserve">
-    <value>Could not save</value>
+    <value>无法保存</value>
   </data>
   <data name="UnexpectedProblem" xml:space="preserve">
-    <value>Something went wrong</value>
+    <value>出现问题</value>
   </data>
   <data name="UnexpectedProblemDetails" xml:space="preserve">
-    <value>{0} Details are in {1}.</value>
+    <value>{0} 详细信息已记录在 {1} 中。</value>
   </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>会话已加载</value>
