@@ -33,9 +33,9 @@ namespace RatioMaster.Core.Sessions
             _ => ProxyType.None,
         };
 
-        /// <summary>Parses a number written with either a dot or a comma decimal separator.</summary>
+        /// <summary>Parses a number written with either a dot or a comma decimal separator. "NaN" is none: it cannot be saved again.</summary>
         public static double ParseDouble(string? text, double fallback) =>
-            double.TryParse((text ?? string.Empty).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            double.TryParse((text ?? string.Empty).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
                 ? value
                 : fallback;
 

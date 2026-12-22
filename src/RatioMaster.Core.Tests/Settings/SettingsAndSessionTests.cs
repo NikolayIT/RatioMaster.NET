@@ -249,6 +249,17 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.Equal("hunter2", s.Proxy.Password);
         }
 
+        /// <summary>JSON has no such numbers, so the session could not be saved any more, and neither could the torrents next to it.</summary>
+        [Fact]
+        public void ANumberThatIsNoneIsLeftOutOfAnOldSession()
+        {
+            var session = SessionFile.Parse("<main><RatioMaster><Finished>NaN</Finished><StopType>When uploaded ></StopType><StopValue>Infinity</StopValue></RatioMaster></main>");
+
+            var settings = Assert.Single(SessionFile.Parse(SessionFile.Serialize(session)).Torrents).Settings;
+            Assert.Equal(0, settings.FinishedPercent);
+            Assert.Equal(new StopCondition { Type = StopConditionType.UploadedAboveMb, Value = 0 }, settings.Stop);
+        }
+
         [Fact]
         public void LegacyXmlWithMissingElementsFallsBackToDefaults()
         {
