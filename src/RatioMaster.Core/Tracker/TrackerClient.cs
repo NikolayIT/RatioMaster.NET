@@ -59,7 +59,7 @@ namespace RatioMaster.Core.Tracker
                     Interval = response.Interval,
                     Complete = response.Complete,
                     Incomplete = response.Incomplete,
-                    PeerCount = response.Peers.Count,
+                    PeerCount = response.HasFailure ? null : response.Peers.Count,
                 };
                 return new TrackerAnnounceOutcome(response, exchange);
             }

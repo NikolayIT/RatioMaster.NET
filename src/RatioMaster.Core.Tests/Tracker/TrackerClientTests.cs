@@ -46,6 +46,25 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.IsType<InvalidOperationException>(announce.InnerException);
         }
 
+        /// <summary>The Tracker tab said of a scrape that it brought 0 peers.</summary>
+        [Fact]
+        public async Task OnlyAnAcceptedAnnounceHasANumberOfPeers()
+        {
+            Assert.Equal(1, (await ExchangeAsync("d5:peers6:123456e")).PeerCount);
+            Assert.Equal(0, (await ExchangeAsync("d5:peers0:e")).PeerCount);
+            Assert.Null((await ExchangeAsync("d14:failure reason2:noe")).PeerCount);
+
+            var scrape = await ClientOver(new ScriptedTransport("HTTP/1.1 200 OK\r\n\r\nd5:filesdee"u8.ToArray()))
+                .ScrapeAsync(Profile, "http://tracker.test/announce", "%01", InfoHash, ProxySettings.None, false, Ct);
+            Assert.Null(scrape.Exchange.PeerCount);
+
+            static async Task<TrackerExchange> ExchangeAsync(string answer)
+            {
+                var client = ClientOver(new ScriptedTransport(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\n\r\n" + answer)));
+                return (await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.None, ProxySettings.None, false, Ct)).Exchange;
+            }
+        }
+
         /// <summary>
         /// A web page in the tracker's place, an error page or a parked domain's, used to pass for an accepted announce:
         /// the torrent went on "uploading" to a tracker that never heard of it.

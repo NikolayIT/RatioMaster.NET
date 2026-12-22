@@ -17,7 +17,8 @@ namespace RatioMaster.Core.Tracker
 
         public int? Incomplete { get; init; }
 
-        public int PeerCount { get; init; }
+        /// <summary>Gets how many peers the tracker sent; null for a scrape or a refused announce, which have none to send.</summary>
+        public int? PeerCount { get; init; }
 
         public double DurationMs { get; init; }
 
