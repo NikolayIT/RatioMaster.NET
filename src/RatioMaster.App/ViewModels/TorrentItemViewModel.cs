@@ -108,7 +108,9 @@ namespace RatioMaster.App.ViewModels
             INotificationService notifications)
         {
             this.Descriptor = descriptor;
-            this.settings = settings;
+
+            // The version a torrent was saved with may not be there any more, and the list is to say what is announced.
+            this.settings = settings with { ClientName = factory.Catalog.GetByName(settings.ClientName).Name };
             this.displayName = displayName;
             this.factory = factory;
             this.dispatcher = dispatcher;

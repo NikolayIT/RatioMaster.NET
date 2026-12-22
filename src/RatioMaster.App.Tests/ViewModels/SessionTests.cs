@@ -67,6 +67,22 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.All(SessionFile.Load(app.LastSessionFile).Torrents, t => Assert.Null(t.ReportedMissing));
         });
 
+        /// <summary>The list showed the old one, while the torrent announced as the default client.</summary>
+        [Fact]
+        public Task ATorrentWhoseClientVersionIsGoneGetsTheNewestOne() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.5.5" };
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [new SessionEntry { Name = "one", TorrentPath = app.WriteTorrent("one.iso"), Settings = settings }] });
+
+            await app.ViewModel.InitializeAsync();
+
+            var torrent = Assert.Single(app.ViewModel.Torrents);
+            Assert.Equal("uTorrent 3.6.0", torrent.ClientName);
+            Assert.Equal("uTorrent 3.6.0", torrent.Settings.ClientName);
+            Assert.Equal("uTorrent 3.6.0", Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents).Settings.ClientName);
+        });
+
         [Fact]
         public Task ATorrentWhoseFileIsInUseIsNotLost() => UiThread.Run(async () =>
         {

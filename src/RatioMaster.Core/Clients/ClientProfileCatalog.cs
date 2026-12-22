@@ -75,10 +75,16 @@ namespace RatioMaster.Core.Clients
 
         public bool Contains(string name) => this.byName.ContainsKey(name);
 
+        /// <summary>
+        /// Gets a profile by its name. For a version that is not there any more it is the newest one of the same client, and
+        /// for a client that is not there at all the default one.
+        /// </summary>
         public ClientProfile GetByName(string name)
         {
             ArgumentNullException.ThrowIfNull(name);
-            return this.byName.TryGetValue(name, out var profile) ? profile : this.Default;
+            return this.byName.TryGetValue(name, out var profile)
+                ? profile
+                : this.profiles.Find(p => (name + " ").StartsWith(p.Family + " ", StringComparison.Ordinal)) ?? this.Default;
         }
 
         public bool TryGet(string name, out ClientProfile profile) => this.byName.TryGetValue(name, out profile!);

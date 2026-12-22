@@ -349,6 +349,24 @@ namespace RatioMaster.Core.Tests.Clients
             Assert.Equal("Vuze 5.7.5.0", vuze.Name);
         }
 
+        /// <summary>A session can come from a version of the program that had other ones.</summary>
+        [Theory]
+        [InlineData("uTorrent 3.5.5", "uTorrent")]
+        [InlineData("BitTorrent 7.10.3", "BitTorrent")]
+        [InlineData("BitComet 0.70", "BitComet")]
+        [InlineData("Transmission", "Transmission")]
+        public void AVersionThatIsGoneIsReplacedWithTheNewestOfTheSameClient(string gone, string family)
+        {
+            Assert.False(Catalog.Contains(gone));
+            Assert.Equal((family, Catalog.VersionsOf(family)[0]), (Catalog.GetByName(gone).Family, Catalog.GetByName(gone).Version));
+        }
+
+        [Theory]
+        [InlineData("Halite 0.4.0")]
+        [InlineData("uTorrentish 1.0")]
+        [InlineData("")]
+        public void AClientThatIsNotThereIsReplacedWithTheDefault(string name) => Assert.Same(Catalog.Default, Catalog.GetByName(name));
+
         [Fact]
         public void TwoProfilesOfTheSameVersionAreToldApartByTheirNames()
         {
