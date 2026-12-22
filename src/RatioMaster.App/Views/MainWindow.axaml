@@ -157,11 +157,12 @@
         </StackPanel>
 
         <ComboBox Name="FilterBox" Grid.Column="2" MinWidth="130" MinHeight="32" Margin="12,0,0,0" VerticalAlignment="Center"
-                  ToolTip.Tip="{x:Static res:Strings.TipFilter}"
+                  ToolTip.Tip="{x:Static res:Strings.TipFilter}" AutomationProperties.Name="{x:Static res:Strings.Status}"
                   ItemsSource="{x:Static vm:MainWindowViewModel.Filters}" SelectedItem="{Binding Filter}"
                   ItemTemplate="{StaticResource DisplayNameTemplate}" />
         <TextBox Name="SearchBox" Grid.Column="3" MinHeight="32" Margin="8,0,0,0" VerticalAlignment="Center"
-                 PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}">
+                 PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+                 AutomationProperties.Name="{x:Static res:Strings.SearchPlaceholder}">
           <TextBox.InnerLeftContent>
             <PathIcon Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="8,0,0,0" Opacity="0.6" />
           </TextBox.InnerLeftContent>
@@ -211,7 +212,8 @@
                   Classes="torrents"
                   x:CompileBindings="False"
                   ItemsSource="{Binding TorrentsView}"
-                  SelectedItem="{Binding SelectedTorrent}">
+                  SelectedItem="{Binding SelectedTorrent}"
+                  AutomationProperties.Name="{Binding StatusSummary}">
           <!-- The least widths have room for the usual values: where the window is too narrow for them, the list scrolls.
                Those of the states, the sizes, the speeds and the ratio depend on the language (see WidthOfValues). -->
           <DataGrid.Columns>
@@ -324,7 +326,7 @@
         </StackPanel>
       </Panel>
 
-      <GridSplitter Name="DetailsSplitter" Grid.Row="1" Classes="details"
+      <GridSplitter Name="DetailsSplitter" AutomationProperties.Name="{x:Static res:Strings.AddDetails}" Grid.Row="1" Classes="details"
                     IsVisible="{Binding IsDetailsPaneVisible}" />
 
       <Panel Grid.Row="2" IsVisible="{Binding IsDetailsPaneVisible}">

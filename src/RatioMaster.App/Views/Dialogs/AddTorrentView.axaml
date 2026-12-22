@@ -34,6 +34,7 @@
               Padding="12,10" IsVisible="{Binding HasTorrents}">
         <StackPanel Spacing="6">
           <ListBox ItemsSource="{Binding Torrents}" SelectedItem="{Binding Selected}" MaxHeight="120"
+                   AutomationProperties.Name="{x:Static res:Strings.FileTypeTorrents}"
                    IsVisible="{Binding !IsSingle}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:ParsedTorrentViewModel">
@@ -45,11 +46,13 @@
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6"
                 IsVisible="{Binding IsSingle}">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.Name}" Classes="label" />
-            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DisplayName}" PlaceholderText="{Binding Selected.File.Name}" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DisplayName}" PlaceholderText="{Binding Selected.File.Name}"
+                     AutomationProperties.Name="{x:Static res:Strings.Name}" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.Tracker}" Classes="label" />
             <!-- Editable: the torrent's trackers are offered, but any http(s) announce URL can be typed. Empty is its own. -->
             <ComboBox Grid.Row="1" Grid.Column="1" Classes="ltr" HorizontalAlignment="Stretch" IsEditable="True"
+                      AutomationProperties.Name="{x:Static res:Strings.Tracker}"
                       ItemsSource="{Binding TrackerUrls}" Text="{Binding TrackerUrl}" PlaceholderText="{Binding Selected.File.PreferredAnnounce}" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.AddDetails}" Classes="label" />

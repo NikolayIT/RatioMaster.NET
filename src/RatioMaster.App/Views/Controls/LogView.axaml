@@ -20,7 +20,8 @@
         </Grid.ColumnDefinitions>
         <CheckBox Grid.Column="0" Content="{x:Static res:Strings.LogEnabled}" IsChecked="{Binding IsEnabled}" Margin="0,0,14,0" />
         <CheckBox Grid.Column="1" Content="{x:Static res:Strings.LogAutoScroll}" IsChecked="{Binding AutoScroll}" Margin="0,0,14,0" />
-        <TextBox Grid.Column="2" PlaceholderText="{x:Static res:Strings.LogFilter}" Text="{Binding FilterText}">
+        <TextBox Grid.Column="2" PlaceholderText="{x:Static res:Strings.LogFilter}" Text="{Binding FilterText}"
+                 AutomationProperties.Name="{x:Static res:Strings.LogFilter}">
           <TextBox.InnerLeftContent>
             <PathIcon Data="{StaticResource IconSearch}" Width="12" Height="12" Margin="8,0,0,0" Opacity="0.6" />
           </TextBox.InnerLeftContent>
@@ -35,7 +36,8 @@
 
     <Panel>
       <!-- The mode has to come before the items: they bring a selection with them that sets it, also over a style. -->
-      <ListBox Name="Lines" Classes="log" SelectionMode="Multiple" ItemsSource="{Binding Entries}" KeyDown="OnLinesKeyDown">
+      <ListBox Name="Lines" Classes="log" SelectionMode="Multiple" ItemsSource="{Binding Entries}" KeyDown="OnLinesKeyDown"
+               AutomationProperties.Name="{x:Static res:Strings.TabLog}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="logging:LogEntry">
             <TextBlock TextWrapping="NoWrap">

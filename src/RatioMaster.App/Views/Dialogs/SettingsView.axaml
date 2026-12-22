@@ -35,7 +35,8 @@
             <StackPanel Spacing="10" Margin="16,14">
               <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelLanguage}" Classes="label" />
-                <ComboBox Grid.Row="0" Grid.Column="1" MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                <ComboBox Grid.Row="0" Grid.Column="1" MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                          AutomationProperties.Name="{x:Static res:Strings.LabelLanguage}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:LanguageOption">
                       <TextBlock Text="{Binding Name}" />
@@ -46,6 +47,7 @@
                            Text="{x:Static res:Strings.LanguageRestartHint}" IsVisible="{Binding IsRestartNeeded}" />
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.LabelTheme}" Classes="label" />
                 <ComboBox Grid.Row="2" Grid.Column="1" MinWidth="220" ItemsSource="{x:Static vm:SettingsViewModel.Themes}" SelectedItem="{Binding Theme}"
+                          AutomationProperties.Name="{x:Static res:Strings.LabelTheme}"
                           ItemTemplate="{StaticResource DisplayNameTemplate}" />
               </Grid>
               <CheckBox Content="{x:Static res:Strings.OptionUse24HourClock}" IsChecked="{Binding Use24HourTime}" />

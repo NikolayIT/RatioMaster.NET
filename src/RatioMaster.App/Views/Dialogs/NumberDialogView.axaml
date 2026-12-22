@@ -6,7 +6,7 @@
              x:DataType="vm:NumberDialogViewModel">
   <StackPanel Margin="20" Spacing="12" Width="440">
     <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
-    <NumericUpDown Name="ValueBox" Classes="fraction" Width="140" Value="{Binding Value}" />
+    <NumericUpDown Name="ValueBox" Classes="fraction" Width="140" Value="{Binding Value}" AutomationProperties.Name="{Binding Label}" />
     <WrapPanel Classes="dialog-buttons" Margin="0,8,0,0">
       <Button Content="{x:Static res:Strings.ButtonOk}" IsDefault="True" Classes="accent" Command="{Binding AcceptCommand}" />
       <Button Content="{x:Static res:Strings.ButtonCancel}" IsCancel="True" Command="{Binding CancelCommand}" />

@@ -69,6 +69,11 @@
     <Setter Property="Background" Value="{DynamicResource RowAlternateBrush}" />
   </Style>
 
+  <!-- What a screen reader says for a row. -->
+  <Style Selector="DataGrid.torrents DataGridRow" x:DataType="vm:TorrentItemViewModel">
+    <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+  </Style>
+
   <!-- Secondary grids (tracker history) -->
   <Style Selector="DataGrid.compact">
     <Setter Property="RowHeight" Value="26" />
@@ -247,6 +252,15 @@
     <Setter Property="TextConverter" Value="{x:Static conv:NumberText.Whole}" />
     <Setter Property="Minimum" Value="0" />
     <Setter Property="Maximum" Value="{x:Static vm:TorrentSettingsViewModel.MaxNumber}" />
+  </Style>
+
+  <!-- The box to type into is a part of these controls and takes the name a screen reader says from them. -->
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+    <Setter Property="AutomationProperties.Name" Value="{Binding $parent[NumericUpDown].(AutomationProperties.Name)}" />
+  </Style>
+
+  <Style Selector="ComboBox /template/ TextBox#PART_EditableTextBox">
+    <Setter Property="AutomationProperties.Name" Value="{Binding $parent[ComboBox].(AutomationProperties.Name)}" />
   </Style>
 
   <Style Selector="NumericUpDown.fraction">

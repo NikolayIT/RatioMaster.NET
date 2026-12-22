@@ -252,16 +252,16 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         public string? ValidationMessage =>
             Missing(Strings.LabelUploadSpeed, this.UploadKb)
-            ?? RangeProblem($"{Strings.LabelUploadSpeed} {Strings.RandomExtra}", this.UploadRandomEnabled, this.UploadRandomMinKb, this.UploadRandomMaxKb)
+            ?? RangeProblem(BoxNames.UploadRandom, this.UploadRandomEnabled, this.UploadRandomMinKb, this.UploadRandomMaxKb)
             ?? Missing(Strings.LabelDownloadSpeed, this.DownloadKb)
-            ?? RangeProblem($"{Strings.LabelDownloadSpeed} {Strings.RandomExtra}", this.DownloadRandomEnabled, this.DownloadRandomMinKb, this.DownloadRandomMaxKb)
+            ?? RangeProblem(BoxNames.DownloadRandom, this.DownloadRandomEnabled, this.DownloadRandomMinKb, this.DownloadRandomMaxKb)
             ?? RangeProblem(Strings.Upload, this.NextUpdateRandomUpload, this.NextUpdateUploadMinKb, this.NextUpdateUploadMaxKb)
             ?? RangeProblem(Strings.Download, this.NextUpdateRandomDownload, this.NextUpdateDownloadMinKb, this.NextUpdateDownloadMaxKb)
             ?? Missing(Strings.LabelFinished, this.FinishedPercent)
             ?? Missing(Strings.LabelUpdateInterval, this.IntervalSeconds)
             ?? (this.IsStopValueVisible ? Missing(Strings.LabelStop, this.StopValue == 0 && IsTarget(this.StopType) ? null : this.StopValue) : null)
-            ?? (this.IsProxyConfigured && string.IsNullOrWhiteSpace(this.ProxyHost) ? Missing($"{Strings.Proxy} – {Strings.LabelHost}", null) : null)
-            ?? (this.IsProxyConfigured ? Missing($"{Strings.Proxy} – {Strings.Port}", this.ProxyPort) : null);
+            ?? (this.IsProxyConfigured && string.IsNullOrWhiteSpace(this.ProxyHost) ? Missing(BoxNames.ProxyHost, null) : null)
+            ?? (this.IsProxyConfigured ? Missing(BoxNames.ProxyPort, this.ProxyPort) : null);
 
         public bool IsProxyConfigured => this.ProxyType != ProxyType.None;
 

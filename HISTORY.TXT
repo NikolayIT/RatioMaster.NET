@@ -139,6 +139,7 @@
 - Global: A message in the corner of the window is shown with its whole text and stays long enough to be read. After four lines the rest was cut off, for example why a file could not be saved, and it went away after five seconds
 - RM: Picking Transmission gives version 3.00. The older one, 2.94, stood first, where the other clients have their newest version
 - RM: A torrent that was saved with a version of a client the program no longer has goes on with the newest version of the same client, and the list shows which one that is. It was listed with the old version and announced as qBittorrent
+- Global: screen readers say which box of the settings and the dialogs they are at and which torrent of the list; they used to read only the value in it
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---
