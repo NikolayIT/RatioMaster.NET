@@ -67,6 +67,19 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("line 2500", this.log.Entries[^1].Text);
         }
 
+        [Fact]
+        public void ClearingTheLogTakesTheLinesThatAreOnTheirWayToo()
+        {
+            this.Add(1);
+            this.log.Enqueue(new LogEntry(DateTimeOffset.UnixEpoch, LogLevel.Info, "not shown yet"));
+            this.log.ClearCommand.Execute(null);
+            this.log.Drain();
+            Assert.Empty(this.log.Entries);
+
+            this.Add(1);
+            Assert.Single(this.log.Entries);
+        }
+
         /// <summary>They stayed on the screen, but Copy and Save left them out.</summary>
         [Fact]
         public void ALineThatIsTooOldLeavesAFilteredLogToo()

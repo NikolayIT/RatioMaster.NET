@@ -147,6 +147,8 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand]
         private void Clear()
         {
+            // What came in since the last refresh is from before this as well.
+            this.pending.Clear();
             this.all.Clear();
             this.Entries.Clear();
         }
