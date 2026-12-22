@@ -270,6 +270,19 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task HiddenDetailsStayHiddenAtTheNextStart() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.ViewModel.InitializeAsync();
+            Assert.True(app.ViewModel.IsDetailsPaneVisible);
+            app.ViewModel.ToggleDetailsPaneCommand.Execute(null);
+
+            var restarted = app.Restart();
+            await restarted.InitializeAsync();
+            Assert.False(restarted.IsDetailsPaneVisible);
+        });
+
+        [Fact]
         public Task TheSettingsDialogLeavesAloneWhatChangedMeanwhile() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

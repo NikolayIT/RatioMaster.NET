@@ -194,7 +194,7 @@ namespace RatioMaster.App.ViewModels
         public async Task InitializeAsync()
         {
             LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
-            this.IsDetailsPaneVisible = true;
+            this.IsDetailsPaneVisible = this.settings.ShowDetailsPane;
 
             // Before anything that waits: until the torrents are back, quitting would save a session without them.
             if (this.settingsStore.LoadError is { } error)
@@ -618,6 +618,8 @@ namespace RatioMaster.App.ViewModels
         partial void OnSelectedTorrentChanged(TorrentItemViewModel? value) => UpdateCommands();
 
         partial void OnFilterChanged(TorrentFilter value) => RefreshView();
+
+        partial void OnIsDetailsPaneVisibleChanged(bool value) => ApplySettings(settings with { ShowDetailsPane = value });
 
         partial void OnSearchTextChanged(string value) => RefreshView();
 

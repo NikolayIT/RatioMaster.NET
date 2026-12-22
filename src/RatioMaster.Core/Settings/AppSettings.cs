@@ -56,6 +56,8 @@ namespace RatioMaster.Core.Settings
 
         public double DetailsPaneHeight { get; set; } = 300;
 
+        public bool ShowDetailsPane { get; set; } = true;
+
         public IReadOnlyList<ColumnLayout> Columns { get; set; } = [];
 
         /// <summary>Gets or sets the settings a newly added torrent starts from.</summary>
