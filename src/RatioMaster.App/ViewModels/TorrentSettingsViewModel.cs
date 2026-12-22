@@ -41,6 +41,9 @@ namespace RatioMaster.App.ViewModels
         private bool suppressVersionReset;
         private string? lastValidationMessage;
 
+        /// <summary>The client in the settings when the program does not have it, until another one is picked.</summary>
+        private string? missingClient;
+
         /// <summary>Counts what makes an identity that is still being searched for unwanted.</summary>
         private int identityChanges;
 
@@ -198,7 +201,10 @@ namespace RatioMaster.App.ViewModels
 
         public ObservableCollection<string> Versions { get; }
 
-        /// <summary>Gets the name of the profile picked by its family and version.</summary>
+        /// <summary>
+        /// Gets the name of the profile picked by its family and version. For a client the program does not have it is the
+        /// one used in its place.
+        /// </summary>
         public string ClientName => this.catalog.Find(this.ClientFamily, this.ClientVersion)?.Name ?? $"{this.ClientFamily} {this.ClientVersion}".Trim();
 
         /// <summary>Gets a value indicating whether the torrent runs: the fields the engine cannot change mid-flight are disabled.</summary>
@@ -289,6 +295,7 @@ namespace RatioMaster.App.ViewModels
             this.ClientFamily = profile.Family;
             this.suppressVersionReset = false;
             this.ClientVersion = profile.Version;
+            this.missingClient = this.catalog.Contains(settings.ClientName) ? null : settings.ClientName;
 
             this.UseAutomaticIdentity = settings.IdentityMode == IdentityMode.Automatic;
             this.PeerId = settings.CustomPeerId ?? string.Empty;
@@ -327,10 +334,14 @@ namespace RatioMaster.App.ViewModels
             this.ProxyPassword = settings.Proxy.Password;
         }
 
-        /// <summary>Builds a settings record from the editor; only a valid one gives exactly what the boxes show.</summary>
+        /// <summary>
+        /// Builds a settings record from the editor; only a valid one gives exactly what the boxes show. A client the program
+        /// does not have stays in it: its version may be gone for good, but it may also be one of the user's own whose file
+        /// cannot be read this time.
+        /// </summary>
         public TorrentSettings ToSettings() => new()
         {
-            ClientName = this.ClientName,
+            ClientName = this.missingClient ?? this.ClientName,
             IdentityMode = this.UseAutomaticIdentity ? IdentityMode.Automatic : IdentityMode.Custom,
             CustomPeerId = NullIfBlank(this.PeerId),
             CustomKey = NullIfBlank(this.Key),
@@ -445,6 +456,7 @@ namespace RatioMaster.App.ViewModels
 
         partial void OnClientFamilyChanged(string value)
         {
+            missingClient = null;
             Versions.Clear();
             foreach (var version in catalog.VersionsOf(value))
             {
@@ -456,6 +468,8 @@ namespace RatioMaster.App.ViewModels
                 ClientVersion = Versions[0];
             }
         }
+
+        partial void OnClientVersionChanged(string value) => missingClient = null;
 
         partial void OnPeerIdChanged(string value) => identityChanges++;
 
@@ -489,7 +503,7 @@ namespace RatioMaster.App.ViewModels
                 do
                 {
                     searchResult = null;
-                    settings = this.ToSettings() with { IdentityMode = IdentityMode.Automatic };
+                    settings = this.ToSettings() with { ClientName = this.ClientName, IdentityMode = IdentityMode.Automatic };
                     identity = await Task.Run(() => this.factory.CreateIdentity(settings, message => searchResult = message));
                 }
                 while (this.ClientName != settings.ClientName && changes == this.identityChanges); // another one was picked while it searched

@@ -67,7 +67,10 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.All(SessionFile.Load(app.LastSessionFile).Torrents, t => Assert.Null(t.ReportedMissing));
         });
 
-        /// <summary>The list showed the old one, while the torrent announced as the default client.</summary>
+        /// <summary>
+        /// The list showed the old one, while the torrent announced as the default client. What was chosen stays in the file:
+        /// it can also be a client of the user's own whose file cannot be read this time.
+        /// </summary>
         [Fact]
         public Task ATorrentWhoseClientVersionIsGoneGetsTheNewestOne() => UiThread.Run(async () =>
         {
@@ -80,7 +83,24 @@ namespace RatioMaster.App.Tests.ViewModels
             var torrent = Assert.Single(app.ViewModel.Torrents);
             Assert.Equal("uTorrent 3.6.0", torrent.ClientName);
             Assert.Equal("uTorrent 3.6.0", torrent.Settings.ClientName);
-            Assert.Equal("uTorrent 3.6.0", Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents).Settings.ClientName);
+            Assert.Equal("uTorrent 3.5.5", SavedClient());
+
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => app.Tracker.Announces.Count > 0);
+            Assert.StartsWith("-UT360S-", torrent.PeerIdInUse, StringComparison.Ordinal);
+            await torrent.StopAsync();
+            Assert.Equal("uTorrent 3.5.5", SavedClient());
+
+            torrent.Settings.ClientFamily = "Transmission";
+            torrent.ApplySettings();
+            Assert.Equal("Transmission 3.00", torrent.ClientName);
+            Assert.Equal("Transmission 3.00", SavedClient());
+
+            string SavedClient()
+            {
+                app.ViewModel.Tick();
+                return Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents).Settings.ClientName;
+            }
         });
 
         [Fact]

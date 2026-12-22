@@ -383,6 +383,34 @@ namespace RatioMaster.App.Tests.ViewModels
         }
 
         [Fact]
+        public async Task AClientThatIsNotThereIsKeptUntilAnotherOneIsPicked()
+        {
+            var catalog = ClientProfileCatalog.Load();
+            var scanner = new ClientValueScanner(new FakeProcessMemoryScanner([], canOpen: false));
+            var factory = new TorrentSessionFactory(catalog, new FakeTrackerClient(), scanner, new FakeLocalIpProvider(), new DeterministicRandomSource(1));
+            var editor = new TorrentSettingsViewModel(catalog, factory, new TorrentSettings { ClientName = "My client 1.0" });
+
+            Assert.Equal(("qBittorrent", "5.2.4", "qBittorrent 5.2.4"), (editor.ClientFamily, editor.ClientVersion, editor.ClientName));
+            Assert.Equal("My client 1.0", editor.ToSettings().ClientName);
+
+            // The values are those of the client in its place.
+            await editor.RegenerateIdentityCommand.ExecuteAsync(null).WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken);
+            Assert.StartsWith("-qB5240-", editor.PeerId, StringComparison.Ordinal);
+            Assert.Equal("My client 1.0", editor.ToSettings().ClientName);
+
+            editor.ClientVersion = editor.Versions[^1];
+            Assert.Equal(editor.ClientName, editor.ToSettings().ClientName);
+
+            editor.LoadFrom(new TorrentSettings { ClientName = "My client 1.0" });
+            Assert.Equal("My client 1.0", editor.ToSettings().ClientName);
+            editor.ClientFamily = "Transmission";
+            Assert.Equal("Transmission 3.00", editor.ToSettings().ClientName);
+
+            editor.LoadFrom(new TorrentSettings { ClientName = "Vuze 5.7.6.0" });
+            Assert.Equal("Vuze 5.7.6.0", editor.ToSettings().ClientName);
+        }
+
+        [Fact]
         public async Task RegenerateSaysWhyNothingWasCopied()
         {
             Assert.Equal(
