@@ -132,6 +132,8 @@ in Settings. Nothing is sent anywhere except the tracker requests you configure 
 on, a version check against ratiomaster.net that reports only the version, operating system and
 processor count.
 
+The environment variable `RATIOMASTER_CONFIG_DIR` names another folder, for example one on a USB stick.
+
 ## The website
 
 `web/` holds ratiomaster.net, which runs on Cloudflare Workers. See `web/README.md`.

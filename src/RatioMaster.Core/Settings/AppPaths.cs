@@ -5,14 +5,21 @@ namespace RatioMaster.Core.Settings
     {
         public const string FolderName = "RatioMaster.NET";
 
+        /// <summary>
+        /// The environment variable that puts the configuration into another folder: next to the program on a USB stick, or
+        /// one folder for each of several copies that run at the same time.
+        /// </summary>
+        public const string ConfigDirectoryVariable = "RATIOMASTER_CONFIG_DIR";
+
         /// <summary>The name of the autosaved session, which is kept next to the settings.</summary>
         public const string LastSessionFileName = "last-session.json";
 
         /// <summary>
         /// Gets %APPDATA%\RatioMaster.NET on Windows, ~/Library/Application Support/RatioMaster.NET on macOS,
-        /// $XDG_CONFIG_HOME (or ~/.config)/RatioMaster.NET elsewhere.
+        /// $XDG_CONFIG_HOME (or ~/.config)/RatioMaster.NET elsewhere, unless <see cref="ConfigDirectoryVariable"/> names
+        /// another folder.
         /// </summary>
-        public static string ConfigDirectory { get; } = ResolveConfigDirectory();
+        public static string ConfigDirectory { get; } = ResolveConfigDirectory(Environment.GetEnvironmentVariable(ConfigDirectoryVariable));
 
         public static string SettingsFile => Path.Combine(ConfigDirectory, "settings.json");
 
@@ -21,8 +28,13 @@ namespace RatioMaster.Core.Settings
 
         public static void EnsureConfigDirectory() => Directory.CreateDirectory(ConfigDirectory);
 
-        private static string ResolveConfigDirectory()
+        internal static string ResolveConfigDirectory(string? chosen)
         {
+            if (!string.IsNullOrWhiteSpace(chosen))
+            {
+                return Path.GetFullPath(chosen.Trim());
+            }
+
             if (OperatingSystem.IsMacOS())
             {
                 var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
