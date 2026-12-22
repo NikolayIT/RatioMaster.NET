@@ -4,11 +4,19 @@
              xmlns:local="clr-namespace:RatioMaster.App"
              xmlns:vm="clr-namespace:RatioMaster.App.ViewModels"
              xmlns:conv="clr-namespace:RatioMaster.App.Converters"
+             xmlns:services="clr-namespace:RatioMaster.App.Services"
              x:Class="RatioMaster.App.App"
              x:DataType="vm:MainWindowViewModel"
              RequestedThemeVariant="Default">
 
   <Application.DataTemplates>
+    <!-- The theme's own template for a message shows four lines of the text and cuts off the rest. -->
+    <DataTemplate x:DataType="services:Toast">
+      <StackPanel Margin="12" Spacing="8" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}">
+        <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Message}" Margin="0,0,12,0" TextWrapping="Wrap" MaxLines="12" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DataTemplate>
     <local:ViewLocator />
   </Application.DataTemplates>
 

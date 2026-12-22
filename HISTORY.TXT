@@ -136,6 +136,7 @@
 - Global: The local IP in the status bar follows the network the computer is in. When the program started before there was one, it showed 127.0.0.1 until it was closed
 - Global: The dialogs for picking files open also when the folder they were last used in is on a network drive that does not answer. The window hung until the system gave up on it
 - Global: The Tracker tab gives no number of peers for a scrape or a request that failed. It said 0, although only the answer to an announce has peers
+- Global: A message in the corner of the window is shown with its whole text and stays long enough to be read. After four lines the rest was cut off, for example why a file could not be saved, and it went away after five seconds
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

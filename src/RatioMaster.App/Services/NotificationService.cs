@@ -10,14 +10,14 @@ namespace RatioMaster.App.Services
     using RatioMaster.App.Services.Abstractions;
 
     /// <summary>
-    /// Shows toasts inside the main window. They go away after a few seconds, so one for a window that is in the tray, or not
+    /// Shows toasts inside the main window. They go away after some seconds, so one for a window that is in the tray, or not
     /// open yet, waits until the window is on the screen.
     /// </summary>
     public sealed class NotificationService : INotificationService
     {
         private const int MaxShown = 4;
 
-        private readonly Queue<Notification> waiting = new();
+        private readonly Queue<Toast> waiting = new();
         private WindowNotificationManager? manager;
         private Window? window;
 
@@ -43,7 +43,7 @@ namespace RatioMaster.App.Services
         private void Show(string title, string message, NotificationType type) => Dispatcher.UIThread.Post(
             () =>
             {
-                this.waiting.Enqueue(new Notification(title, message, type));
+                this.waiting.Enqueue(new Toast(title, message, type));
                 while (this.waiting.Count > MaxShown)
                 {
                     this.waiting.Dequeue();
@@ -55,9 +55,9 @@ namespace RatioMaster.App.Services
 
         private void ShowWaiting()
         {
-            while (this.IsWindowOnScreen && this.waiting.TryDequeue(out var notification))
+            while (this.IsWindowOnScreen && this.waiting.TryDequeue(out var toast))
             {
-                this.manager?.Show(notification);
+                this.manager?.Show(toast, toast.Type, toast.Expiration);
             }
         }
     }

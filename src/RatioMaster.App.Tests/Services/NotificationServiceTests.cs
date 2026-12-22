@@ -52,10 +52,30 @@ namespace RatioMaster.App.Tests.Services
             window.Close();
         });
 
+        /// <summary>The theme shows four lines of a text, cuts off the rest, and takes it away after five seconds.</summary>
+        [Fact]
+        public Task ALongTextIsShownInFullAndForLonger() => UiThread.Run(() =>
+        {
+            var window = new Window { Width = 800, Height = 600 };
+            var notifications = new NotificationService();
+            notifications.Attach(window);
+            window.Show();
+            notifications.ShowWarning("title", string.Join(' ', Enumerable.Repeat("word", 40)));
+            Assert.Equal(["title"], Titles(window));
+
+            var text = window.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text!.StartsWith("word", StringComparison.Ordinal));
+            Assert.InRange(text.TextLayout.TextLines.Count, 5, 11);
+            Assert.True(text.Bounds.Height >= text.TextLayout.Height, $"{text.Bounds.Height} of {text.TextLayout.Height}");
+            window.Close();
+
+            Assert.Equal(TimeSpan.FromSeconds(5), new Toast("title", "short", NotificationType.Information).Expiration);
+            Assert.Equal(TimeSpan.FromSeconds(18), new Toast("title", text.Text!, NotificationType.Warning).Expiration);
+        });
+
         private static List<string?> Titles(Window window)
         {
             Dispatcher.UIThread.RunJobs();
-            return [.. window.GetVisualDescendants().OfType<NotificationCard>().Where(card => !card.IsClosing).Select(card => (card.Content as INotification)?.Title)];
+            return [.. window.GetVisualDescendants().OfType<NotificationCard>().Where(card => !card.IsClosing).Select(card => (card.Content as Toast)?.Title)];
         }
     }
 }
