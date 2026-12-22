@@ -74,16 +74,75 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Fact]
-        public async Task EnabledRandomnessAddsWholeKilobytesInRange()
+        public async Task ASpeedOfZeroWithNoRandomPartUploadsNothing()
         {
-            var settings = QuietSettings() with { UploadRandomEnabled = true, UploadRandomMinKb = 1, UploadRandomMaxKb = 10 };
-            var random = new ScriptedRandomSource(ints: [4]);
-            var (session, _) = Create(settings, random: random);
+            var (session, _) = Create(QuietSettings() with { UploadRateBytes = 0, DownloadRateBytes = 0 }, random: new ScriptedRandomSource(ints: [7, 3, 7, 3]));
+            await session.StartAsync(Ct);
+
+            await TickAsync(session, 2);
+
+            Assert.Equal(0, session.Snapshot.Uploaded);
+            Assert.Equal(0, session.Snapshot.Downloaded);
+        }
+
+        /// <summary>To the byte and with both limits included: in whole kB, 0-1 was always 0 and 1-10 never came to 10.</summary>
+        [Theory]
+        [InlineData(1, 10, 0.0, 1024)]
+        [InlineData(1, 10, 0.5, 5632)]
+        [InlineData(1, 10, 0.9999999, 10240)]
+        [InlineData(10, 1, 0.9999999, 10240)] // the other way round means the same range
+        [InlineData(0, 1, 0.5, 512)]
+        [InlineData(5, 5, 0.7, 5120)]
+        [InlineData(-10, 10, 0.0, -10240)] // a speed that goes both ways
+        public async Task TheRandomPartIsAnyNumberOfBytesInItsRange(int minKb, int maxKb, double drawn, long expected)
+        {
+            var settings = QuietSettings() with { UploadRandomEnabled = true, UploadRandomMinKb = minKb, UploadRandomMaxKb = maxKb };
+            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [drawn]));
             await session.StartAsync(Ct);
 
             await TickAsync(session, 1);
 
-            Assert.Equal((60 * KiB) + (4 * KiB), session.Snapshot.Uploaded);
+            Assert.Equal((60 * KiB) + expected, session.Snapshot.Uploaded);
+        }
+
+        /// <summary>The list showed the same speed for days with the random part on (issue #72): the one it is added to.</summary>
+        [Fact]
+        public async Task TheSpeedsShownAreTheOnesOfTheLastSecond()
+        {
+            var settings = QuietSettings() with { UploadRandomEnabled = true, UploadRandomMinKb = 1, UploadRandomMaxKb = 10, DownloadRandomEnabled = true, DownloadRandomMinKb = -5, DownloadRandomMaxKb = 5 };
+            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.1, 0.9, 0.6, 0.2]));
+            await session.StartAsync(Ct);
+
+            var previous = session.Snapshot;
+            var uploadSpeeds = new List<long>();
+            for (var second = 0; second < 2; second++)
+            {
+                await TickAsync(session, 1);
+
+                var now = session.Snapshot;
+                Assert.Equal(now.Uploaded - previous.Uploaded, now.UploadRateBytes);
+                Assert.Equal(now.Downloaded - previous.Downloaded, now.DownloadRateBytes);
+                uploadSpeeds.Add(now.UploadRateBytes);
+                previous = now;
+            }
+
+            Assert.Equal(2, uploadSpeeds.Distinct().Count());
+        }
+
+        [Fact]
+        public async Task ARandomPartBelowZeroNeverTakesTheCountersBack()
+        {
+            var settings = QuietSettings() with { UploadRateBytes = 2 * KiB, UploadRandomEnabled = true, UploadRandomMinKb = -10, UploadRandomMaxKb = 0 };
+            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.99, 0.0]));
+            await session.StartAsync(Ct);
+
+            await TickAsync(session, 1);
+            var uploaded = session.Snapshot.Uploaded;
+            Assert.True(uploaded > 0);
+
+            await TickAsync(session, 1);
+            Assert.Equal(uploaded, session.Snapshot.Uploaded);
+            Assert.Equal(0, session.Snapshot.UploadRateBytes);
         }
 
         [Fact]
@@ -776,15 +835,17 @@ namespace RatioMaster.Core.Tests.Sessions
         {
             var settings = QuietSettings() with { NextUpdateRandomUpload = true, NextUpdateUploadMinKb = 10, NextUpdateUploadMaxKb = 50 };
 
-            // Two zero jitters for the growth step, then 20 for the next-update upload speed.
-            var random = new ScriptedRandomSource(ints: [0, 0, 20]);
-            var (session, _) = Create(settings, random: random);
+            // A quarter of the way from 10 to 50 kB.
+            var (session, _) = Create(settings, random: new ScriptedRandomSource(doubles: [0.25]));
             await session.StartAsync(Ct);
 
             session.RequestUpdate();
             await TickAsync(session, 1);
+            Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes); // this second still ran at the old speed
+            await TickAsync(session, 1);
 
             Assert.Equal(20 * KiB, session.Snapshot.UploadRateBytes);
+            Assert.Equal((48 + 20) * KiB, session.Snapshot.Uploaded); // the 60 KiB before were announced as 48, a multiple of 16
         }
 
         [Fact]

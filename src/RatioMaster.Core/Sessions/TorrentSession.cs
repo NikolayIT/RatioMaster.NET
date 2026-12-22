@@ -48,6 +48,12 @@ namespace RatioMaster.Core.Sessions
         private long currentDownloadRate;
         private bool uploadRandomEnabled;
 
+        /// <summary>
+        /// The speeds the last counted second ran at, random part included, which are the ones shown (issue #72).
+        /// </summary>
+        private long uploadSpeed;
+        private long downloadSpeed;
+
         private int currentInterval;
         private int elapsedInInterval;
         private int totalRunningSeconds;
@@ -137,8 +143,8 @@ namespace RatioMaster.Core.Sessions
                         ResumeFinishedPercent = this.ComputeResumeFinishedPercent(),
                         Seeders = this.seeders,
                         Leechers = this.leechers,
-                        UploadRateBytes = this.Counting && !this.UploadPaused ? this.currentUploadRate : 0,
-                        DownloadRateBytes = this.Counting ? this.currentDownloadRate : 0,
+                        UploadRateBytes = this.Counting && !this.UploadPaused ? this.uploadSpeed : 0,
+                        DownloadRateBytes = this.Counting && !this.seedMode ? this.downloadSpeed : 0,
                         TotalRunningTime = TimeSpan.FromSeconds(this.totalRunningSeconds),
                         NextUpdateIn = this.state is TorrentSessionState.Idle or TorrentSessionState.Stopped or TorrentSessionState.Error
                             ? null
@@ -270,6 +276,8 @@ namespace RatioMaster.Core.Sessions
                 this.currentUploadRate = this.settings.UploadRateBytes;
                 this.currentDownloadRate = this.settings.DownloadRateBytes;
                 this.uploadRandomEnabled = this.settings.UploadRandomEnabled;
+                this.uploadSpeed = 0;
+                this.downloadSpeed = 0;
                 this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
                 this.InitializeSizeFromFinishedPercent();
 
@@ -453,14 +461,16 @@ namespace RatioMaster.Core.Sessions
         {
             if (!this.UploadPaused)
             {
-                var uploadedThisTick = this.currentUploadRate + this.Jitter(this.uploadRandomEnabled, this.settings.UploadRandomMinKb, this.settings.UploadRandomMaxKb);
-                this.uploaded += Math.Max(0, uploadedThisTick);
+                this.uploadSpeed = this.SpeedOfThisSecond(this.currentUploadRate, this.uploadRandomEnabled, this.settings.UploadRandomMinKb, this.settings.UploadRandomMaxKb);
+                this.uploaded += this.uploadSpeed + this.Noise(this.uploadSpeed, this.uploadRandomEnabled);
             }
 
-            if (!this.seedMode && this.currentDownloadRate > 0)
+            if (!this.seedMode)
             {
-                var downloadedThisTick = this.currentDownloadRate + this.Jitter(this.settings.DownloadRandomEnabled, this.settings.DownloadRandomMinKb, this.settings.DownloadRandomMaxKb);
-                this.downloaded += Math.Max(0, downloadedThisTick);
+                this.downloadSpeed = this.currentDownloadRate <= 0
+                    ? 0
+                    : this.SpeedOfThisSecond(this.currentDownloadRate, this.settings.DownloadRandomEnabled, this.settings.DownloadRandomMinKb, this.settings.DownloadRandomMaxKb);
+                this.downloaded += this.downloadSpeed + this.Noise(this.downloadSpeed, this.settings.DownloadRandomEnabled);
                 this.left = this.totalSize - this.downloaded;
             }
 
@@ -479,38 +489,34 @@ namespace RatioMaster.Core.Sessions
             return false;
         }
 
-        private long Jitter(bool enabled, int minKb, int maxKb)
-        {
-            if (!enabled)
-            {
-                return this.random.Next(10);
-            }
+        private long SpeedOfThisSecond(long rate, bool randomEnabled, int minKb, int maxKb) =>
+            Math.Max(0, rate + (randomEnabled ? this.RandomBytes(minKb, maxKb) : 0));
 
-            var lo = Math.Min(minKb, maxKb);
-            var hi = Math.Max(minKb, maxKb);
-            var kb = hi <= lo ? lo : this.random.Next(lo, hi);
-            return (long)kb * 1024;
+        /// <summary>
+        /// Up to nine bytes on top of a speed with no random part, so that the counters are never exact multiples of it. The
+        /// speed shown leaves them out, and a speed of 0 gets none.
+        /// </summary>
+        private long Noise(long speed, bool randomEnabled) => randomEnabled || speed == 0 ? 0 : this.random.Next(10);
+
+        /// <summary>Picks a number of bytes between two limits in kB, both included and in either order.</summary>
+        private long RandomBytes(int minKb, int maxKb)
+        {
+            var lo = Math.Min(minKb, maxKb) * 1024L;
+            var hi = Math.Max(minKb, maxKb) * 1024L;
+            return lo + (long)(this.random.NextDouble() * (hi - lo + 1));
         }
 
         private void ApplyNextUpdateRandomSpeeds()
         {
             if (this.settings.NextUpdateRandomUpload)
             {
-                this.currentUploadRate = this.RandomRateBytes(this.settings.NextUpdateUploadMinKb, this.settings.NextUpdateUploadMaxKb);
+                this.currentUploadRate = this.RandomBytes(this.settings.NextUpdateUploadMinKb, this.settings.NextUpdateUploadMaxKb);
             }
 
             if (this.settings.NextUpdateRandomDownload && !this.seedMode)
             {
-                this.currentDownloadRate = this.RandomRateBytes(this.settings.NextUpdateDownloadMinKb, this.settings.NextUpdateDownloadMaxKb);
+                this.currentDownloadRate = this.RandomBytes(this.settings.NextUpdateDownloadMinKb, this.settings.NextUpdateDownloadMaxKb);
             }
-        }
-
-        private long RandomRateBytes(int minKb, int maxKb)
-        {
-            var lo = Math.Min(minKb, maxKb);
-            var hi = Math.Max(minKb, maxKb);
-            var kb = hi <= lo ? lo : this.random.Next(lo, hi);
-            return (long)kb * 1024;
         }
 
         /// <summary>

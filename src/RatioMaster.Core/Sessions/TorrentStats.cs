@@ -30,10 +30,10 @@ namespace RatioMaster.Core.Sessions
 
         public int? Leechers { get; init; }
 
-        /// <summary>Gets the current effective upload rate in bytes per second; 0 while the counters do not grow (stopped, or no answer from the tracker yet).</summary>
+        /// <summary>Gets the upload speed of the last second in bytes, its random part included; 0 while the counter does not grow (stopped, paused, or no answer from the tracker yet).</summary>
         public long UploadRateBytes { get; init; }
 
-        /// <summary>Gets the current effective download rate in bytes per second; 0 while the counters do not grow (stopped, or no answer from the tracker yet).</summary>
+        /// <summary>Gets the download speed of the last second in bytes, its random part included; 0 while the counter does not grow (stopped, complete, or no answer from the tracker yet).</summary>
         public long DownloadRateBytes { get; init; }
 
         public TimeSpan TotalRunningTime { get; init; }
