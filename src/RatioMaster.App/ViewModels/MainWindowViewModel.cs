@@ -262,14 +262,17 @@ namespace RatioMaster.App.ViewModels
 
             this.RememberTorrentDirectory(paths[0]);
 
+            // As they are now. Reading the files can take a while, and what is changed meanwhile is meant for the next ones.
+            var defaults = this.settings.DefaultTorrentSettings;
+            var startImmediately = this.settings.StartTorrentsImmediately;
             if (this.settings.AddTorrentsWithoutDialog && !forceDialog)
             {
-                await this.AddDirectlyAsync(paths);
+                await this.AddDirectlyAsync(paths, defaults, startImmediately);
                 return;
             }
 
-            var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, this.settings.DefaultTorrentSettings);
-            var dialog = new AddTorrentViewModel(editor, this.files, this.settings.DefaultTorrentSettings, this.settings.StartTorrentsImmediately);
+            var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, defaults);
+            var dialog = new AddTorrentViewModel(editor, this.files, defaults, startImmediately);
             await dialog.AddFilesAsync(paths);
             if (this.ending)
             {
@@ -797,7 +800,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        private async Task AddDirectlyAsync(IReadOnlyList<string> paths)
+        private async Task AddDirectlyAsync(IReadOnlyList<string> paths, TorrentSettings defaults, bool startImmediately)
         {
             var (files, problems) = await TorrentReader.ReadAsync(paths);
             var inList = this.ListKeys();
@@ -815,12 +818,12 @@ namespace RatioMaster.App.ViewModels
                         continue;
                     }
 
-                    var item = this.CreateItem(descriptor, this.settings.DefaultTorrentSettings, file.Name);
+                    var item = this.CreateItem(descriptor, defaults, file.Name);
                     this.Torrents.Add(item);
                     added.Add(item);
                 }
 
-                if (this.settings.StartTorrentsImmediately)
+                if (startImmediately)
                 {
                     this.StartTorrents(added);
                 }

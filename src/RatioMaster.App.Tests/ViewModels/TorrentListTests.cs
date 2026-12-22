@@ -299,6 +299,23 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TorrentsGetTheDefaultsOfWhenTheyWereAdded() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var before = app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false };
+            app.ViewModel.ApplySettings(before);
+            var adding = app.ViewModel.AddTorrentsAsync([app.WriteTorrent("one.iso")], forceDialog: false);
+
+            // The file is read in the background, and what comes after that waits for this thread.
+            app.ViewModel.ApplySettings(before with { StartTorrentsImmediately = true, DefaultTorrentSettings = before.DefaultTorrentSettings with { UploadRateBytes = 1 } });
+            await adding;
+
+            var torrent = Assert.Single(app.ViewModel.Torrents);
+            Assert.False(torrent.IsRunning);
+            Assert.Equal(before.DefaultTorrentSettings.UploadRateBytes, torrent.CurrentSettings.UploadRateBytes);
+        });
+
+        [Fact]
         public Task ManyFilesThatAreNoTorrentsGiveOneMessage() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
