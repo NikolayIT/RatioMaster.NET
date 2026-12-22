@@ -2,6 +2,7 @@ namespace RatioMaster.Core.Sessions
 {
     using System.Diagnostics;
     using System.Globalization;
+    using System.Net;
 
     using RatioMaster.Core.Abstractions;
     using RatioMaster.Core.Clients;
@@ -942,7 +943,7 @@ namespace RatioMaster.Core.Sessions
             }
 
             var listening = this.identity.Current;
-            if (!int.TryParse(listening.Port, NumberStyles.Integer, CultureInfo.InvariantCulture, out var port))
+            if (!int.TryParse(listening.Port, NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port is < 1 or > IPEndPoint.MaxPort)
             {
                 return;
             }

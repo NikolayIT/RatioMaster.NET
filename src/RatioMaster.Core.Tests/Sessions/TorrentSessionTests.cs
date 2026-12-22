@@ -1021,6 +1021,21 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.False(session.IsListening);
         }
 
+        [Theory]
+        [InlineData("70000")] // used to end the torrent with an "unexpected error"
+        [InlineData("0")] // would listen on a random port
+        [InlineData("-1")]
+        [InlineData("abc")]
+        public async Task ACustomPortThatIsNoPortIsNotListenedOn(string port)
+        {
+            var (session, _) = this.Create(QuietSettings() with { UseTcpListener = true }, identity: Identity(port));
+
+            await session.StartAsync(Ct);
+
+            Assert.False(session.IsListening);
+            Assert.Equal(TorrentSessionState.Downloading, session.State);
+        }
+
         [Fact]
         public async Task ListenerIsOpenedForDirectConnectionsAndClosedOnStop()
         {

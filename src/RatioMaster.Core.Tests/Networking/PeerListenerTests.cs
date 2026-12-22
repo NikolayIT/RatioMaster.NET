@@ -83,6 +83,101 @@ namespace RatioMaster.Core.Tests.Networking
             await AssertNoReplyAsync(port, MakeInfoHash(200));
         }
 
+        /// <summary>
+        /// A tracker that checks whether the port is open sends the handshake only up to the info hash and expects the
+        /// answer then, as the protocol asks. The listener waited 5 seconds for the peer id, longer than such a check does.
+        /// </summary>
+        [Fact]
+        public async Task AnswersAsSoonAsItKnowsTheTorrent()
+        {
+            var infoHash = MakeInfoHash(90);
+            var port = GetFreePort();
+            await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, port, Ct);
+            await using var stream = client.GetStream();
+            using var soon = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            soon.CancelAfter(TimeSpan.FromSeconds(3));
+
+            await stream.WriteAsync(BuildHandshake(infoHash, string.Empty), Ct);
+            var response = new byte[68];
+            await stream.ReadExactlyAsync(response, soon.Token);
+
+            Assert.Equal(PeerId, Encoding.ASCII.GetString(response, 48, 20));
+        }
+
+        /// <summary>
+        /// What a peer sends after its info hash is left unread. Closing the connection with it there resets it, and the
+        /// reset can reach the peer before it has read the answer.
+        /// </summary>
+        [Fact]
+        public async Task HangsUpWithoutAResetWhenThePeerSendsMore()
+        {
+            var infoHash = MakeInfoHash(91);
+            var port = GetFreePort();
+            await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, port, Ct);
+            await using var stream = client.GetStream();
+
+            await stream.WriteAsync(BuildHandshake(infoHash, "-OTHERPEER-123456789"), Ct);
+            await stream.WriteAsync(new byte[100_000], Ct); // a bitfield, for example
+            await Task.Delay(200, Ct); // a peer that takes its time to read
+            var response = new byte[200];
+            var read = 0;
+            while (await stream.ReadAsync(response.AsMemory(read), Ct) is > 0 and var more)
+            {
+                read += more;
+            }
+
+            Assert.Equal(68, read);
+            Assert.Equal(infoHash, response[28..48]);
+        }
+
+        [Fact]
+        public async Task DoesNotTakeOtherProtocolsForAHandshake()
+        {
+            var infoHash = MakeInfoHash(92);
+            var port = GetFreePort();
+            await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, port, Ct);
+            await using var stream = client.GetStream();
+
+            // All of it is in there, but not where a handshake has it.
+            await stream.WriteAsync((byte[])[.. "GET /?BitTorrent protocol"u8, .. infoHash, .. new byte[40]], Ct);
+
+            var read = 0;
+            try
+            {
+                read = await stream.ReadAsync(new byte[68], Ct);
+            }
+            catch (IOException)
+            {
+                // Reset instead of closed: not answered either.
+            }
+
+            Assert.Equal(0, read);
+        }
+
+        [Fact]
+        public async Task ListensOnIPv6AsWell()
+        {
+            Assert.SkipUnless(Socket.OSSupportsIPv6, "No IPv6 here.");
+            var infoHash = MakeInfoHash(93);
+            var port = GetFreePort();
+            await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
+
+            using var client = new TcpClient(AddressFamily.InterNetworkV6);
+            await client.ConnectAsync(IPAddress.IPv6Loopback, port, Ct);
+            await using var stream = client.GetStream();
+            await stream.WriteAsync(BuildHandshake(infoHash, "-OTHERPEER-1234567890"), Ct);
+            var response = new byte[68];
+            await stream.ReadExactlyAsync(response, Ct);
+
+            Assert.Equal(infoHash, response[28..48]);
+        }
+
         [Fact]
         public async Task ThePortStaysOpenUntilTheLastTorrentOnItLeaves()
         {
