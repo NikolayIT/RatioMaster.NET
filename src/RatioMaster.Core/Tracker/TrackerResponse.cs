@@ -57,8 +57,8 @@ namespace RatioMaster.Core.Tracker
             ArgumentNullException.ThrowIfNull(data);
             data = data[HttpMessageFraming.FinalResponseStart(data)..];
 
-            var (headerLength, bodyStart) = FindHeaderBoundary(data);
-            var rawHeaders = Encoding.Latin1.GetString(data, 0, headerLength);
+            var bodyStart = HttpMessageFraming.FindBodyStart(data) is >= 0 and var start ? start : data.Length;
+            var rawHeaders = Encoding.Latin1.GetString(data, 0, bodyStart).TrimEnd('\r', '\n');
             var lines = rawHeaders.Split(["\r\n", "\n"], StringSplitOptions.None);
             var statusLine = lines.Length > 0 ? lines[0] : string.Empty;
             var statusCode = ParseStatusCode(statusLine);
@@ -117,27 +117,6 @@ namespace RatioMaster.Core.Tracker
             }
 
             return body.TrimStart(" \t\r\n"u8);
-        }
-
-        private static (int HeaderLength, int BodyStart) FindHeaderBoundary(byte[] data)
-        {
-            for (var i = 0; i + 3 < data.Length; i++)
-            {
-                if (data[i] == '\r' && data[i + 1] == '\n' && data[i + 2] == '\r' && data[i + 3] == '\n')
-                {
-                    return (i, i + 4);
-                }
-            }
-
-            for (var i = 0; i + 1 < data.Length; i++)
-            {
-                if (data[i] == '\n' && data[i + 1] == '\n')
-                {
-                    return (i, i + 2);
-                }
-            }
-
-            return (data.Length, data.Length);
         }
 
         private static int ParseStatusCode(string statusLine)

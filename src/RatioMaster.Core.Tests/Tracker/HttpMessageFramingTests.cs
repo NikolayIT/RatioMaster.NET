@@ -63,6 +63,23 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.True(HttpMessageFraming.IsComplete(Bytes("HTTP/1.1 200 OK\nContent-Length: 2\n\nok")));
         }
 
+        /// <summary>Peers are any bytes, also those of two line breaks, and were taken for the end of the headers then.</summary>
+        [Theory]
+        [InlineData("HTTP/1.1 200 OK\n\n", "a\r\n\r\nb")]
+        [InlineData("HTTP/1.1 200 OK\r\n\r\n", "a\n\nb")]
+        [InlineData("HTTP/1.1 200 OK\nX: 1\n\r\n", "a\r\n\r\nb")]
+        [InlineData("HTTP/1.1 200 OK\r\nX: 1\r\n\n", "")]
+        public void TheBodyBeginsAfterTheFirstEmptyLine(string headers, string body)
+        {
+            Assert.Equal(headers.Length, HttpMessageFraming.FindBodyStart(Bytes(headers + body)));
+            Assert.Equal(-1, HttpMessageFraming.FindBodyStart(Bytes(headers[..^1])));
+
+            var response = TrackerResponse.Parse(Bytes(headers + body));
+            Assert.Equal(200, response.StatusCode);
+            Assert.Equal(body, Encoding.Latin1.GetString(response.Body));
+            Assert.Equal(headers.TrimEnd(), response.RawHeaders);
+        }
+
         private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text);
     }
 }

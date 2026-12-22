@@ -86,17 +86,28 @@ namespace RatioMaster.Core.Tracker
             }
         }
 
-        /// <summary>The index of the first body byte, or -1 while the header block is still incomplete.</summary>
+        /// <summary>
+        /// Gets the index of the first body byte, which is the one after the first empty line, or -1 while the header block is
+        /// still incomplete. Lines may end with a line feed alone.
+        /// </summary>
         public static int FindBodyStart(ReadOnlySpan<byte> data)
         {
-            var crlf = data.IndexOf("\r\n\r\n"u8);
-            if (crlf >= 0)
+            var next = 0;
+            while (data[next..].IndexOf((byte)'\n') is >= 0 and var lineFeed)
             {
-                return crlf + 4;
+                next += lineFeed + 1;
+                if (data[next..].StartsWith("\n"u8))
+                {
+                    return next + 1;
+                }
+
+                if (data[next..].StartsWith("\r\n"u8))
+                {
+                    return next + 2;
+                }
             }
 
-            var lf = data.IndexOf("\n\n"u8);
-            return lf >= 0 ? lf + 2 : -1;
+            return -1;
         }
 
         private static bool IsChunkedBodyComplete(ReadOnlySpan<byte> body)
