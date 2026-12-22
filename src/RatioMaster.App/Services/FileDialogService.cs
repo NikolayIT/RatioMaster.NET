@@ -16,6 +16,9 @@ namespace RatioMaster.App.Services
     /// <summary>File pickers over <see cref="IStorageProvider"/>.</summary>
     public sealed class FileDialogService(IMainWindowProvider windows) : IFileDialogService
     {
+        /// <summary>How long to wait for the drive of the folder to begin in; a network drive that is gone needs up to a minute.</summary>
+        private static readonly TimeSpan FolderPatience = TimeSpan.FromSeconds(2);
+
         private static readonly FilePickerFileType TorrentFiles = new(Strings.FileTypeTorrents)
         {
             Patterns = ["*.torrent"],
@@ -128,16 +131,19 @@ namespace RatioMaster.App.Services
             return file?.TryGetLocalPath();
         }
 
+        /// <summary>Gets the folder to begin in, or null when it is not there any more, or does not answer: the system picks one then.</summary>
         private static async Task<IStorageFolder?> FolderAsync(IStorageProvider storage, string? path)
         {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            if (string.IsNullOrWhiteSpace(path))
             {
                 return null;
             }
 
             try
             {
-                return await storage.TryGetFolderFromPathAsync(path);
+                return await Task.Run(() => Directory.Exists(path)).WaitAsync(FolderPatience)
+                    ? await storage.TryGetFolderFromPathAsync(path)
+                    : null;
             }
             catch (Exception)
             {
