@@ -46,7 +46,8 @@ namespace RatioMaster.Core.Tracker
                 raw = await this.WithCertificatePolicy(ignoreCertificateErrors).GetAsync(url, profile, proxy, cancellationToken).ConfigureAwait(false);
 
                 // A tracker may have nothing to say to a torrent that leaves.
-                var answered = raw.Dictionary is not null || (trackerEvent == TrackerEvent.Stopped && raw.StatusCode is >= 200 and < 300);
+                var answered = raw.Dictionary is not null
+                    || (trackerEvent == TrackerEvent.Stopped && raw.StatusCode is >= 200 and < 300 && raw.Body.AsSpan().Trim(" \t\r\n"u8).IsEmpty);
                 if (!answered)
                 {
                     throw new TrackerException(NotATracker(raw));

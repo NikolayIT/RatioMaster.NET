@@ -83,18 +83,26 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Equal("banned", outcome.Response.FailureReason);
         }
 
-        /// <summary>A tracker may have nothing to say to a torrent that leaves, but an error is still one.</summary>
-        [Fact]
-        public async Task AStoppedAnnounceNeedsNoContentInTheAnswer()
+        /// <summary>A tracker may have nothing to say to a torrent that leaves, but an error is still one, and so is a web page.</summary>
+        [Theory]
+        [InlineData("HTTP/1.1 200 OK\r\n\r\n", true)]
+        [InlineData("HTTP/1.1 200 OK\r\n\r\n\r\n", true)]
+        [InlineData("HTTP/1.1 500 Oops\r\n\r\n", false)]
+        [InlineData("HTTP/1.1 200 OK\r\n\r\n<html>Please sign in</html>", false)]
+        public async Task AStoppedAnnounceNeedsNoContentInTheAnswer(string answer, bool isAccepted)
         {
-            var client = ClientOver(new ScriptedTransport("HTTP/1.1 200 OK\r\n\r\n"u8.ToArray(), "HTTP/1.1 500 Oops\r\n\r\n"u8.ToArray()));
+            var announce = ClientOver(new ScriptedTransport(Encoding.ASCII.GetBytes(answer)))
+                .AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Stopped, ProxySettings.None, false, Ct);
 
-            var outcome = await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Stopped, ProxySettings.None, false, Ct);
+            if (!isAccepted)
+            {
+                await Assert.ThrowsAsync<TrackerException>(() => announce);
+                return;
+            }
+
+            var outcome = await announce;
             Assert.False(outcome.Response.HasFailure);
             Assert.Equal("OK", outcome.Exchange.Result);
-
-            await Assert.ThrowsAsync<TrackerException>(async () =>
-                await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Stopped, ProxySettings.None, false, Ct));
         }
 
         [Fact]
