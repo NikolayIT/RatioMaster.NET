@@ -47,8 +47,8 @@ namespace RatioMaster.App.ViewModels
             this.notifications = notifications;
         }
 
-        /// <summary>Raised after a batch is appended so the view can scroll to the end.</summary>
-        public event EventHandler? LinesAppended;
+        /// <summary>Raised when the newest line should come into view: after a batch of lines, and when the lines shown change.</summary>
+        public event EventHandler? ScrollToEndRequested;
 
         /// <summary>Gets the lines currently shown (all of them, or those matching the filter).</summary>
         public ObservableCollection<LogEntry> Entries { get; } = [];
@@ -86,9 +86,9 @@ namespace RatioMaster.App.ViewModels
                 this.Entries.RemoveAt(0);
             }
 
-            if (appended && this.AutoScroll)
+            if (appended)
             {
-                this.LinesAppended?.Invoke(this, EventArgs.Empty);
+                this.ScrollToEnd();
             }
         }
 
@@ -100,6 +100,8 @@ namespace RatioMaster.App.ViewModels
             {
                 this.Entries.Add(entry);
             }
+
+            this.ScrollToEnd();
         }
 
         private static string Sanitize(string name)
@@ -113,6 +115,16 @@ namespace RatioMaster.App.ViewModels
         }
 
         partial void OnFilterTextChanged(string value) => Rebuild();
+
+        partial void OnAutoScrollChanged(bool value) => ScrollToEnd();
+
+        private void ScrollToEnd()
+        {
+            if (this.AutoScroll)
+            {
+                this.ScrollToEndRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }
 
         private bool Matches(LogEntry entry) =>
             this.FilterText.Length == 0 || entry.Text.Contains(this.FilterText, StringComparison.OrdinalIgnoreCase);

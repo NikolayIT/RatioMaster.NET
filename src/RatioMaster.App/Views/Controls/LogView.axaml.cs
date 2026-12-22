@@ -1,9 +1,11 @@
 namespace RatioMaster.App.Views.Controls
 {
     using System;
-    using System.Linq;
 
+    using Avalonia;
     using Avalonia.Controls;
+    using Avalonia.Threading;
+    using Avalonia.VisualTree;
     using RatioMaster.App.ViewModels;
 
     public partial class LogView : UserControl
@@ -13,36 +15,54 @@ namespace RatioMaster.App.Views.Controls
         public LogView()
         {
             this.InitializeComponent();
-            this.DataContextChanged += this.OnDataContextChanged;
-            this.DetachedFromVisualTree += (_, _) => this.Unsubscribe();
+            this.DataContextChanged += (_, _) => this.Follow(this.IsAttachedToVisualTree() ? this.DataContext as LogViewModel : null);
         }
 
-        private void OnDataContextChanged(object? sender, EventArgs e)
+        // The view leaves the window while another tab is shown, and comes back with the same log.
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
-            this.Unsubscribe();
-            if (this.DataContext is LogViewModel viewModel)
-            {
-                this.viewModel = viewModel;
-                this.viewModel.LinesAppended += this.OnLinesAppended;
-            }
+            base.OnAttachedToVisualTree(e);
+            this.Follow(this.DataContext as LogViewModel);
         }
 
-        private void Unsubscribe()
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            this.Follow(null);
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        private void Follow(LogViewModel? log)
         {
             if (this.viewModel is not null)
             {
-                this.viewModel.LinesAppended -= this.OnLinesAppended;
-                this.viewModel = null;
+                this.viewModel.ScrollToEndRequested -= this.OnScrollToEndRequested;
+            }
+
+            this.viewModel = log;
+            if (log is not null)
+            {
+                log.ScrollToEndRequested += this.OnScrollToEndRequested;
+                if (log.AutoScroll)
+                {
+                    this.ScrollToEnd();
+                }
             }
         }
 
-        private void OnLinesAppended(object? sender, EventArgs e)
-        {
-            // Keep the newest line in view while auto-scroll is on.
-            if (this.viewModel?.Entries.LastOrDefault() is { } last)
+        private void OnScrollToEndRequested(object? sender, EventArgs e) => this.ScrollToEnd();
+
+        /// <summary>
+        /// Scrolls once the new lines are laid out; before that the list does not know where they are. By its place, as the
+        /// list would take the first line that says the same as the last one.
+        /// </summary>
+        private void ScrollToEnd() => Dispatcher.UIThread.Post(
+            () =>
             {
-                this.Lines.ScrollIntoView(last);
-            }
-        }
+                if (this.viewModel is not null && this.Lines.ItemCount > 0)
+                {
+                    this.Lines.ScrollIntoView(this.Lines.ItemCount - 1);
+                }
+            },
+            DispatcherPriority.Loaded);
     }
 }

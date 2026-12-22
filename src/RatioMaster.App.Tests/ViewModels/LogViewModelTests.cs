@@ -29,6 +29,25 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Single(this.notifications.Warnings);
         }
 
+        [Fact]
+        public void TheNewestLineIsAskedForWhileTheLogFollows()
+        {
+            var requests = 0;
+            this.log.ScrollToEndRequested += (_, _) => requests++;
+            this.Add(3);
+            Assert.Equal(1, requests);
+
+            this.log.AutoScroll = false;
+            this.Add(1);
+            this.log.FilterText = "line";
+            Assert.Equal(1, requests);
+
+            this.log.AutoScroll = true;
+            Assert.Equal(2, requests);
+            this.log.FilterText = "1";
+            Assert.Equal(3, requests);
+        }
+
         private void Add(int count)
         {
             for (var i = 1; i <= count; i++)

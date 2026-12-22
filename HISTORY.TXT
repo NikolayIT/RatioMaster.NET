@@ -53,6 +53,7 @@
 - Global: A new version that is found at the start no longer opens its dialog over another one, or while the window is in the tray; the link in the status bar tells about it. "Skip this version" takes that link away
 - Global: About, in the menu of the tray icon, works while the window is hidden or minimized, and brings the window back. The program closed with an error
 - Global: A notice that comes while the window is hidden, minimized or not open yet waits until it is on the screen. It went away unseen, the one about a mistake in clients.json for example when the program starts minimized
+- Global: The log goes on following its newest line after another tab or another torrent was open, and goes there as soon as "Auto-scroll" is switched on or the filter changes. It stayed at its first line until the next one came
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---
