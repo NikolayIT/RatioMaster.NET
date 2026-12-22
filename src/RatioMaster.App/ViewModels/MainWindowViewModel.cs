@@ -223,7 +223,7 @@ namespace RatioMaster.App.ViewModels
             {
                 if (this.settingsStore.LoadLastSession(out var problem) is { } session)
                 {
-                    this.RestoreSession(session, startImmediately: false, isLastSession: true);
+                    this.RestoreSession(FindTorrents(session), startImmediately: false, isLastSession: true);
                 }
                 else if (problem is not null)
                 {
@@ -345,7 +345,7 @@ namespace RatioMaster.App.ViewModels
 
                 if (choice is "load" or "start")
                 {
-                    this.LoadSession(session, startImmediately: choice == "start");
+                    await this.OpenSessionAsync(session, startImmediately: choice == "start");
                 }
             }
         }
@@ -496,6 +496,9 @@ namespace RatioMaster.App.ViewModels
         private static string Describe(FileProblem problem) => problem.Copy is { } copy
             ? string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, problem.Message, Path.GetFileName(copy))
             : problem.Message;
+
+        private static List<FoundTorrent> FindTorrents(SessionDocument session) =>
+            [.. session.Torrents.Select(entry => new FoundTorrent(entry, FindTorrent(entry, out var isOutOfReach), isOutOfReach))];
 
         /// <summary>
         /// Gets the torrent of a session entry: from the entry itself, or from its .torrent file for a session saved before
@@ -1106,16 +1109,17 @@ namespace RatioMaster.App.ViewModels
             if (path is not null)
             {
                 this.RememberSessionDirectory(path);
-                this.LoadSession(path, startImmediately);
+                await this.OpenSessionAsync(path, startImmediately);
             }
         }
 
-        private void LoadSession(string path, bool startImmediately)
+        private async Task OpenSessionAsync(string path, bool startImmediately)
         {
-            SessionDocument document;
+            List<FoundTorrent> torrents;
             try
             {
-                document = SessionFile.Load(path);
+                // For one from before 1.4, the .torrent files are read as well.
+                torrents = await Task.Run(() => FindTorrents(SessionFile.Load(path)));
             }
             catch (Exception ex)
             {
@@ -1123,7 +1127,7 @@ namespace RatioMaster.App.ViewModels
                 return;
             }
 
-            this.RestoreSession(document, startImmediately, isLastSession: false);
+            this.RestoreSession(torrents, startImmediately, isLastSession: false);
         }
 
         [RelayCommand(CanExecute = nameof(HasTorrents))]
@@ -1172,7 +1176,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        private void RestoreSession(SessionDocument document, bool startImmediately, bool isLastSession)
+        private void RestoreSession(List<FoundTorrent> torrents, bool startImmediately, bool isLastSession)
         {
             var inList = this.ListKeys();
             var loaded = new List<TorrentItemViewModel>();
@@ -1181,9 +1185,9 @@ namespace RatioMaster.App.ViewModels
             this.deferredListChanges++;
             try
             {
-                foreach (var entry in document.Torrents)
+                foreach (var (entry, descriptor, isOutOfReach) in torrents)
                 {
-                    if (FindTorrent(entry, out var isOutOfReach) is not { } descriptor)
+                    if (descriptor is null)
                     {
                         // Told once and not with every start: the drive may never come back.
                         missing += isLastSession && isOutOfReach && entry.ReportedMissing == true ? 0 : 1;
@@ -1348,5 +1352,8 @@ namespace RatioMaster.App.ViewModels
 
         [RelayCommand]
         private void Exit() => this.ExitRequested?.Invoke(this, EventArgs.Empty);
+
+        /// <summary>An entry of a session with its torrent, or without one, and then whether that may be there another time.</summary>
+        private sealed record FoundTorrent(SessionEntry Entry, TorrentDescriptor? Torrent, bool IsOutOfReach);
     }
 }

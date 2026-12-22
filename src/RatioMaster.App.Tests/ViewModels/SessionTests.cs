@@ -1,5 +1,8 @@
 namespace RatioMaster.App.Tests.ViewModels
 {
+    using System.IO.Pipes;
+    using System.Text;
+
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Tracker;
@@ -149,6 +152,34 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(["Add torrents: Already in the list, not added again: 1", "Session loaded: 1 torrents loaded."], app.Notifications.Information);
             Assert.Equal(2, app.ViewModel.Torrents.Count);
             Assert.Equal(Path.GetDirectoryName(path), app.ViewModel.Settings.LastSessionDirectory);
+        });
+
+        /// <summary>A pipe is as slow as a drive that has to wake up first, and as patient.</summary>
+        [Fact]
+        public Task TheWindowDoesNotWaitForASessionOnASlowDrive() => UiThread.Run(async () =>
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                // A pipe is no file there.
+                return;
+            }
+
+            using var app = new TestApp();
+            var session = SessionFile.Serialize(new SessionDocument { Torrents = [new SessionEntry { TorrentPath = app.WriteTorrent("old.iso") }] });
+            var name = $"rm-{Guid.NewGuid():N}.session";
+            using var drive = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            using var patience = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+            using var giveUp = patience.Token.Register(drive.Dispose);
+            app.Files.SessionFile = @"\\.\pipe\" + name;
+
+            var loading = app.ViewModel.LoadSessionCommand.ExecuteAsync(null);
+            await drive.WaitForConnectionAsync(patience.Token);
+            Assert.False(loading.IsCompleted);
+
+            await drive.WriteAsync(Encoding.UTF8.GetBytes(session), patience.Token);
+            drive.Dispose();
+            await loading;
+            Assert.Equal("old.iso", Assert.Single(app.ViewModel.Torrents).DisplayName);
         });
 
         [Fact]
