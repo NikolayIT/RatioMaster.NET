@@ -115,7 +115,14 @@ namespace RatioMaster.App.ViewModels
             this.trackerUrl = descriptor.TrackerUrl;
             this.progress = Math.Clamp(settings.FinishedPercent, 0, 100);
 
-            this.Log = new LogViewModel(displayName, files, clipboard, notifications);
+            this.Log = new LogViewModel(displayName, files, clipboard, notifications) { IsEnabled = settings.EnableLog };
+            this.Log.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(LogViewModel.IsEnabled))
+                {
+                    this.KeepLog(this.Log.IsEnabled);
+                }
+            };
             this.Tracker = new TrackerHistoryViewModel();
             this.Settings = new TorrentSettingsViewModel(factory.Catalog, factory, settings);
             this.Settings.PropertyChanged += (_, args) =>
@@ -276,6 +283,7 @@ namespace RatioMaster.App.ViewModels
         public void ApplySettings()
         {
             this.settings = this.Settings.ToSettings();
+            this.Log.IsEnabled = this.settings.EnableLog;
             this.session?.UpdateLiveSettings(this.settings);
             this.OnPropertyChanged(nameof(this.ClientName));
             this.OnPropertyChanged(nameof(this.StopConditionText));
@@ -337,11 +345,28 @@ namespace RatioMaster.App.ViewModels
             return running is null ? Task.CompletedTask : Task.Run(async () => await running.DisposeAsync());
         }
 
+        /// <summary>The switch in the Log tab is the one in the settings, only that it works at once.</summary>
+        private void KeepLog(bool enabled)
+        {
+            if (this.settings.EnableLog != enabled)
+            {
+                this.settings = this.settings with { EnableLog = enabled };
+                this.Settings.EnableLog = enabled;
+                this.session?.UpdateLiveSettings(this.settings);
+                this.SettingsChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
         private TorrentSession CreateSession()
         {
             var descriptor = this.Descriptor with { TrackerUrl = this.TrackerUrl };
-            var session = this.factory.Create(descriptor, this.settings, message => this.Log.Enqueue(
-                new Core.Logging.LogEntry(DateTimeOffset.Now, Core.Logging.LogLevel.Info, message)));
+            var session = this.factory.Create(descriptor, this.settings, message =>
+            {
+                if (this.settings.EnableLog)
+                {
+                    this.Log.Enqueue(new Core.Logging.LogEntry(DateTimeOffset.Now, Core.Logging.LogLevel.Info, message));
+                }
+            });
 
             session.LogEmitted += (_, entry) => this.Log.Enqueue(entry);
             session.TrackerExchangeCompleted += (_, exchange) => this.Tracker.Enqueue(exchange);

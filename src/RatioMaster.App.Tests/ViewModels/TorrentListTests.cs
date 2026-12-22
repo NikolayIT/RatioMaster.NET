@@ -138,6 +138,33 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheLogHasOneSwitchInBothPlaces() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Log.IsEnabled = false;
+            Assert.False(torrent.Settings.EnableLog);
+            Assert.False(torrent.CurrentSettings.EnableLog);
+
+            // Without a log, only errors get into it.
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
+            app.ViewModel.Tick();
+            Assert.Empty(torrent.Log.Entries);
+
+            torrent.Settings.EnableLog = true;
+            Assert.False(torrent.Log.IsEnabled);
+            torrent.ApplySettings();
+            Assert.True(torrent.Log.IsEnabled);
+            torrent.UpdateNow();
+            await TestApp.WaitUntilAsync(() =>
+            {
+                torrent.Refresh();
+                return torrent.Log.Entries.Count > 0;
+            });
+        });
+
+        [Fact]
         public Task StartingNamesTheTorrentsThatCannotStart() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

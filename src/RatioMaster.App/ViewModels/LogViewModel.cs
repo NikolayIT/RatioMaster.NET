@@ -33,6 +33,7 @@ namespace RatioMaster.App.ViewModels
         private readonly IClipboardService clipboard;
         private readonly INotificationService notifications;
 
+        /// <summary>Whether the torrent keeps a log: the same as <see cref="Core.Sessions.TorrentSettings.EnableLog"/>.</summary>
         [ObservableProperty]
         private bool isEnabled = true;
 
@@ -59,14 +60,8 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Gets the lines currently shown (all of them, or those matching the filter).</summary>
         public ObservableCollection<LogEntry> Entries { get; } = [];
 
-        /// <summary>Called from the engine's thread.</summary>
-        public void Enqueue(LogEntry entry)
-        {
-            if (this.IsEnabled)
-            {
-                this.pending.Enqueue(entry);
-            }
-        }
+        /// <summary>Called from the engine's thread, which logs only errors while the log is switched off.</summary>
+        public void Enqueue(LogEntry entry) => this.pending.Enqueue(entry);
 
         /// <summary>Called on the UI thread by the refresh timer.</summary>
         public void Drain()
