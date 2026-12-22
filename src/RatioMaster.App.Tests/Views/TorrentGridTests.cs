@@ -7,10 +7,12 @@ namespace RatioMaster.App.Tests.Views
     using Avalonia.Threading;
     using Avalonia.VisualTree;
 
+    using RatioMaster.App.Converters;
     using RatioMaster.App.Resources;
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.Views;
+    using RatioMaster.Core.Sessions;
 
     /// <summary>The list of the torrents in the main window.</summary>
     public sealed class TorrentGridTests
@@ -78,6 +80,30 @@ namespace RatioMaster.App.Tests.Views
             var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => column.Width);
             Assert.Equal(declared["Downloaded"], saved["Downloaded"]);
             Assert.Equal(222, saved["Update in"]);
+        });
+
+        [Fact]
+        public Task ValuesAreReadableInANarrowWindow() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("a.iso");
+            var window = Show(app.ViewModel, width: 900);
+            string[] measured = ["Status", "Uploaded", "Downloaded", "Ratio", "Up speed", "Down speed"];
+            foreach (var column in window.TorrentGrid.Columns.Where(column => measured.Contains(column.Tag)))
+            {
+                var content = column.GetCellContent(app.ViewModel.TorrentsView.OfType<TorrentItemViewModel>().Single())!;
+                var text = content as TextBlock ?? content.GetVisualDescendants().OfType<TextBlock>().Single();
+                if (column.Tag is "Status")
+                {
+                    text.Text = Enum.GetValues<TorrentSessionState>().Select(DisplayNames.Of).MaxBy(name => name.Length);
+                    window.UpdateLayout();
+                }
+
+                Assert.False(string.IsNullOrEmpty(text.Text));
+                Assert.False(text.TextLayout.TextLines[0].HasCollapsed, $"{column.Tag}: {text.Text} in {column.ActualWidth}");
+            }
+
+            window.Close();
         });
 
         private static IEnumerable<object?> HeadersCutShort(MainWindow window) =>

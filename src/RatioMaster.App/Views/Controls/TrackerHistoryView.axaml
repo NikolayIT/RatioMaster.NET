@@ -17,7 +17,7 @@
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnTime}" Width="Auto" MinWidth="85"
                               Binding="{Binding Timestamp, Mode=OneWay, Converter={x:Static conv:LogTimeConverter.Instance}}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnEvent}" Width="85" Binding="{Binding Kind, Mode=OneWay}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" Binding="{Binding Result, Mode=OneWay}" />
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" MinWidth="120" Binding="{Binding Result, Mode=OneWay}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnInterval}" Width="75" Binding="{Binding Interval, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />

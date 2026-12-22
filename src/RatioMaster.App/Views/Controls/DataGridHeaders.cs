@@ -18,7 +18,8 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>
         /// Measures every header the grid has created and widens its column to fit it, and the width that
         /// <paramref name="widthOfValues"/> gives for what is shown below it. Columns for which <paramref name="mayWiden"/>
-        /// returns false keep their width, and a column is never made narrower.
+        /// returns false keep their width, and a column is never made narrower. Where there is no room for all the columns,
+        /// they keep what their values need, and the grid scrolls.
         /// </summary>
         /// <returns>The columns that are wider now.</returns>
         public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden, Func<DataGridColumn, double>? widthOfValues = null)
@@ -26,16 +27,29 @@ namespace RatioMaster.App.Views.Controls
             ArgumentNullException.ThrowIfNull(grid);
             ArgumentNullException.ThrowIfNull(mayWiden);
             var wider = new List<DataGridColumn>();
+            var isAnyMinimumNew = false;
             foreach (var header in grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
-                if (column is null || !column.Width.IsAbsolute || !mayWiden(column))
+                if (column is null || !column.Width.IsAbsolute)
+                {
+                    continue;
+                }
+
+                var forValues = Math.Ceiling(widthOfValues?.Invoke(column) ?? 0);
+                if (forValues > column.MinWidth)
+                {
+                    column.MinWidth = forValues;
+                    isAnyMinimumNew = true;
+                }
+
+                if (!mayWiden(column))
                 {
                     continue;
                 }
 
                 header.Measure(Size.Infinity);
-                var needed = Math.Ceiling(Math.Max(header.DesiredSize.Width, widthOfValues?.Invoke(column) ?? 0)) + 2;
+                var needed = Math.Max(Math.Ceiling(header.DesiredSize.Width), forValues) + 2;
                 header.InvalidateMeasure();
                 if (needed > column.Width.Value)
                 {
@@ -44,7 +58,7 @@ namespace RatioMaster.App.Views.Controls
                 }
             }
 
-            if (wider.Count > 0)
+            if (wider.Count > 0 || isAnyMinimumNew)
             {
                 ShareWidthAgain(grid);
             }

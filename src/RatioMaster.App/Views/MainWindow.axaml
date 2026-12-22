@@ -202,6 +202,8 @@
                   x:CompileBindings="False"
                   ItemsSource="{Binding TorrentsView}"
                   SelectedItem="{Binding SelectedTorrent}">
+          <!-- The least widths have room for the usual values: where the window is too narrow for them, the list scrolls.
+               Those of the states, the sizes, the speeds and the ratio depend on the language (see WidthOfValues). -->
           <DataGrid.Columns>
             <DataGridTextColumn Tag="Name" Header="{x:Static res:Strings.Name}" Binding="{Binding DisplayName, Mode=OneWay}" SortMemberPath="DisplayName" Width="*" MinWidth="180" />
             <DataGridTemplateColumn Tag="Status" Header="{x:Static res:Strings.Status}" Width="135" MinWidth="80" SortMemberPath="State">
@@ -224,8 +226,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Tag="Client" Header="{x:Static res:Strings.Client}" Binding="{Binding ClientName, Mode=OneWay}" SortMemberPath="ClientName" Width="130" MinWidth="60" />
-            <DataGridTemplateColumn Tag="Progress" Header="{x:Static res:Strings.ColumnProgress}" Width="110" MinWidth="70" SortMemberPath="Progress">
+            <DataGridTextColumn Tag="Client" Header="{x:Static res:Strings.Client}" Binding="{Binding ClientName, Mode=OneWay}" SortMemberPath="ClientName" Width="130" MinWidth="90" />
+            <DataGridTemplateColumn Tag="Progress" Header="{x:Static res:Strings.ColumnProgress}" Width="110" MinWidth="80" SortMemberPath="Progress">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
                   <Grid ColumnDefinitions="*,44" VerticalAlignment="Center">
@@ -261,27 +263,27 @@
                                 HeaderTemplate="{StaticResource DataGridHeaderNumeric}"
                                 Binding="{Binding DownloadRate, Mode=OneWay, Converter={x:Static conv:Converters.Speed}}"
                                 SortMemberPath="DownloadRate" />
-            <DataGridTextColumn Tag="Seeds" Header="{x:Static res:Strings.Seeds}" Width="68" MinWidth="40"
+            <DataGridTextColumn Tag="Seeds" Header="{x:Static res:Strings.Seeds}" Width="68" MinWidth="50"
                                 CellTheme="{StaticResource DataGridCellNumeric}"
                                 HeaderTemplate="{StaticResource DataGridHeaderNumeric}"
                                 Binding="{Binding Seeders, Mode=OneWay, Converter={x:Static conv:Converters.Count}}"
                                 SortMemberPath="Seeders" />
-            <DataGridTextColumn Tag="Leechers" Header="{x:Static res:Strings.Leechers}" Width="85" MinWidth="40"
+            <DataGridTextColumn Tag="Leechers" Header="{x:Static res:Strings.Leechers}" Width="85" MinWidth="50"
                                 CellTheme="{StaticResource DataGridCellNumeric}"
                                 HeaderTemplate="{StaticResource DataGridHeaderNumeric}"
                                 Binding="{Binding Leechers, Mode=OneWay, Converter={x:Static conv:Converters.Count}}"
                                 SortMemberPath="Leechers" />
-            <DataGridTextColumn Tag="Update in" Header="{x:Static res:Strings.ColumnUpdateIn}" Width="88" MinWidth="50"
+            <DataGridTextColumn Tag="Update in" Header="{x:Static res:Strings.ColumnUpdateIn}" Width="88" MinWidth="74"
                                 CellTheme="{StaticResource DataGridCellNumeric}"
                                 HeaderTemplate="{StaticResource DataGridHeaderNumeric}"
                                 Binding="{Binding NextUpdateIn, Mode=OneWay, Converter={x:Static conv:Converters.Duration}}"
                                 SortMemberPath="NextUpdateIn" />
-            <DataGridTextColumn Tag="Total time" Header="{x:Static res:Strings.TotalTime}" Width="90" MinWidth="50" IsVisible="False"
+            <DataGridTextColumn Tag="Total time" Header="{x:Static res:Strings.TotalTime}" Width="90" MinWidth="74" IsVisible="False"
                                 CellTheme="{StaticResource DataGridCellNumeric}"
                                 HeaderTemplate="{StaticResource DataGridHeaderNumeric}"
                                 Binding="{Binding TotalRunningTime, Mode=OneWay, Converter={x:Static conv:Converters.Duration}}"
                                 SortMemberPath="TotalRunningTime" />
-            <DataGridTextColumn Tag="Tracker" Header="{x:Static res:Strings.Tracker}" Width="160" MinWidth="60" IsVisible="False"
+            <DataGridTextColumn Tag="Tracker" Header="{x:Static res:Strings.Tracker}" Width="160" MinWidth="90" IsVisible="False"
                                 Binding="{Binding TrackerHost, Mode=OneWay}" SortMemberPath="TrackerHost" />
           </DataGrid.Columns>
 
