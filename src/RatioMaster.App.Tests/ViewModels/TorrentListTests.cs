@@ -233,6 +233,37 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(222, app.ViewModel.Settings.DetailsPaneHeight);
         });
 
+        [Fact]
+        public Task ANewTimeFormatShowsAtOnceInTheOpenDetails() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.ViewModel.InitializeAsync();
+            var torrent = (await StartAsync(app, "one.iso"))[0];
+            app.ViewModel.SelectedTorrent = torrent;
+            app.ViewModel.Tick();
+            var lines = torrent.Log.Entries.ToList();
+            var exchanges = torrent.Tracker.Exchanges.ToList();
+            Assert.NotEmpty(lines);
+            Assert.NotEmpty(exchanges);
+
+            var shownAgain = 0;
+            torrent.Log.Entries.CollectionChanged += (_, e) => shownAgain += e.Action == NotifyCollectionChangedAction.Reset ? 1 : 0;
+            torrent.Tracker.Exchanges.CollectionChanged += (_, e) => shownAgain += e.Action == NotifyCollectionChangedAction.Reset ? 1 : 0;
+            foreach (var use24HourTime in new[] { true, true, false })
+            {
+                app.Dialogs.OnShow = dialog =>
+                {
+                    ((SettingsViewModel)dialog).Use24HourTime = use24HourTime;
+                    ((SettingsViewModel)dialog).SaveCommand.Execute(null);
+                };
+                await app.ViewModel.OpenSettingsCommand.ExecuteAsync(null);
+                Assert.Equal(use24HourTime ? 2 : 4, shownAgain);
+            }
+
+            Assert.Equal(lines, torrent.Log.Entries);
+            Assert.Equal(exchanges, torrent.Tracker.Exchanges);
+        });
+
         private static async Task<IReadOnlyList<TorrentItemViewModel>> StartAsync(TestApp app, params string[] names)
         {
             var torrents = await app.AddAsync(names);

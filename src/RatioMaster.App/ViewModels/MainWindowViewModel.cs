@@ -1138,8 +1138,14 @@ namespace RatioMaster.App.ViewModels
                 // Other settings may have changed while the dialog was open, such as the port of a client that just started.
                 this.settings = dialog.ApplyTo(this.settings);
                 this.SaveSettings();
-                LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
                 ThemeApplier.Apply(this.settings.Theme);
+                if (LogTimeConverter.Use24HourTime != this.settings.Use24HourTime)
+                {
+                    // The other logs get the new times when they are shown.
+                    LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
+                    this.SelectedTorrent?.Log.Rebuild();
+                    this.SelectedTorrent?.Tracker.Rebuild();
+                }
             }
         }
 

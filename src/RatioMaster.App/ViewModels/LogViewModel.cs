@@ -92,6 +92,16 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
+        /// <summary>Shows the lines again, for a change in how their time is written.</summary>
+        public void Rebuild()
+        {
+            this.Entries.Clear();
+            foreach (var entry in this.all.Where(this.Matches))
+            {
+                this.Entries.Add(entry);
+            }
+        }
+
         private static string Sanitize(string name)
         {
             foreach (var invalid in Path.GetInvalidFileNameChars())
@@ -106,15 +116,6 @@ namespace RatioMaster.App.ViewModels
 
         private bool Matches(LogEntry entry) =>
             this.FilterText.Length == 0 || entry.Text.Contains(this.FilterText, StringComparison.OrdinalIgnoreCase);
-
-        private void Rebuild()
-        {
-            this.Entries.Clear();
-            foreach (var entry in this.all.Where(this.Matches))
-            {
-                this.Entries.Add(entry);
-            }
-        }
 
         [RelayCommand]
         private void Clear()

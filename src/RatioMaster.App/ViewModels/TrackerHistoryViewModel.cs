@@ -2,6 +2,7 @@ namespace RatioMaster.App.ViewModels
 {
     using System.Collections.Concurrent;
     using System.Collections.ObjectModel;
+    using System.Linq;
 
     using CommunityToolkit.Mvvm.ComponentModel;
     using RatioMaster.Core.Tracker;
@@ -21,6 +22,20 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>Called from the engine's thread.</summary>
         public void Enqueue(TrackerExchange exchange) => this.pending.Enqueue(exchange);
+
+        /// <summary>Shows the exchanges again, for a change in how their time is written.</summary>
+        public void Rebuild()
+        {
+            var selected = this.Selected;
+            var exchanges = this.Exchanges.ToList();
+            this.Exchanges.Clear();
+            foreach (var exchange in exchanges)
+            {
+                this.Exchanges.Add(exchange);
+            }
+
+            this.Selected = selected;
+        }
 
         /// <summary>Called on the UI thread by the refresh timer.</summary>
         public void Drain()
