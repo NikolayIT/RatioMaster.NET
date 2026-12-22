@@ -338,7 +338,9 @@ namespace RatioMaster.Core.Tests.Sessions
             var elsewhere = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
             again.Start();
             elsewhere.Start();
-            await UntilAsync(() => elsewhere.State == TorrentSessionState.Downloading);
+
+            // Which of them the tracker hears first, the goodbye or the row elsewhere, is up to the thread pool.
+            await UntilAsync(() => elsewhere.State == TorrentSessionState.Downloading && tracker.Announces.Count >= 3);
             Assert.Equal(TorrentSessionState.Starting, again.State);
             Assert.Equal(3, tracker.Announces.Count);
 
