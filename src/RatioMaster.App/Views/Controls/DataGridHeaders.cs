@@ -22,6 +22,7 @@ namespace RatioMaster.App.Views.Controls
         {
             ArgumentNullException.ThrowIfNull(grid);
             ArgumentNullException.ThrowIfNull(mayWiden);
+            var isAnyWider = false;
             foreach (var header in grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
@@ -36,8 +37,26 @@ namespace RatioMaster.App.Views.Controls
                 if (needed > column.Width.Value)
                 {
                     column.Width = new DataGridLength(needed);
+                    isAnyWider = true;
                 }
             }
+
+            if (isAnyWider)
+            {
+                ShareWidthAgain(grid);
+            }
+        }
+
+        /// <summary>
+        /// The grid makes room for a column that gets wider by squeezing the ones after it. While its columns cannot be
+        /// resized, each has its own width instead, and the one that takes what is left gives the room.
+        /// </summary>
+        private static void ShareWidthAgain(DataGrid grid)
+        {
+            var canResize = grid.CanUserResizeColumns;
+            grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, false);
+            grid.UpdateLayout();
+            grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, canResize);
         }
     }
 }

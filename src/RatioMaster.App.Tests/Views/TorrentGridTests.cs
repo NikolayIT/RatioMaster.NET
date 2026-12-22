@@ -42,9 +42,36 @@ namespace RatioMaster.App.Tests.Views
             Assert.Null(restarted.Settings.SortBy);
         });
 
-        private static MainWindow Show(MainWindowViewModel viewModel)
+        /// <summary>The font of the tests is wider than the real one, so the headers are too long for their columns in English as well.</summary>
+        [Fact]
+        public Task EveryHeaderIsShownInFull() => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            var window = Show(app.ViewModel, width: 2400);
+            Assert.Empty(HeadersCutShort(window));
+
+            // Total time and Tracker are not shown at first, and are measured when they are.
+            var columns = window.TorrentGrid.Columns;
+            foreach (var column in columns)
+            {
+                column.IsVisible = true;
+            }
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(HeadersCutShort(window));
+            Assert.All(columns.Skip(1), column => Assert.Equal(column.Width.Value, column.ActualWidth));
+            window.Close();
+        });
+
+        private static IEnumerable<object?> HeadersCutShort(MainWindow window) =>
+            window.GetVisualDescendants().OfType<DataGridColumnHeader>()
+                .Where(header => header.IsVisible && header.GetVisualDescendants().OfType<TextBlock>().Any(t => t.TextLayout.TextLines.Any(line => line.HasCollapsed)))
+                .Select(header => header.Content);
+
+        private static MainWindow Show(MainWindowViewModel viewModel, double? width = null)
         {
             var window = new MainWindow { DataContext = viewModel };
+            window.Width = width ?? window.Width;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             return window;

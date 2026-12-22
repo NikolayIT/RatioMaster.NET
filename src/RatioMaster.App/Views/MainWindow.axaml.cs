@@ -48,6 +48,7 @@ namespace RatioMaster.App.Views
             foreach (var column in this.TorrentGrid.Columns)
             {
                 this.defaultColumnWidths[column] = column.Width;
+                column.PropertyChanged += this.OnColumnPropertyChanged;
             }
 
             if (Localization.IsRightToLeft)
@@ -69,11 +70,7 @@ namespace RatioMaster.App.Views
             this.PropertyChanged += this.OnWindowPropertyChanged;
             this.PositionChanged += (_, _) => this.OnPlacementChanged();
 
-            // Translated headers can be longer than the English defaults allow for; widths the user set are kept.
-            this.Opened += (_, _) => Dispatcher.UIThread.Post(
-                () => DataGridHeaders.Fit(this.TorrentGrid, c => this.defaultColumnWidths.TryGetValue(c, out var width) && c.Width.Equals(width)),
-                DispatcherPriority.Loaded);
-
+            this.Opened += (_, _) => this.FitColumns();
             this.BuildColumnsMenu();
         }
 
@@ -419,6 +416,24 @@ namespace RatioMaster.App.Views
                 this.ColumnsMenu.Items.Add(item);
             }
         }
+
+        private void OnColumnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == DataGridColumn.IsVisibleProperty)
+            {
+                this.FitColumns();
+            }
+        }
+
+        /// <summary>
+        /// Translated headers can be longer than the English defaults allow for; widths the user set are kept. The header of
+        /// a column that was hidden can be measured after the next layout only.
+        /// </summary>
+        private void FitColumns() =>
+            Dispatcher.UIThread.Post(() => DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth), DispatcherPriority.Loaded);
+
+        /// <summary>Goes by the width a column wants, and not by the one it has where the window is too narrow for all of them.</summary>
+        private bool HasDefaultWidth(DataGridColumn column) => column.Width.Value.Equals(this.defaultColumnWidths[column].Value);
 
         private void ApplyColumnLayout(IReadOnlyList<ColumnLayout> layouts)
         {
