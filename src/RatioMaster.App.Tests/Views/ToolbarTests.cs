@@ -2,6 +2,8 @@ namespace RatioMaster.App.Tests.Views
 {
     using Avalonia;
     using Avalonia.Controls;
+    using Avalonia.Controls.Presenters;
+    using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
 
@@ -28,6 +30,21 @@ namespace RatioMaster.App.Tests.Views
             Resize(window, 2400);
             Assert.All(Texts(window), text => Assert.True(text.IsVisible));
             Assert.Equal([], OutOfReach(window));
+            window.Close();
+        });
+
+        [Fact]
+        public Task AButtonThatCannotBeUsedDoesNotLookPressed() => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            var window = new MainWindow { DataContext = app.ViewModel };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            // The list is empty, so there is nothing to start, stop, update or remove.
+            var disabled = window.ToolbarButtons.Children.OfType<Button>().Where(button => !button.IsEffectivelyEnabled).ToList();
+            Assert.Equal(6, disabled.Count);
+            Assert.All(disabled, button => Assert.Equal(0, ((ISolidColorBrush)button.GetVisualDescendants().OfType<ContentPresenter>().First().Background!).Color.A));
             window.Close();
         });
 

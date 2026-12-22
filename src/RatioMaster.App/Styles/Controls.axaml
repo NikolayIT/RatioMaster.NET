@@ -113,8 +113,12 @@
   </Style>
 
   <Style Selector="Button.toolbar:disabled">
-    <Setter Property="Opacity" Value="0.45" />
     <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+  </Style>
+
+  <!-- Without the box of other disabled buttons: next to buttons that have none, one with a box looks pressed. -->
+  <Style Selector="Button.toolbar:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
   <Style Selector="Button.toolbar > StackPanel">
