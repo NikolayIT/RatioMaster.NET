@@ -14,7 +14,7 @@
                 ItemsSource="{Binding Exchanges}"
                 SelectedItem="{Binding Selected}">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnTime}" Width="85"
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnTime}" Width="Auto" MinWidth="85"
                               Binding="{Binding Timestamp, Mode=OneWay, Converter={x:Static conv:LogTimeConverter.Instance}}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnEvent}" Width="85" Binding="{Binding Kind, Mode=OneWay}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" Binding="{Binding Result, Mode=OneWay}" />
