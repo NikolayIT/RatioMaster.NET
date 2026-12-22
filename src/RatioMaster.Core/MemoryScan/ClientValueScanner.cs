@@ -246,7 +246,9 @@ namespace RatioMaster.Core.MemoryScan
             Key = values.Key ?? fallback.Key,
             Port = values.Port ?? fallback.Port,
             NumWant = values.NumWant ?? fallback.NumWant,
-            Source = ClientIdentitySource.CopiedFromProcess,
+
+            // A key that was made up is to be made up again when the client would, which goes by the source.
+            Source = values.Key is null ? ClientIdentitySource.Generated : ClientIdentitySource.CopiedFromProcess,
         };
 
         private static string? Match(Regex regex, string text)

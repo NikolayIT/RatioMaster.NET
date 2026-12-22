@@ -50,6 +50,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("FALLBACK", identity.Key);
             Assert.Equal("1", identity.Port);
             Assert.Equal("200", identity.NumWant);
+            Assert.Equal(ClientIdentitySource.Generated, identity.Source); // so that its key is renewed like a made-up one
         }
 
         /// <summary>
