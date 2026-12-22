@@ -12,7 +12,9 @@ namespace RatioMaster.Core.Tracker
             trackerUrl = trackerUrl.Trim();
             var query = trackerUrl.IndexOf('?', StringComparison.Ordinal);
             var slash = (query < 0 ? trackerUrl : trackerUrl[..query]).LastIndexOf('/');
-            if (slash < 0 || slash + 1 + 8 > trackerUrl.Length)
+
+            // Behind the "://" is the host, which can begin with "announce" as well.
+            if (slash < trackerUrl.IndexOf("://", StringComparison.Ordinal) + 3 || slash + 1 + 8 > trackerUrl.Length)
             {
                 return null;
             }

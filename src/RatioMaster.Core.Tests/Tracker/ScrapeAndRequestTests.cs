@@ -15,6 +15,7 @@ namespace RatioMaster.Core.Tests.Tracker
         [InlineData("http://t.org/tracker/announce.php", "http://t.org/tracker/scrape.php?info_hash=%aa")]
         [InlineData("http://t.test/announce?key=ab/cd", "http://t.test/scrape?key=ab/cd&info_hash=%aa")]
         [InlineData(" http://t.test/announce\n", "http://t.test/scrape?info_hash=%aa")]
+        [InlineData("https://announce.test/announce", "https://announce.test/scrape?info_hash=%aa")]
         public void DerivesScrapeUrlFromAnnounce(string announce, string expected)
         {
             Assert.Equal(expected, ScrapeUrlBuilder.TryBuild(announce, "%aa"));
@@ -24,6 +25,9 @@ namespace RatioMaster.Core.Tests.Tracker
         [InlineData("http://t/track")]
         [InlineData("http://t/ann")]
         [InlineData("http://t/")]
+        [InlineData("https://announce.test")]
+        [InlineData("https://announce.test?passkey=ab/cd")]
+        [InlineData("https://announce.test/?passkey=ab/cd")]
         public void ReturnsNullWhenPathDoesNotStartWithAnnounce(string announce)
         {
             Assert.Null(ScrapeUrlBuilder.TryBuild(announce, "%aa"));
