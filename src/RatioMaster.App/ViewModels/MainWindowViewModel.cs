@@ -505,31 +505,12 @@ namespace RatioMaster.App.ViewModels
 
         private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + TrackerUrl.ForRequest(trackerUrl);
 
-        /// <summary>Saves torrents as a session. Returns what is wrong when that fails.</summary>
-        private static string? Save(string path, IEnumerable<TorrentItemViewModel> torrents)
+        /// <summary>Saves torrents as a session. Returns what is in the file then.</summary>
+        private static string Save(string path, IEnumerable<TorrentItemViewModel> torrents)
         {
-            try
-            {
-                SessionFile.Save(path, new SessionDocument { Torrents = [.. torrents.Select(t => t.ToSessionEntry())] });
-                return null;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return ex.Message;
-            }
-        }
-
-        /// <summary>Gets what is in a session file, or null when there is none or it cannot be read.</summary>
-        private static string? ContentOf(string path)
-        {
-            try
-            {
-                return ConfigFile.Read(path);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return null;
-            }
+            var content = SessionFile.Serialize(new SessionDocument { Torrents = [.. torrents.Select(t => t.ToSessionEntry())] });
+            ConfigFile.Write(path, content);
+            return content;
         }
 
         private static bool CanBeStarted(TorrentItemViewModel torrent) => !torrent.IsRunning && torrent.State != TorrentSessionState.Stopping;
@@ -1199,26 +1180,36 @@ namespace RatioMaster.App.ViewModels
             // The torrents that are in the list now. Saying goodbye to a tracker that does not answer takes a minute, in which
             // the user can remove them or close the program; that is why they are saved before it, too.
             var torrents = this.Torrents.ToList();
+            string? saved = null;
             if (stopFirst)
             {
                 var stops = StopAllOfAsync(torrents);
-                Save(path, torrents);
-                var saved = ContentOf(path);
+                try
+                {
+                    saved = Save(path, torrents);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // It is tried again when they have stopped, and told when that does not work either.
+                }
+
                 await stops;
-                if (ContentOf(path) is { } content && content != saved)
+            }
+
+            try
+            {
+                if (saved is not null && File.Exists(path) && ConfigFile.Read(path) != saved)
                 {
                     // Another list was saved there meanwhile, in this window or on another computer.
                     return;
                 }
-            }
 
-            if (Save(path, torrents) is { } error)
-            {
-                this.notifications.ShowWarning(Strings.CouldNotSave, error);
-            }
-            else
-            {
+                Save(path, torrents);
                 this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
             }
         }
 
