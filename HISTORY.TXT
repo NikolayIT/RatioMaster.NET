@@ -61,6 +61,7 @@
 - Global: A maximized window is maximized again when it comes back from the tray, or up from the taskbar after "Start minimized", and at the next start when the program was closed while it was minimized. The place and the size it has when it is not maximized are saved as they were; they became those of the maximized window
 - Global: With "Start minimized" and "Minimize to the tray" the program starts in the tray right away. Its window appeared for a moment first
 - Global: An unexpected error no longer ends the program, and with it all the torrents. A notice tells about it, and errors.log in the configuration folder has the details for a report
+- Global: The window closes at once when the program quits, while the last torrents say goodbye to their trackers in the background. It stayed there for up to 20 seconds and did not react
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

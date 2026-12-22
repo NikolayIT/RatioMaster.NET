@@ -79,7 +79,7 @@ namespace RatioMaster.App
                 }
 
                 viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop);
-                viewModel.RestoreRequested += (_, _) => window.RestoreFromTray();
+                viewModel.RestoreRequested += (_, _) => this.Restore(window);
                 desktop.ShutdownRequested += this.OnShutdownRequested;
 
                 // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back.
@@ -89,7 +89,7 @@ namespace RatioMaster.App
                     {
                         if (e.Kind == ActivationKind.Reopen)
                         {
-                            window.RestoreFromTray();
+                            this.Restore(window);
                         }
                     };
                 }
@@ -178,6 +178,15 @@ namespace RatioMaster.App
             this.mainViewModel?.ShutdownNow(TimeSpan.FromSeconds(3));
         }
 
+        private void Restore(MainWindow window)
+        {
+            // The tray icon is there until the last torrent has said goodbye.
+            if (!this.shuttingDown)
+            {
+                window.RestoreFromTray();
+            }
+        }
+
         /// <summary>
         /// Keeps the program, and with it the torrents, running after an error in one of the things it does on the UI thread.
         /// When errors keep coming, it is better to end than to go on like that.
@@ -219,6 +228,8 @@ namespace RatioMaster.App
             this.shuttingDown = true;
             if (this.mainViewModel is { } viewModel)
             {
+                // The torrents may need a few seconds to say goodbye; nobody has to look at that.
+                this.services?.GetRequiredService<IMainWindowProvider>().Window?.Hide();
                 try
                 {
                     await viewModel.ShutdownAsync(TimeSpan.FromSeconds(5));
