@@ -39,8 +39,8 @@ paru -S ratiomaster.net-bin
   supports it (Windows fully, Linux best effort), otherwise generates values that match the client.
 - Upload and download speeds with optional random jitter, plus a fresh random speed on every announce.
 - Honours the tracker's announce interval, scrapes for seeders and leechers, and follows redirects.
-- Stops automatically after a time, or when seeders, leechers, uploaded, downloaded or the
-  leecher/seeder ratio crosses a limit.
+- Stops automatically after a time, or when seeders, leechers, uploaded, downloaded, the
+  upload/download ratio or the leecher/seeder ratio crosses a limit.
 - Pauses the upload while the tracker reports no leechers, one of the things a tracker can notice;
   can be switched off per torrent.
 - Answers incoming peer handshakes on the announced port so the torrent looks connectable.
