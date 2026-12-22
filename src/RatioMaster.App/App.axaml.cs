@@ -117,7 +117,6 @@ namespace RatioMaster.App
         {
             var services = new ServiceCollection();
 
-            AppPaths.EnsureConfigDirectory();
             var catalog = ClientProfileCatalog.Load(AppPaths.UserClientsFile, out catalogWarning);
 
             services.AddSingleton(catalog);

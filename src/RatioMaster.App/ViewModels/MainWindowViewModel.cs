@@ -76,6 +76,8 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Set when the last session could not be read: the file is copied before it is written over.</summary>
         private bool lastSessionUnread;
 
+        private bool settingsSaveFailed;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSelection))]
         private TorrentItemViewModel? selectedTorrent;
@@ -287,7 +289,7 @@ namespace RatioMaster.App.ViewModels
         {
             this.timer.Stop();
             this.SaveLastSession();
-            this.settingsStore.Save(this.settings);
+            this.SaveSettings();
 
             using var cts = new CancellationTokenSource(timeout);
             var stops = this.Torrents.Select(async t =>
@@ -328,7 +330,7 @@ namespace RatioMaster.App.ViewModels
         {
             this.timer.Stop();
             this.SaveLastSession();
-            this.settingsStore.Save(this.settings);
+            this.SaveSettings();
             try
             {
                 Task.WaitAll([.. this.Torrents.Select(t => t.StopInBackgroundAsync())], timeout);
@@ -350,7 +352,7 @@ namespace RatioMaster.App.ViewModels
         public void ApplySettings(AppSettings settings)
         {
             this.settings = settings;
-            this.settingsStore.Save(this.settings);
+            this.SaveSettings();
         }
 
         /// <summary>Refreshes the rows, the status bar and the tray once a second, and saves the session when it changed.</summary>
@@ -593,17 +595,35 @@ namespace RatioMaster.App.ViewModels
 
         private TorrentItemViewModel CreateItem(TorrentDescriptor descriptor, TorrentSettings settings, string displayName)
         {
-            var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.files);
+            var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.files, this.notifications);
             item.RemoveRequested += async (s, _) => await this.RemoveAsync((TorrentItemViewModel)s!);
             item.SettingsChanged += (_, _) => this.sessionSaveDue = true;
             return item;
+        }
+
+        /// <summary>Saves the settings; a folder that cannot be written to is reported once, not with every change.</summary>
+        private void SaveSettings()
+        {
+            try
+            {
+                this.settingsStore.Save(this.settings);
+                this.settingsSaveFailed = false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (!this.settingsSaveFailed)
+                {
+                    this.settingsSaveFailed = true;
+                    this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
+                }
+            }
         }
 
         /// <summary>Saves the port a client just got, so that its torrents announce the same one after a restart.</summary>
         private void SaveClientPorts()
         {
             this.settings = this.settings with { ClientPorts = this.factory.Ports.Snapshot() };
-            this.settingsStore.Save(this.settings);
+            this.SaveSettings();
         }
 
         private void RememberTorrentDirectory(string path)
@@ -612,7 +632,7 @@ namespace RatioMaster.App.ViewModels
             if (!string.IsNullOrEmpty(directory) && directory != this.settings.LastTorrentDirectory)
             {
                 this.settings = this.settings with { LastTorrentDirectory = directory };
-                this.settingsStore.Save(this.settings);
+                this.SaveSettings();
             }
         }
 
@@ -738,7 +758,7 @@ namespace RatioMaster.App.ViewModels
             // completed one would make every new torrent start as a seed that never downloaded anything.
             var defaults = torrent.CurrentSettings with { FinishedPercent = this.settings.DefaultTorrentSettings.FinishedPercent };
             this.settings = this.settings with { DefaultTorrentSettings = defaults };
-            this.settingsStore.Save(this.settings);
+            this.SaveSettings();
             this.notifications.ShowInformation(Strings.DefaultsUpdatedTitle, Strings.DefaultsUpdatedMessage);
         }
 
@@ -838,7 +858,16 @@ namespace RatioMaster.App.ViewModels
                 await this.StopAllAsync();
             }
 
-            SessionFile.Save(path, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry())] });
+            try
+            {
+                SessionFile.Save(path, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry())] });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
+                return;
+            }
+
             this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
         }
 
@@ -848,7 +877,7 @@ namespace RatioMaster.App.ViewModels
             if (!string.IsNullOrEmpty(directory) && directory != this.settings.LastSessionDirectory)
             {
                 this.settings = this.settings with { LastSessionDirectory = directory };
-                this.settingsStore.Save(this.settings);
+                this.SaveSettings();
             }
         }
 
@@ -961,7 +990,7 @@ namespace RatioMaster.App.ViewModels
             {
                 // A client may have got its port while the dialog was open.
                 this.settings = saved with { ClientPorts = this.factory.Ports.Snapshot() };
-                this.settingsStore.Save(this.settings);
+                this.SaveSettings();
                 LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
                 ThemeApplier.Apply(this.settings.Theme);
             }
@@ -1017,7 +1046,7 @@ namespace RatioMaster.App.ViewModels
             if (choice == NewVersionChoice.Skip)
             {
                 this.settings = this.settings with { SkippedVersion = result.RemoteVersion };
-                this.settingsStore.Save(this.settings);
+                this.SaveSettings();
             }
         }
 

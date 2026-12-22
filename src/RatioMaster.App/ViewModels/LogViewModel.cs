@@ -12,6 +12,7 @@ namespace RatioMaster.App.ViewModels
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
     using RatioMaster.App.Converters;
+    using RatioMaster.App.Resources;
     using RatioMaster.App.Services.Abstractions;
     using RatioMaster.Core.Logging;
 
@@ -24,8 +25,9 @@ namespace RatioMaster.App.ViewModels
 
         private readonly ConcurrentQueue<LogEntry> pending = new();
         private readonly List<LogEntry> all = new(1024);
-        private readonly IFileDialogService? files;
-        private readonly IClipboardService? clipboard;
+        private readonly IFileDialogService files;
+        private readonly IClipboardService clipboard;
+        private readonly INotificationService notifications;
         private readonly string torrentName;
 
         [ObservableProperty]
@@ -37,11 +39,12 @@ namespace RatioMaster.App.ViewModels
         [ObservableProperty]
         private string filterText = string.Empty;
 
-        public LogViewModel(string torrentName = "torrent", IFileDialogService? files = null, IClipboardService? clipboard = null)
+        public LogViewModel(string torrentName, IFileDialogService files, IClipboardService clipboard, INotificationService notifications)
         {
             this.torrentName = torrentName;
             this.files = files;
             this.clipboard = clipboard;
+            this.notifications = notifications;
         }
 
         /// <summary>Raised after a batch is appended so the view can scroll to the end.</summary>
@@ -121,26 +124,24 @@ namespace RatioMaster.App.ViewModels
         }
 
         [RelayCommand]
-        private async Task CopyAllAsync()
-        {
-            if (this.clipboard is not null)
-            {
-                await this.clipboard.SetTextAsync(this.BuildText());
-            }
-        }
+        private async Task CopyAllAsync() => await this.clipboard.SetTextAsync(this.BuildText());
 
         [RelayCommand]
         private async Task SaveAsync()
         {
-            if (this.files is null)
+            var path = await this.files.SaveLogFileAsync($"{Sanitize(this.torrentName)}.log");
+            if (path is null)
             {
                 return;
             }
 
-            var path = await this.files.SaveLogFileAsync($"{Sanitize(this.torrentName)}.log");
-            if (path is not null)
+            try
             {
                 await File.WriteAllTextAsync(path, this.BuildText());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
             }
         }
 

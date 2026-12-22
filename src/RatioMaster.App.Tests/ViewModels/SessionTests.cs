@@ -103,6 +103,20 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task ASessionThatCannotBeSavedSaysSo() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("one.iso");
+            app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            Directory.CreateDirectory(app.Files.SessionTarget + ".tmp");
+
+            await app.ViewModel.SaveSessionCommand.ExecuteAsync(null);
+
+            Assert.StartsWith("Could not save: ", Assert.Single(app.Notifications.Warnings), StringComparison.Ordinal);
+            Assert.Empty(app.Notifications.Information);
+        });
+
+        [Fact]
         public Task CancellingStopAllAndSaveStopsNothing() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
@@ -117,6 +131,22 @@ namespace RatioMaster.App.Tests.ViewModels
             await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
             Assert.Equal(TorrentSessionState.Stopped, torrent.State);
             Assert.True(File.Exists(app.Files.SessionTarget));
+        });
+
+        [Fact]
+        public Task SettingsThatCannotBeSavedAreReportedOnce() => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            var temporary = Directory.CreateDirectory(app.Store.FilePath + ".tmp");
+
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { Use24HourTime = true });
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { Use24HourTime = false });
+            Assert.StartsWith("Could not save: ", Assert.Single(app.Notifications.Warnings), StringComparison.Ordinal);
+
+            temporary.Delete();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { Use24HourTime = true });
+            Assert.Single(app.Notifications.Warnings);
+            Assert.True(app.Store.Load().Use24HourTime);
         });
     }
 }

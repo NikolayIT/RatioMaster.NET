@@ -1008,6 +1008,10 @@
     <value>{0} The file is kept as {1}.</value>
     <comment>Text of a notification under "Could not read the settings" or "Could not load session". {0} = what is wrong with the file, a sentence in English; {1} = a file name such as settings.json.broken.</comment>
   </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Could not save</value>
+    <comment>Title of a notification: the settings, a session or a log could not be written. The text under it is the reason, in English.</comment>
+  </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Session loaded</value>
     <comment>Notification title.</comment>

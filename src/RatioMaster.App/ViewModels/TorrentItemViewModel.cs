@@ -104,7 +104,8 @@ namespace RatioMaster.App.ViewModels
             TorrentSessionFactory factory,
             IUiDispatcher dispatcher,
             IClipboardService clipboard,
-            IFileDialogService files)
+            IFileDialogService files,
+            INotificationService notifications)
         {
             this.Descriptor = descriptor;
             this.settings = settings;
@@ -114,7 +115,7 @@ namespace RatioMaster.App.ViewModels
             this.trackerUrl = descriptor.TrackerUrl;
             this.progress = Math.Clamp(settings.FinishedPercent, 0, 100);
 
-            this.Log = new LogViewModel(displayName, files, clipboard);
+            this.Log = new LogViewModel(displayName, files, clipboard, notifications);
             this.Tracker = new TrackerHistoryViewModel();
             this.Settings = new TorrentSettingsViewModel(factory.Catalog, factory, settings);
             this.Settings.PropertyChanged += (_, args) =>

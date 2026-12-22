@@ -26,8 +26,6 @@ namespace RatioMaster.Core.Settings
         /// <summary>Gets the optional user-supplied client profiles that extend or override the built-in ones.</summary>
         public static string UserClientsFile => Path.Combine(ConfigDirectory, "clients.json");
 
-        public static void EnsureConfigDirectory() => Directory.CreateDirectory(ConfigDirectory);
-
         internal static string ResolveConfigDirectory(string? chosen)
         {
             if (!string.IsNullOrWhiteSpace(chosen))
