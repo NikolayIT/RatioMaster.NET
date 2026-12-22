@@ -171,7 +171,11 @@ namespace RatioMaster.App
             var catalog = ClientProfileCatalog.Load(AppPaths.UserClientsFile, out catalogWarning);
 
             services.AddSingleton(catalog);
-            services.AddSingleton<ISettingsStore>(_ => new SettingsStore { BeforeWriting = instance is null ? null : instance.Hold });
+            services.AddSingleton<ISettingsStore>(_ => new SettingsStore
+            {
+                BeforeWriting = instance is null ? null : instance.Hold,
+                IsFolderTaken = instance is { IsFolderTaken: true },
+            });
             services.AddSingleton<ILocalIpProvider>(LocalIpProvider.Instance);
             services.AddSingleton<ITrackerClient>(_ => new TrackerClient());
             services.AddSingleton(_ => new ClientValueScanner());

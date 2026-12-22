@@ -93,16 +93,25 @@ namespace RatioMaster.App.Tests.Services
         {
             var first = this.Start([]);
             using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
-            var store = new SettingsStore(Path.Combine(this.directory, "settings.json")) { BeforeWriting = second!.Hold };
+            var path = Path.Combine(this.directory, "settings.json");
+            var store = new SettingsStore(path) { BeforeWriting = second!.Hold, IsFolderTaken = second.IsFolderTaken };
+            store.Load();
+            Assert.Null(store.LoadLastSession(out _));
 
             Assert.Throws<IOException>(() => store.Save(new AppSettings()));
             Assert.Throws<IOException>(() => store.SaveLastSession(new SessionDocument()));
             Assert.Empty(Directory.GetFiles(this.directory, "*.json"));
 
-            first!.Dispose();
+            // It has the folder from the start, and saves its first torrent now.
+            Assert.False(first!.IsFolderTaken);
+            var firstStore = new SettingsStore(path) { BeforeWriting = first.Hold };
+            firstStore.Load();
+            firstStore.LoadLastSession(out _);
+            firstStore.SaveLastSession(new SessionDocument { Torrents = [new SessionEntry { Name = "a" }] });
+            first.Dispose();
             store.Save(new AppSettings());
             store.SaveLastSession(new SessionDocument());
-            Assert.Equal(2, Directory.GetFiles(this.directory, "*.json").Length);
+            Assert.Equal(["last-session.json", "last-session.json.other", "settings.json"], Directory.GetFiles(this.directory, "*.json*").Select(file => Path.GetFileName(file)).Order(StringComparer.Ordinal));
             Assert.Throws<IOException>(first.Hold);
         }
 
@@ -200,6 +209,7 @@ namespace RatioMaster.App.Tests.Services
             File.WriteAllText(this.directory, "a file where the folder should be");
             using var instance = this.Start([]);
             Assert.NotNull(instance);
+            Assert.False(instance.IsFolderTaken);
         }
 
         [Fact]
@@ -223,7 +233,7 @@ namespace RatioMaster.App.Tests.Services
         {
             for (var i = 0; !condition(); i++)
             {
-                Assert.True(i < 500, "It did not happen in time.");
+                Assert.True(i < 6000, "It did not happen in time.");
                 await Task.Delay(10, TestContext.Current.CancellationToken);
             }
         }

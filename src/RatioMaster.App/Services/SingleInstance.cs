@@ -17,6 +17,7 @@ namespace RatioMaster.App.Services
     internal sealed class SingleInstance : IDisposable
     {
         private const string RequestExtension = ".request";
+        private const string FolderLock = "folder";
 
         private readonly string directory;
         private readonly string name;
@@ -41,6 +42,21 @@ namespace RatioMaster.App.Services
             // but each desktop has its own that answers: nobody would see a window that comes up on another one.
             this.name = "instance-" + string.Concat(Environment.MachineName.Split(Path.GetInvalidFileNameChars()))
                 + (OperatingSystem.IsWindows() ? "-" + Process.GetCurrentProcess().SessionId : string.Empty);
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the folder is another program's. Without its lock file it is nobody's: it cannot be
+        /// written to, or the drive it is on is not there.
+        /// </summary>
+        public bool IsFolderTaken
+        {
+            get
+            {
+                lock (this.gate)
+                {
+                    return this.folder is null && File.Exists(this.LockPath(FolderLock));
+                }
+            }
         }
 
         /// <summary>Gets a value indicating whether this is the program that answers on this desktop.</summary>
@@ -120,7 +136,7 @@ namespace RatioMaster.App.Services
                     // In this order: of two that start together, the second must not find the folder taken and the desktop free.
                     Directory.CreateDirectory(this.directory);
                     this.desktop ??= this.OpenLock(this.name);
-                    this.folder = this.OpenLock("folder");
+                    this.folder = this.OpenLock(FolderLock);
                 }
             }
         }
@@ -232,9 +248,11 @@ namespace RatioMaster.App.Services
             }
         }
 
+        private string LockPath(string name) => Path.Combine(this.directory, name + ".lock");
+
         private FileStream OpenLock(string name)
         {
-            var path = Path.Combine(this.directory, name + ".lock");
+            var path = this.LockPath(name);
             if (OperatingSystem.IsWindows())
             {
                 return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);

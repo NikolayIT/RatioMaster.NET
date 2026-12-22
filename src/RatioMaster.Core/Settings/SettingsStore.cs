@@ -26,10 +26,16 @@ namespace RatioMaster.Core.Settings
         /// </summary>
         public Action? BeforeWriting { get; init; }
 
+        /// <summary>
+        /// Gets a value indicating whether the folder is another program's at the start. That one can still write the files that
+        /// are not there yet, which are otherwise a sign that the drive with the folder was not connected.
+        /// </summary>
+        public bool IsFolderTaken { get; init; }
+
         /// <summary>Loads the settings, returning defaults when the file is missing or cannot be read.</summary>
         public AppSettings Load()
         {
-            var settings = this.settingsFile.Read(CoreJson.ReadSettings, out var problem);
+            var settings = this.settingsFile.Read(CoreJson.ReadSettings, this.IsFolderTaken, out var problem);
             this.LoadError = problem;
             return settings ?? new AppSettings();
         }
@@ -41,7 +47,7 @@ namespace RatioMaster.Core.Settings
             this.settingsFile.Write(JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings));
         }
 
-        public SessionDocument? LoadLastSession(out FileProblem? problem) => this.lastSessionFile.Read(SessionFile.Parse, out problem);
+        public SessionDocument? LoadLastSession(out FileProblem? problem) => this.lastSessionFile.Read(SessionFile.Parse, this.IsFolderTaken, out problem);
 
         public void SaveLastSession(SessionDocument session)
         {

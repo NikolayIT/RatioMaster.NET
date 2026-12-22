@@ -152,6 +152,30 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.True(second.Load().Use24HourTime);
         }
 
+        /// <summary>Two computers begin with an empty folder, and the first one to save ends before the other.</summary>
+        [Fact]
+        public void FilesOfTheCopyThatHadTheFolderAreTakenOver()
+        {
+            var path = Path.Combine(this.directory, "settings.json");
+            var second = new SettingsStore(path) { IsFolderTaken = true };
+            second.Load();
+            Assert.Null(second.LoadLastSession(out var problem));
+            Assert.Null(problem);
+
+            var first = new SettingsStore(path);
+            first.Load();
+            first.Save(new AppSettings { Theme = AppTheme.Dark });
+            first.SaveLastSession(new SessionDocument { Torrents = [new SessionEntry { Name = "a" }] });
+            second.Save(new AppSettings { Use24HourTime = true });
+            second.SaveLastSession(new SessionDocument { Torrents = [new SessionEntry { Name = "b" }] });
+
+            var session = Path.Combine(this.directory, AppPaths.LastSessionFileName);
+            Assert.Equal("b", Assert.Single(SessionFile.Load(session).Torrents).Name);
+            Assert.Equal("a", Assert.Single(SessionFile.Load(session + ".other").Torrents).Name);
+            Assert.True(second.Load().Use24HourTime);
+            Assert.Equal(AppTheme.Dark, new SettingsStore(path + ".other").Load().Theme);
+        }
+
         [Fact]
         public async Task AFileAnotherProgramReadsForAMomentIsWaitedFor()
         {
