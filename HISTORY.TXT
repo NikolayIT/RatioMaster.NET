@@ -12,6 +12,7 @@
 - RM: "Pause the upload while the tracker reports no leechers" does not count the torrent itself. A tracker counts a torrent that downloads among the leechers, so one that was alone with the seeders was told "1 leecher", itself, and went on uploading to nobody, which the option is there to prevent
 - RM: "Update now" while an announce is already on its way does not send a second one right after it, which trackers refuse as too early
 - RM: A completed download is announced to its last byte. The downloaded amount was rounded down to a multiple of 16 bytes also when nothing was left, so it came to a few bytes less than the torrent
+- RM: A torrent that is in the list twice with different trackers announces to both with one peer id and one key, as the one torrent of a real client does (issue #59). Each row made up its own, and the listener they share answered a peer with the peer id of one row when its tracker had given it the other's. Rows with a custom identity keep their own; what it leaves blank comes from the row already running. Thanks to elgegeto, who proposed this too
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -1,0 +1,62 @@
+namespace RatioMaster.Core.Sessions
+{
+    using RatioMaster.Core.Abstractions;
+    using RatioMaster.Core.Clients;
+
+    /// <summary>
+    /// The identity a running torrent announces with. The rows of one torrent with different trackers share one, because
+    /// in a real client they are one torrent, with one peer id and one key for all of its trackers (issue #59). A new key
+    /// made for one of them is therefore the key of them all.
+    /// </summary>
+    internal sealed class SessionIdentity
+    {
+        private readonly Lock gate = new();
+        private ClientIdentity current;
+        private DateTimeOffset keyMadeAt;
+
+        public SessionIdentity(ClientIdentity identity, DateTimeOffset now)
+        {
+            this.current = identity ?? throw new ArgumentNullException(nameof(identity));
+            this.keyMadeAt = now;
+        }
+
+        public ClientIdentity Current
+        {
+            get
+            {
+                lock (this.gate)
+                {
+                    return this.current;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Makes a new key when the emulated client would have. uTorrent and BitTorrent do every ten minutes, so a
+        /// session that announced the same key for hours would not look like them. Only a generated identity gets one:
+        /// a key read out of the real client's memory, or typed by the user, is theirs to keep.
+        /// </summary>
+        public void RefreshKeyIfDue(ClientProfile profile, IRandomSource random, DateTimeOffset now)
+        {
+            ArgumentNullException.ThrowIfNull(profile);
+            ArgumentNullException.ThrowIfNull(random);
+            lock (this.gate)
+            {
+                if (profile.KeyRefresh != KeyRefreshPolicy.Timed || this.current.Source != ClientIdentitySource.Generated)
+                {
+                    return;
+                }
+
+                // Measured both ways, so a clock set back does not keep a key for longer.
+                var age = now - this.keyMadeAt;
+                if (age >= TimeSpan.Zero && age < TimeSpan.FromMinutes(Math.Max(1, profile.KeyRefreshMinutes)))
+                {
+                    return;
+                }
+
+                this.keyMadeAt = now;
+                this.current = this.current with { Key = new ClientIdentityGenerator(random).GenerateValue(profile.Key) };
+            }
+        }
+    }
+}

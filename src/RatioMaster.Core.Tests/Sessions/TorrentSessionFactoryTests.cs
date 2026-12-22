@@ -12,6 +12,8 @@ namespace RatioMaster.Core.Tests.Sessions
     {
         private static readonly ClientProfileCatalog Catalog = ClientProfileCatalog.Load();
 
+        private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
         private static TorrentDescriptor Descriptor => new()
         {
             InfoHash = new byte[20],
@@ -151,9 +153,9 @@ namespace RatioMaster.Core.Tests.Sessions
             var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0" };
             var logs = new List<string>();
 
-            factory.Create(Descriptor, settings);
-            factory.Create(Descriptor, settings, logs.Add);
-            factory.Create(Descriptor, settings);
+            factory.Create(Descriptor with { InfoHash = Hash(1) }, settings);
+            factory.Create(Descriptor with { InfoHash = Hash(2) }, settings, logs.Add);
+            factory.Create(Descriptor with { InfoHash = Hash(3) }, settings);
             Assert.Equal(1, process.Opens);
             Assert.Contains(logs, l => l.StartsWith("Not looking for the uTorrent process again yet", StringComparison.Ordinal));
 
@@ -172,9 +174,7 @@ namespace RatioMaster.Core.Tests.Sessions
 
             for (var i = 0; i < 1000; i++)
             {
-                var hash = new byte[20];
-                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(hash, i);
-                var session = factory.Create(Descriptor with { InfoHash = hash }, settings);
+                var session = factory.Create(Descriptor with { InfoHash = Hash(i) }, settings);
 
                 Assert.Equal(ClientIdentitySource.CopiedFromProcess, session.Identity.Source);
                 Assert.Equal("-UT360S-abc123", session.Identity.PeerId);
@@ -201,11 +201,115 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(Catalog.DefaultName, session.Profile.Name);
         }
 
-        private static TorrentSessionFactory CreateFactory(IProcessMemoryScanner? memory = null) => new(
+        /// <summary>
+        /// A real client has one torrent with two trackers there, and one peer id (issue #59). With a peer id each, the
+        /// listener they share answered a peer with the id of one row when its tracker had given it the other's.
+        /// </summary>
+        [Fact]
+        public void TheRowsOfOneTorrentShareTheirIdentity()
+        {
+            var factory = CreateFactory();
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0" };
+
+            var first = factory.Create(Descriptor, settings);
+            var second = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
+
+            Assert.Equal(first.Identity, second.Identity);
+        }
+
+        [Fact]
+        public void OtherTorrentsAndOtherClientsHaveIdentitiesOfTheirOwn()
+        {
+            var factory = CreateFactory();
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0" };
+            var first = factory.Create(Descriptor, settings);
+
+            var otherTorrent = factory.Create(Descriptor with { InfoHash = Hash(1) }, settings);
+            var otherClient = factory.Create(Descriptor, settings with { ClientName = "qBittorrent 5.2.4" });
+
+            Assert.NotEqual(first.Identity.PeerId, otherTorrent.Identity.PeerId);
+            Assert.StartsWith("-qB", otherClient.Identity.PeerId, StringComparison.Ordinal);
+        }
+
+        /// <summary>uTorrent makes a new key every ten minutes, for the torrent and not for each of its trackers.</summary>
+        [Fact]
+        public async Task ANewKeyIsTheKeyOfAllTheRowsOfATorrent()
+        {
+            var clock = new FakeClock();
+            var tracker = new FakeTrackerClient();
+            var factory = CreateFactory(tracker: tracker, clock: clock);
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0", UseTcpListener = false };
+            var first = factory.Create(Descriptor, settings);
+            var second = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
+            await first.StartAsync(Ct);
+            await second.StartAsync(Ct);
+
+            clock.Advance(TimeSpan.FromMinutes(11));
+            first.RequestUpdate();
+            await first.TickAsync(Ct);
+            clock.Advance(TimeSpan.FromMinutes(1));
+            second.RequestUpdate();
+            await second.TickAsync(Ct);
+
+            var keys = tracker.Announces.Select(a => a.Values.Key).ToList();
+            Assert.Equal(4, keys.Count);
+            Assert.Equal(keys[0], keys[1]);
+            Assert.NotEqual(keys[0], keys[2]);
+            Assert.Equal(keys[2], keys[3]);
+            Assert.Equal(keys[3], second.Snapshot.Key);
+            Assert.Single(tracker.Announces.Select(a => a.Values.PeerId).Distinct());
+        }
+
+        [Fact]
+        public async Task ATorrentGetsANewIdentityOnceAllOfItsRowsHaveStopped()
+        {
+            var factory = CreateFactory();
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0", UseTcpListener = false };
+            var first = factory.Create(Descriptor, settings);
+            var second = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
+            await first.StartAsync(Ct);
+            await second.StartAsync(Ct);
+
+            await first.StopAsync();
+            var again = factory.Create(Descriptor, settings);
+            await again.StartAsync(Ct);
+            Assert.Equal(second.Identity.PeerId, again.Identity.PeerId); // the other row still runs
+
+            await second.StopAsync();
+            await again.StopAsync();
+            Assert.NotEqual(second.Identity.PeerId, factory.Create(Descriptor, settings).Identity.PeerId);
+        }
+
+        [Fact]
+        public void ACustomIdentityIsItsRowsOwnAndTakesOnlyWhatItLeavesBlank()
+        {
+            var factory = CreateFactory();
+            var automatic = new TorrentSettings { ClientName = "uTorrent 3.6.0" };
+            var first = factory.Create(Descriptor, automatic with { IdentityMode = IdentityMode.Custom, CustomPeerId = "-UT360S-mine" });
+            var second = factory.Create(Descriptor, automatic);
+            Assert.NotEqual("-UT360S-mine", second.Identity.PeerId);
+
+            var third = factory.Create(Descriptor, automatic with { IdentityMode = IdentityMode.Custom, CustomKey = "MINE" });
+
+            Assert.Equal("-UT360S-mine", first.Identity.PeerId);
+            Assert.Equal(second.Identity.PeerId, third.Identity.PeerId);
+            Assert.Equal("MINE", third.Identity.Key);
+            Assert.Equal(ClientIdentitySource.Custom, third.Identity.Source);
+        }
+
+        private static byte[] Hash(int number)
+        {
+            var hash = new byte[20];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(hash, number);
+            return hash;
+        }
+
+        private static TorrentSessionFactory CreateFactory(IProcessMemoryScanner? memory = null, FakeTrackerClient? tracker = null, FakeClock? clock = null) => new(
             Catalog,
-            new FakeTrackerClient(),
+            tracker ?? new FakeTrackerClient(),
             new ClientValueScanner(memory ?? NullProcessMemoryScanner.Instance),
             new FakeLocalIpProvider(),
-            new DeterministicRandomSource(99));
+            new DeterministicRandomSource(99),
+            clock);
     }
 }

@@ -46,9 +46,9 @@ namespace RatioMaster.Core.Sessions
         private readonly IRandomSource random;
         private readonly ISystemClock clock;
         private readonly PeerListenerPool listeners;
+        private readonly SessionIdentity identity;
         private readonly Lock gate = new();
 
-        private ClientIdentity identity;
         private TorrentSettings settings;
         private TorrentSessionState state = TorrentSessionState.Idle;
         private string? stopReason;
@@ -94,8 +94,8 @@ namespace RatioMaster.Core.Sessions
         private bool startedSent;
         private bool completedSent;
 
-        /// <summary>When the current key was generated, for the clients that roll theirs while running.</summary>
-        private int keyGeneratedAtSecond;
+        /// <summary>The key of the last announce, to log when it has changed.</summary>
+        private string announcedKey;
 
         private PeerListenerRegistration? listener;
         private CancellationTokenSource? loopCts;
@@ -112,6 +112,20 @@ namespace RatioMaster.Core.Sessions
             IRandomSource? random = null,
             ISystemClock? clock = null,
             PeerListenerPool? listeners = null)
+            : this(descriptor, profile, new SessionIdentity(identity, (clock ?? SystemClock.Instance).Now), settings, tracker, localIpProvider, random, clock, listeners)
+        {
+        }
+
+        internal TorrentSession(
+            TorrentDescriptor descriptor,
+            ClientProfile profile,
+            SessionIdentity identity,
+            TorrentSettings settings,
+            ITrackerClient tracker,
+            ILocalIpProvider? localIpProvider,
+            IRandomSource? random,
+            ISystemClock? clock,
+            PeerListenerPool? listeners)
         {
             this.descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
             this.profile = profile ?? throw new ArgumentNullException(nameof(profile));
@@ -122,6 +136,7 @@ namespace RatioMaster.Core.Sessions
             this.random = random ?? SystemRandomSource.Instance;
             this.clock = clock ?? SystemClock.Instance;
             this.listeners = listeners ?? PeerListenerPool.Shared;
+            this.announcedKey = identity.Current.Key;
             this.currentUploadRate = settings.UploadRateBytes;
             this.currentDownloadRate = settings.DownloadRateBytes;
             this.uploadRandomEnabled = settings.UploadRandomEnabled;
@@ -140,7 +155,7 @@ namespace RatioMaster.Core.Sessions
 
         public ClientProfile Profile => this.profile;
 
-        public ClientIdentity Identity => this.identity;
+        public ClientIdentity Identity => this.identity.Current;
 
         public TorrentSettings Settings => this.settings;
 
@@ -174,11 +189,14 @@ namespace RatioMaster.Core.Sessions
                             ? null
                             : TimeSpan.FromSeconds(Math.Max(0, this.currentInterval - this.elapsedInInterval)),
                         StopAfterRemaining = this.ComputeStopAfterRemaining(),
-                        Key = this.identity.Key,
+                        Key = this.identity.Current.Key,
                     };
                 }
             }
         }
+
+        /// <summary>Gets the identity itself, for another row of the same torrent to share.</summary>
+        internal SessionIdentity SharedIdentity => this.identity;
 
         /// <summary>
         /// Gets a value indicating whether the tracker's last swarm figures said nobody else is downloading and the settings
@@ -292,7 +310,6 @@ namespace RatioMaster.Core.Sessions
                 this.uploaded = 0;
                 this.downloaded = 0;
                 this.totalRunningSeconds = 0;
-                this.keyGeneratedAtSecond = 0;
                 this.elapsedInInterval = 0;
                 this.haveInitialPeers = false;
                 this.shouldStop = false;
@@ -565,48 +582,26 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Rolls the tracker key when the emulated client would have. uTorrent and BitTorrent make up a new one
-        /// every ten minutes, so a session that announced the same key for hours would not look like them.
-        /// Only a generated identity rotates: a key read out of the real client's memory, or typed by the user,
-        /// is theirs to keep. The caller holds the gate, so this reports back rather than logging itself.
-        /// </summary>
-        private bool RefreshKeyIfDue()
-        {
-            if (this.profile.KeyRefresh != KeyRefreshPolicy.Timed
-                || this.identity.Source != ClientIdentitySource.Generated)
-            {
-                return false;
-            }
-
-            var lifetimeSeconds = Math.Max(1, this.profile.KeyRefreshMinutes) * 60;
-            if (this.totalRunningSeconds - this.keyGeneratedAtSecond < lifetimeSeconds)
-            {
-                return false;
-            }
-
-            this.keyGeneratedAtSecond = this.totalRunningSeconds;
-            this.identity = this.identity with { Key = new ClientIdentityGenerator(this.random).GenerateValue(this.profile.Key) };
-            return true;
-        }
-
-        /// <summary>
         /// Gets the numwant for the next announce: the identity's, unless that is still the client's own default and
         /// the client asks for fewer peers once it seeds (<see cref="ClientProfile.SeedingNumWant"/>). Call it inside the gate.
         /// </summary>
-        private string CurrentNumWant() =>
+        private string NumWantOf(ClientIdentity announcing) =>
             this.left == 0
             && this.profile.SeedingNumWant is { } seeding
-            && this.identity.NumWant == this.profile.DefaultNumWant.ToString(CultureInfo.InvariantCulture)
+            && announcing.NumWant == this.profile.DefaultNumWant.ToString(CultureInfo.InvariantCulture)
                 ? seeding.ToString(CultureInfo.InvariantCulture)
-                : this.identity.NumWant;
+                : announcing.NumWant;
 
         private AnnounceValues BuildAnnounceValues()
         {
-            bool keyRolled;
+            this.identity.RefreshKeyIfDue(this.profile, this.random, this.clock.Now);
+            var announcing = this.identity.Current;
+            bool keyChanged;
             AnnounceValues values;
             lock (this.gate)
             {
-                keyRolled = this.RefreshKeyIfDue();
+                keyChanged = this.announcedKey != announcing.Key;
+                this.announcedKey = announcing.Key;
 
                 this.uploaded = AnnounceMath.RoundDown(this.uploaded, AnnounceMath.UploadedDenominator);
 
@@ -620,19 +615,19 @@ namespace RatioMaster.Core.Sessions
                 values = new AnnounceValues
                 {
                     InfoHashEncoded = InfoHashEncoder.Encode(this.descriptor.InfoHash, this.profile.HashUpperCase, this.profile.Unreserved),
-                    PeerId = this.identity.PeerId,
-                    Port = this.identity.Port,
+                    PeerId = announcing.PeerId,
+                    Port = announcing.Port,
                     Uploaded = this.uploaded,
                     Downloaded = this.downloaded,
                     Left = this.left,
-                    Key = this.identity.Key,
-                    NumWant = this.CurrentNumWant(),
+                    Key = announcing.Key,
+                    NumWant = this.NumWantOf(announcing),
                     LocalIp = this.LocalIp,
                 };
             }
 
             // Outside the gate: the log event runs whatever a subscriber hooked up to it.
-            if (keyRolled)
+            if (keyChanged)
             {
                 this.Log(LogLevel.Info, Strings.LogNewTrackerKey);
             }
@@ -946,13 +941,14 @@ namespace RatioMaster.Core.Sessions
                 return;
             }
 
-            if (!int.TryParse(this.identity.Port, NumberStyles.Integer, CultureInfo.InvariantCulture, out var port))
+            var listening = this.identity.Current;
+            if (!int.TryParse(listening.Port, NumberStyles.Integer, CultureInfo.InvariantCulture, out var port))
             {
                 return;
             }
 
             // Shared with every other torrent announced with this port, as a real client's one listening port is.
-            this.listener = this.listeners.Join(port, this.descriptor.InfoHash, this.identity.PeerId, message => this.Log(LogLevel.Info, message));
+            this.listener = this.listeners.Join(port, this.descriptor.InfoHash, listening.PeerId, message => this.Log(LogLevel.Info, message));
         }
 
         private async Task CloseListenerAsync()
