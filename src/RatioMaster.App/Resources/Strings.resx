@@ -1000,6 +1000,14 @@
     <value>Could not load session</value>
     <comment>Notification title; the reason follows.</comment>
   </data>
+  <data name="CouldNotReadSettings" xml:space="preserve">
+    <value>Could not read the settings</value>
+    <comment>Title of a notification: settings.json is damaged, so the program starts with the default settings.</comment>
+  </data>
+  <data name="UnreadableFileKept" xml:space="preserve">
+    <value>{0} The file is kept as {1}.</value>
+    <comment>Text of a notification under "Could not read the settings" or "Could not load session". {0} = what is wrong with the file, a sentence in English; {1} = a file name such as settings.json.broken.</comment>
+  </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Session loaded</value>
     <comment>Notification title.</comment>

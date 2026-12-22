@@ -11,39 +11,31 @@ namespace RatioMaster.Core.Settings
 
         public string FilePath { get; }
 
-        /// <summary>Loads the settings, returning defaults when the file is missing or unreadable.</summary>
+        public string? LoadError { get; private set; }
+
+        /// <summary>
+        /// Loads the settings, returning defaults when the file is missing or unreadable. An unreadable one is copied first
+        /// (see <see cref="ConfigFile.SetAside"/>), as the next change of a setting writes over it.
+        /// </summary>
         public AppSettings Load()
         {
+            this.LoadError = null;
             try
             {
-                if (!File.Exists(this.FilePath))
-                {
-                    return new AppSettings();
-                }
-
-                var json = File.ReadAllText(this.FilePath);
-                return JsonSerializer.Deserialize(json, CoreJsonContext.Default.AppSettings) ?? new AppSettings();
+                return File.Exists(this.FilePath) ? CoreJson.ReadSettings(ConfigFile.Read(this.FilePath)) : new AppSettings();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
+                ConfigFile.SetAside(this.FilePath);
+                this.LoadError = ex.Message;
                 return new AppSettings();
             }
         }
 
-        /// <summary>Writes the settings atomically so a crash cannot leave a truncated file.</summary>
         public void Save(AppSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
-            var directory = Path.GetDirectoryName(this.FilePath);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            var json = JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings);
-            var temporary = this.FilePath + ".tmp";
-            File.WriteAllText(temporary, json);
-            File.Move(temporary, this.FilePath, overwrite: true);
+            ConfigFile.Write(this.FilePath, JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings));
         }
     }
 }

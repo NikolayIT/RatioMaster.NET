@@ -780,6 +780,12 @@
   <data name="CouldNotLoadSession" xml:space="preserve">
     <value>Kunne ikke laste inn økt</value>
   </data>
+  <data name="CouldNotReadSettings" xml:space="preserve">
+    <value>Could not read the settings</value>
+  </data>
+  <data name="UnreadableFileKept" xml:space="preserve">
+    <value>{0} The file is kept as {1}.</value>
+  </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Økt lastet inn</value>
   </data>

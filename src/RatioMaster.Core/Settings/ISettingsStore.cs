@@ -7,6 +7,9 @@ namespace RatioMaster.Core.Settings
     {
         string FilePath { get; }
 
+        /// <summary>Gets what kept the last <see cref="Load"/> from reading the file; null when nothing did.</summary>
+        string? LoadError { get; }
+
         AppSettings Load();
 
         void Save(AppSettings settings);

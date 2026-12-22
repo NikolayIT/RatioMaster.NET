@@ -67,6 +67,9 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         private bool sessionSaveDue;
 
+        /// <summary>Set when the last session could not be read: the file is copied before it is written over.</summary>
+        private bool lastSessionUnread;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSelection))]
         private TorrentItemViewModel? selectedTorrent;
@@ -160,15 +163,20 @@ namespace RatioMaster.App.ViewModels
         {
             LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
             this.IsDetailsPaneVisible = true;
-            this.timer.Start();
 
-            this.LocalIpText = await this.localIp.GetLocalIpAsync();
+            // Before anything that waits: until the torrents are back, quitting would save a session without them.
+            if (this.settingsStore.LoadError is { } error)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotReadSettings, KeptAside(error, this.settingsStore.FilePath));
+            }
 
             if (this.settings.RestoreLastSessionOnStartup && File.Exists(this.lastSessionFile))
             {
-                await this.RestoreSessionAsync(this.lastSessionFile, startImmediately: false, announce: false);
+                this.RestoreSession(this.lastSessionFile, startImmediately: false, isLastSession: true);
             }
 
+            this.timer.Start();
+            this.LocalIpText = await this.localIp.GetLocalIpAsync();
             if (this.settings.CheckForUpdatesOnStartup)
             {
                 _ = this.CheckForUpdatesAsync(quiet: true);
@@ -263,7 +271,7 @@ namespace RatioMaster.App.ViewModels
 
                 if (choice is "load" or "start")
                 {
-                    await this.RestoreSessionAsync(session, startImmediately: choice == "start", announce: true);
+                    this.RestoreSession(session, startImmediately: choice == "start", isLastSession: false);
                 }
             }
         }
@@ -373,6 +381,9 @@ namespace RatioMaster.App.ViewModels
             Task.WhenAll(torrents.Where(t => t.IsRunning).Select(t => t.StopAsync()));
 
         private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
+
+        private static string KeptAside(string error, string path) =>
+            string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, error, Path.GetFileName(path) + ".broken");
 
         private string BuildTrayToolTip(int running, long up, long down)
         {
@@ -774,7 +785,7 @@ namespace RatioMaster.App.ViewModels
             var path = await this.files.PickSessionFileAsync(this.settings.LastSessionDirectory);
             if (path is not null)
             {
-                await this.RestoreSessionAsync(path, startImmediately, announce: true);
+                this.RestoreSession(path, startImmediately, isLastSession: false);
             }
         }
 
@@ -813,16 +824,18 @@ namespace RatioMaster.App.ViewModels
             Torrents = this.Torrents.Select(t => t.ToSessionEntry()).ToList(),
         };
 
-        private async Task RestoreSessionAsync(string path, bool startImmediately, bool announce)
+        private void RestoreSession(string path, bool startImmediately, bool isLastSession)
         {
             SessionDocument document;
             try
             {
                 document = SessionFile.Load(path);
             }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Xml.XmlException or System.Text.Json.JsonException)
+            catch (Exception ex)
             {
-                this.notifications.ShowWarning(Strings.CouldNotLoadSession, ex.Message);
+                // Whatever is wrong with it, the last session must not be written over without a copy.
+                this.lastSessionUnread |= isLastSession;
+                this.notifications.ShowWarning(Strings.CouldNotLoadSession, isLastSession ? KeptAside(ex.Message, path) : ex.Message);
                 return;
             }
 
@@ -872,7 +885,7 @@ namespace RatioMaster.App.ViewModels
             this.ReportAlreadyInList(skipped);
             this.SelectedTorrent ??= this.Torrents.FirstOrDefault();
 
-            if (announce)
+            if (!isLastSession)
             {
                 var loaded = document.Torrents.Count - missing;
                 var message = missing == 0
@@ -890,6 +903,13 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.sessionSaveDue = false;
+            if (this.lastSessionUnread && ConfigFile.SetAside(this.lastSessionFile) is null)
+            {
+                // Better no autosave than one over the only copy of a session that could not be read.
+                return;
+            }
+
+            this.lastSessionUnread = false;
             try
             {
                 SessionFile.Save(this.lastSessionFile, this.BuildSessionDocument());

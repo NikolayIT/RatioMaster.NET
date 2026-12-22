@@ -17,7 +17,7 @@ namespace RatioMaster.Core.Sessions
         public static SessionDocument Load(string path)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
-            return Parse(File.ReadAllText(path));
+            return Parse(ConfigFile.Read(path));
         }
 
         public static SessionDocument Parse(string content)
@@ -29,7 +29,7 @@ namespace RatioMaster.Core.Sessions
                 return ParseLegacyXml(trimmed);
             }
 
-            return JsonSerializer.Deserialize(content, CoreJsonContext.Default.SessionDocument) ?? new SessionDocument();
+            return CoreJson.ReadSession(content);
         }
 
         public static void Save(string path, SessionDocument document)
@@ -37,16 +37,7 @@ namespace RatioMaster.Core.Sessions
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             ArgumentNullException.ThrowIfNull(document);
 
-            var directory = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            var json = JsonSerializer.Serialize(document, CoreJsonContext.Default.SessionDocument);
-            var temporary = path + ".tmp";
-            File.WriteAllText(temporary, json);
-            File.Move(temporary, path, overwrite: true);
+            ConfigFile.Write(path, JsonSerializer.Serialize(document, CoreJsonContext.Default.SessionDocument));
         }
 
         /// <summary>Reads the 0.43 XML format: &lt;main&gt;&lt;RatioMaster&gt;...&lt;/RatioMaster&gt;&lt;/main&gt;.</summary>
