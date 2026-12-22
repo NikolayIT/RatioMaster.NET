@@ -39,8 +39,8 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private const int MaxCatchUpSeconds = 30;
 
-        /// <summary>How far past the time of the next update the clock has to be for it to be overdue: it and the seconds counted never quite agree.</summary>
-        private const int OverdueSeconds = 5;
+        /// <summary>How far ahead of the seconds counted the clock has to be for them to follow it: the two never quite agree.</summary>
+        private const int ClockAheadSeconds = 5;
         private const long RatioMinimumDownloadedBytes = 100 * 1024;
 
         private readonly TorrentDescriptor descriptor;
@@ -76,7 +76,7 @@ namespace RatioMaster.Core.Sessions
         private int currentInterval;
         private int elapsedInInterval;
 
-        /// <summary>When the next update is due by the clock, which goes on while the computer sleeps (<see cref="IsOverdue"/>).</summary>
+        /// <summary>When the next update is due by the clock, which goes on while the computer sleeps (<see cref="CatchUpWithClock"/>).</summary>
         private DateTimeOffset updateDueAt;
 
         /// <summary>How many announces in a row something other than a tracker answered.</summary>
@@ -610,6 +610,11 @@ namespace RatioMaster.Core.Sessions
                     }
                 }
 
+                if (this.state != TorrentSessionState.Updating)
+                {
+                    this.CatchUpWithClock();
+                }
+
                 return null;
             }
         }
@@ -621,7 +626,7 @@ namespace RatioMaster.Core.Sessions
             {
                 // Past the interval and not just at its end: the first of the seconds counted had begun before the answer came.
                 var isCompleted = this.completedDue;
-                if (!this.IsUnderWay || !(isCompleted || this.forceUpdate || this.elapsedInInterval > this.currentInterval || this.IsOverdue()))
+                if (!this.IsUnderWay || !(isCompleted || this.forceUpdate || this.elapsedInInterval > this.currentInterval))
                 {
                     return null;
                 }
@@ -642,11 +647,18 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Gets whether the clock is past the time of the next update although the seconds counted are not: the computer was
-        /// asleep, and the tracker has probably dropped the torrent meanwhile. Real clients go by the clock and announce as
-        /// soon as they wake up. Call it inside the gate.
+        /// Moves the time since the last update on to what it is by the clock when that is well ahead of the seconds counted:
+        /// the computer was asleep. The tracker drops the torrent when the update is late, and real clients go by the clock
+        /// and announce as soon as they wake up. Call it inside the gate.
         /// </summary>
-        private bool IsOverdue() => this.clock.Now - this.updateDueAt >= TimeSpan.FromSeconds(OverdueSeconds);
+        private void CatchUpWithClock()
+        {
+            var secondsLeft = (int)Math.Floor((this.updateDueAt - this.clock.Now).TotalSeconds);
+            if (this.currentInterval - this.elapsedInInterval - secondsLeft >= ClockAheadSeconds)
+            {
+                this.elapsedInInterval = this.currentInterval - secondsLeft;
+            }
+        }
 
         /// <summary>Grows the counters for one second. Returns true when the download has just completed.</summary>
         private bool ApplyCounterGrowth()

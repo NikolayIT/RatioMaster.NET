@@ -749,9 +749,9 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Theory]
-        [InlineData(20)] // a short sleep: the update is not due yet
-        [InlineData(-300)] // the clock set back
-        public async Task AClockChangeWithinTheIntervalDoesNotAnnounce(int minutes)
+        [InlineData(20, 480)] // a short sleep: the update is not due yet, but sooner than the seconds counted say
+        [InlineData(-300, 1680)] // the clock set back
+        public async Task AClockChangeWithinTheIntervalDoesNotAnnounce(int minutes, int secondsLeft)
         {
             var (session, tracker) = this.Create(totalLength: 1_000_000_000);
             await session.StartAsync(Ct);
@@ -761,6 +761,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await this.TickAsync(session, 60);
 
             Assert.Single(tracker.Announces);
+            Assert.Equal(TimeSpan.FromSeconds(secondsLeft), session.Snapshot.NextUpdateIn);
         }
 
         [Fact]
