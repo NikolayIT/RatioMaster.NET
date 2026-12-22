@@ -1,8 +1,11 @@
 namespace RatioMaster.App.Tests.ViewModels
 {
+    using System.Globalization;
+
     using RatioMaster.App.ViewModels;
     using RatioMaster.Core.Clients;
-    using Xunit;
+    using RatioMaster.Core.Networking;
+    using RatioMaster.Core.Sessions;
 
     public sealed class TorrentSettingsViewModelTests
     {
@@ -10,15 +13,15 @@ namespace RatioMaster.App.Tests.ViewModels
         public void ClearingABaseSpeedPreventsSavingUntilCorrected()
         {
             var editor = CreateEditor();
-            Assert.True(editor.IsSpeedSettingsValid);
+            Assert.True(editor.IsValid);
 
             editor.UploadKb = null;
-            Assert.False(editor.IsSpeedSettingsValid);
-            Assert.NotNull(editor.SpeedValidationMessage);
+            Assert.False(editor.IsValid);
+            Assert.Equal("Upload (kB/s): enter a value.", editor.ValidationMessage);
 
             editor.UploadKb = 0m;
-            Assert.True(editor.IsSpeedSettingsValid);
-            Assert.Null(editor.SpeedValidationMessage);
+            Assert.True(editor.IsValid);
+            Assert.Null(editor.ValidationMessage);
         }
 
         [Fact]
@@ -28,10 +31,10 @@ namespace RatioMaster.App.Tests.ViewModels
             editor.NextUpdateRandomUpload = true;
             editor.NextUpdateUploadMinKb = null;
 
-            Assert.False(editor.IsSpeedSettingsValid);
+            Assert.False(editor.IsValid);
 
             editor.NextUpdateUploadMinKb = 10m;
-            Assert.True(editor.IsSpeedSettingsValid);
+            Assert.True(editor.IsValid);
         }
 
         [Fact]
@@ -42,23 +45,11 @@ namespace RatioMaster.App.Tests.ViewModels
             editor.NextUpdateDownloadMinKb = 70m;
             editor.NextUpdateDownloadMaxKb = 60m;
 
-            Assert.False(editor.IsSpeedSettingsValid);
-            Assert.Contains("minimum", editor.SpeedValidationMessage!);
+            Assert.False(editor.IsValid);
+            Assert.Equal("Download: the minimum is higher than the maximum.", editor.ValidationMessage);
 
             editor.NextUpdateRandomDownload = false;
-            Assert.True(editor.IsSpeedSettingsValid);
-        }
-
-        [Fact]
-        public void NonIntegralRandomRangeIsRejected()
-        {
-            var editor = CreateEditor();
-            editor.UploadRandomMinKb = 1.5m;
-
-            Assert.False(editor.IsSpeedSettingsValid);
-
-            editor.UploadRandomMinKb = 2m;
-            Assert.True(editor.IsSpeedSettingsValid);
+            Assert.True(editor.IsValid);
         }
 
         [Fact]
@@ -86,7 +77,7 @@ namespace RatioMaster.App.Tests.ViewModels
             editor.UploadRandomEnabled = false;
             editor.UploadRandomMaxKb = decimal.MaxValue;
 
-            Assert.True(editor.IsSpeedSettingsValid);
+            Assert.True(editor.IsValid);
             Assert.Equal(int.MaxValue, editor.ToSettings().UploadRandomMaxKb);
         }
 
@@ -97,20 +88,211 @@ namespace RatioMaster.App.Tests.ViewModels
             var raised = 0;
             editor.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsSpeedSettingsValid))
+                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsValid))
                 {
                     raised++;
                 }
             };
 
             editor.UploadRandomMaxKb = 0m;
-            Assert.False(editor.IsSpeedSettingsValid);
+            Assert.False(editor.IsValid);
 
             editor.UploadRandomMaxKb = 10m;
-            Assert.True(editor.IsSpeedSettingsValid);
+            Assert.True(editor.IsValid);
             Assert.Equal(2, raised);
         }
 
-        private static TorrentSettingsViewModel CreateEditor() => new(ClientProfileCatalog.Load());
+        [Fact]
+        public void EveryEmptyBoxThatMattersIsNamed()
+        {
+            AssertMissing("Download (kB/s)", e => e.DownloadKb = null);
+            AssertMissing("Upload (kB/s) + random", e => e.UploadRandomMinKb = null);
+            AssertMissing("Download (kB/s) + random", e => e.DownloadRandomMaxKb = null);
+            AssertMissing("Finished (%)", e => e.FinishedPercent = null);
+            AssertMissing("Update interval (s)", e => e.IntervalSeconds = null);
+            AssertMissing("Stop", e =>
+            {
+                e.StopType = StopConditionType.AfterSeconds;
+                e.StopValue = null;
+            });
+            AssertMissing("Proxy – Host", e => e.ProxyType = ProxyType.Socks5);
+            AssertMissing("Proxy – Port", e =>
+            {
+                e.ProxyType = ProxyType.Socks5;
+                e.ProxyHost = "proxy.example.com";
+            });
+
+            static void AssertMissing(string label, Action<TorrentSettingsViewModel> change)
+            {
+                var editor = CreateEditor();
+                change(editor);
+                Assert.Equal($"{label}: enter a value.", editor.ValidationMessage);
+                Assert.False(editor.IsValid);
+            }
+        }
+
+        [Fact]
+        public void WhatIsSwitchedOffMayBeEmpty()
+        {
+            var editor = CreateEditor();
+            editor.UploadRandomEnabled = false;
+            editor.UploadRandomMinKb = null;
+            editor.DownloadRandomEnabled = false;
+            editor.DownloadRandomMaxKb = null;
+            editor.NextUpdateUploadMinKb = null;
+            editor.NextUpdateDownloadMaxKb = null;
+            editor.StopValue = null;
+            editor.ProxyPort = null;
+            editor.Port = null;
+            editor.NumWant = null;
+
+            Assert.True(editor.IsValid);
+            var settings = editor.ToSettings();
+            Assert.Equal(0, settings.UploadRandomMinKb);
+            Assert.Null(settings.CustomPort);
+            Assert.Null(settings.CustomNumWant);
+        }
+
+        [Fact]
+        public void SettingsComeBackAsTheyWere()
+        {
+            var settings = new TorrentSettings
+            {
+                ClientName = "Deluge 2.2.0",
+                IdentityMode = IdentityMode.Custom,
+                CustomPeerId = "-DE2200-abcdefghijkl",
+                CustomKey = "1A2B3C4D",
+                CustomPort = "51413",
+                CustomNumWant = "80",
+                UploadRateBytes = 1537,
+                DownloadRateBytes = 0,
+                UploadRandomEnabled = false,
+                UploadRandomMinKb = -5,
+                UploadRandomMaxKb = 5,
+                DownloadRandomEnabled = false,
+                DownloadRandomMinKb = 2,
+                DownloadRandomMaxKb = 3,
+                NextUpdateRandomUpload = true,
+                NextUpdateUploadMinKb = 0,
+                NextUpdateUploadMaxKb = 1000,
+                NextUpdateRandomDownload = true,
+                NextUpdateDownloadMinKb = 7,
+                NextUpdateDownloadMaxKb = 7,
+                FinishedPercent = 33.33,
+                IntervalSeconds = 900,
+                Stop = new StopCondition { Type = StopConditionType.UploadDownloadRatioAtLeast, Value = 1.75 },
+                IgnoreFailureReason = true,
+                StopUploadWhenNoLeechers = false,
+                RequestScrape = false,
+                UseTcpListener = false,
+                EnableLog = false,
+                IgnoreCertificateErrors = true,
+                Proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "proxy.example.com", Port = 1080, Username = "user", Password = "secret" },
+            };
+
+            var editor = CreateEditor();
+            editor.LoadFrom(settings);
+
+            Assert.True(editor.IsValid);
+            Assert.Equal(settings, editor.ToSettings());
+            Assert.Equal(new TorrentSettings(), CreateEditor(new TorrentSettings()).ToSettings());
+        }
+
+        [Theory]
+        [InlineData(99.99)]
+        [InlineData(99.99999999999999)]
+        [InlineData(0.29)]
+        [InlineData(1e-9)]
+        [InlineData(100)]
+        public void FinishedIsNotRounded(double percent)
+        {
+            var editor = CreateEditor(new TorrentSettings { FinishedPercent = percent });
+            Assert.Equal(percent, editor.ToSettings().FinishedPercent);
+        }
+
+        [Fact]
+        public void WhatAnOldSessionMayHaveIsPutRight()
+        {
+            var editor = CreateEditor(new TorrentSettings
+            {
+                UploadRateBytes = -1024,
+                DownloadRateBytes = long.MaxValue,
+                UploadRandomMinKb = 10,
+                UploadRandomMaxKb = -10,
+                NextUpdateRandomUpload = true,
+                NextUpdateUploadMinKb = 50,
+                NextUpdateUploadMaxKb = -3,
+                FinishedPercent = double.NaN,
+                IntervalSeconds = 5,
+                Stop = new StopCondition { Type = StopConditionType.UploadedAboveMb, Value = double.PositiveInfinity },
+                IdentityMode = IdentityMode.Custom,
+                CustomPort = "99999",
+                CustomNumWant = "many",
+                Proxy = new ProxySettings { Type = ProxyType.None, Port = -1 },
+            });
+
+            Assert.True(editor.IsValid, editor.ValidationMessage);
+            Assert.Equal(0, editor.UploadKb);
+            Assert.Equal(TorrentSettingsViewModel.MaxNumber, editor.DownloadKb);
+            Assert.Equal((-10m, 10m), (editor.UploadRandomMinKb, editor.UploadRandomMaxKb));
+            Assert.Equal((0m, 50m), (editor.NextUpdateUploadMinKb, editor.NextUpdateUploadMaxKb));
+            Assert.Equal(0, editor.FinishedPercent);
+            Assert.Equal(60, editor.IntervalSeconds);
+            Assert.Equal(TorrentSettingsViewModel.MaxNumber, editor.StopValue);
+            Assert.Null(editor.Port);
+            Assert.Null(editor.NumWant);
+            Assert.Null(editor.ProxyPort);
+        }
+
+        [Fact]
+        public void TheEmptyPeersWantedBoxShowsTheClientsOwnNumber()
+        {
+            var editor = CreateEditor(new TorrentSettings { ClientName = "qBittorrent 5.2.4" });
+            Assert.Null(editor.NumWant);
+            var first = editor.DefaultNumWant;
+
+            var catalog = ClientProfileCatalog.Load();
+            var other = catalog.Profiles.First(p => p.DefaultNumWant.ToString(CultureInfo.InvariantCulture) != first && p.Family != editor.ClientFamily);
+            var raised = false;
+            editor.PropertyChanged += (_, args) => raised |= args.PropertyName == nameof(TorrentSettingsViewModel.DefaultNumWant);
+            editor.ClientFamily = other.Family;
+            editor.ClientVersion = other.Version;
+
+            Assert.True(raised);
+            Assert.Equal(other.DefaultNumWant.ToString(CultureInfo.InvariantCulture), editor.DefaultNumWant);
+            Assert.Null(editor.NumWant);
+        }
+
+        [Fact]
+        public void APeerIdOfTheWrongLengthIsWarnedAbout()
+        {
+            var editor = CreateEditor();
+            editor.PeerId = "-qB5240-";
+            Assert.Null(editor.PeerIdWarning);
+
+            editor.UseAutomaticIdentity = false;
+            Assert.Equal("A peer ID is 20 bytes long, this one is 8. Trackers refuse it.", editor.PeerIdWarning);
+            Assert.True(editor.IsValid);
+
+            editor.PeerId = "%2dqB5240%2dabcdefghijkl";
+            Assert.Null(editor.PeerIdWarning);
+
+            editor.PeerId = string.Empty;
+            Assert.Null(editor.PeerIdWarning);
+        }
+
+        [Fact]
+        public void TheIdentityCannotBeChangedWhileTheTorrentRuns()
+        {
+            var editor = CreateEditor(new TorrentSettings { IdentityMode = IdentityMode.Custom });
+            Assert.True(editor.CanEditIdentity);
+            Assert.True(editor.CanRegenerateIdentity);
+
+            editor.IsRunning = true;
+            Assert.False(editor.CanEditIdentity);
+            Assert.False(editor.CanRegenerateIdentity);
+        }
+
+        private static TorrentSettingsViewModel CreateEditor(TorrentSettings? settings = null) => new(ClientProfileCatalog.Load(), settings: settings);
     }
 }

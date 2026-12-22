@@ -10,9 +10,11 @@
   <DockPanel Margin="20">
 
     <!-- Buttons -->
-    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0">
-      <CheckBox Grid.Column="0" Content="{x:Static res:Strings.AddStartImmediately}" IsChecked="{Binding StartImmediately}" VerticalAlignment="Center" />
-      <StackPanel Grid.Column="2" Classes="dialog-buttons">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" Margin="0,16,0,0">
+      <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Foreground="{DynamicResource LogErrorBrush}" Margin="0,0,0,10"
+                 Text="{Binding Settings.ValidationMessage}" TextWrapping="Wrap" IsVisible="{Binding !Settings.IsValid}" />
+      <CheckBox Grid.Row="1" Grid.Column="0" Content="{x:Static res:Strings.AddStartImmediately}" IsChecked="{Binding StartImmediately}" VerticalAlignment="Center" />
+      <StackPanel Grid.Row="1" Grid.Column="1" Classes="dialog-buttons">
         <Button Content="{x:Static res:Strings.ButtonAdd}" IsDefault="True" Classes="accent" Command="{Binding AddCommand}" />
         <Button Content="{x:Static res:Strings.ButtonCancel}" IsCancel="True" Command="{Binding CancelCommand}" />
       </StackPanel>

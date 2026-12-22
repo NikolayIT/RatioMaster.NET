@@ -357,6 +357,12 @@
   <data name="SettingsLockedHint" xml:space="preserve">
     <value>Lukustatud sätete muutmiseks peatage torrent.</value>
   </data>
+  <data name="ValidationMissing" xml:space="preserve">
+    <value>{0}: enter a value.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>{0}: the minimum is higher than the maximum.</value>
+  </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Ennista</value>
   </data>
@@ -417,6 +423,9 @@
   <data name="RangeMax" xml:space="preserve">
     <value>maks</value>
   </data>
+  <data name="RandomExtraHint" xml:space="preserve">
+    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+  </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pane üleslaadimine pausile, kui jälgija ei teata ühestki allalaadijast</value>
   </data>
@@ -424,7 +433,7 @@
     <value>Soovitatav. Jälgija võib märgata üleslaadimist ilma allalaadijateta ja see on üks asjadest, mille tõttu võidakse konto blokeerida.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>Vali iga jälgija värskenduse korral uus juhuslik kiirus</value>
+    <value>On each tracker update, replace the speed above with a random one between min and max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Üleslaadimine</value>
@@ -452,6 +461,12 @@
   </data>
   <data name="IdentityCustom" xml:space="preserve">
     <value>Kohandatud</value>
+  </data>
+  <data name="PeerIdLengthWarning" xml:space="preserve">
+    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+  </data>
+  <data name="IdentityCustomHint" xml:space="preserve">
+    <value>Leave a box empty to use the client's own value.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Võti</value>

@@ -357,6 +357,12 @@
   <data name="SettingsLockedHint" xml:space="preserve">
     <value>ロックされている設定を変更するには、Torrent を停止してください。</value>
   </data>
+  <data name="ValidationMissing" xml:space="preserve">
+    <value>{0}: enter a value.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>{0}: the minimum is higher than the maximum.</value>
+  </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>元に戻す</value>
   </data>
@@ -417,6 +423,9 @@
   <data name="RangeMax" xml:space="preserve">
     <value>最大</value>
   </data>
+  <data name="RandomExtraHint" xml:space="preserve">
+    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+  </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>トラッカーがリーチャーなしと報告している間はアップロードを一時停止する</value>
   </data>
@@ -424,7 +433,7 @@
     <value>推奨設定です。リーチャーがいないのにアップロードしていると、トラッカーに気付かれる可能性があります。これはアカウント停止につながる要因の 1 つです。</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>トラッカーの更新ごとに、速度をランダムに選び直す</value>
+    <value>On each tracker update, replace the speed above with a random one between min and max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>アップロード</value>
@@ -452,6 +461,12 @@
   </data>
   <data name="IdentityCustom" xml:space="preserve">
     <value>カスタム</value>
+  </data>
+  <data name="PeerIdLengthWarning" xml:space="preserve">
+    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+  </data>
+  <data name="IdentityCustomHint" xml:space="preserve">
+    <value>Leave a box empty to use the client's own value.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>キー</value>

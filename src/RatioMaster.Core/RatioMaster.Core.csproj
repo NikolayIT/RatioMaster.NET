@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RatioMaster.Core.Tests" />
+    <InternalsVisibleTo Include="RatioMaster.App.Tests" />
   </ItemGroup>
 
 </Project>

@@ -357,6 +357,12 @@
   <data name="SettingsLockedHint" xml:space="preserve">
     <value>หยุดทอร์เรนต์ก่อนเพื่อเปลี่ยนการตั้งค่าที่แก้ไขไม่ได้ขณะทำงาน</value>
   </data>
+  <data name="ValidationMissing" xml:space="preserve">
+    <value>{0}: enter a value.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>{0}: the minimum is higher than the maximum.</value>
+  </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>คืนค่าเดิม</value>
   </data>
@@ -417,6 +423,9 @@
   <data name="RangeMax" xml:space="preserve">
     <value>สูงสุด</value>
   </data>
+  <data name="RandomExtraHint" xml:space="preserve">
+    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+  </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>หยุดอัปโหลดชั่วคราวขณะที่แทร็กเกอร์รายงานว่าไม่มีลีชเชอร์</value>
   </data>
@@ -424,7 +433,7 @@
     <value>แนะนำให้เปิดไว้ แทร็กเกอร์อาจสังเกตเห็นการอัปโหลดขณะที่ไม่มีลีชเชอร์ ซึ่งเป็นสาเหตุหนึ่งที่อาจทำให้บัญชีถูกแบน</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>สุ่มความเร็วใหม่ทุกครั้งที่อัปเดตกับแทร็กเกอร์</value>
+    <value>On each tracker update, replace the speed above with a random one between min and max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>อัปโหลด</value>
@@ -452,6 +461,12 @@
   </data>
   <data name="IdentityCustom" xml:space="preserve">
     <value>กำหนดเอง</value>
+  </data>
+  <data name="PeerIdLengthWarning" xml:space="preserve">
+    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+  </data>
+  <data name="IdentityCustomHint" xml:space="preserve">
+    <value>Leave a box empty to use the client's own value.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>คีย์</value>

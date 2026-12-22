@@ -463,6 +463,14 @@
     <value>Stop the torrent to change the locked settings.</value>
     <comment>Shown under the settings of a running torrent; some fields are disabled while it runs.</comment>
   </data>
+  <data name="ValidationMissing" xml:space="preserve">
+    <value>{0}: enter a value.</value>
+    <comment>Shown when a box of the settings was left empty. {0} is the label of the box, for example "Upload (kB/s)" or "Proxy – Host".</comment>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>{0}: the minimum is higher than the maximum.</value>
+    <comment>Shown for a range of random speeds. {0} is the label of the row, for example "Upload (kB/s) + random".</comment>
+  </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Revert</value>
     <comment>Discards the changes made in the settings tab.</comment>
@@ -542,6 +550,10 @@
     <value>max</value>
     <comment>Short label before the maximum value of a range.</comment>
   </data>
+  <data name="RandomExtraHint" xml:space="preserve">
+    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+    <comment>Under the upload and download speed rows of the settings. "+ random" is the check box next to each speed (RandomExtra), min and max are the boxes after it (RangeMin, RangeMax). "It" is the speed on the left.</comment>
+  </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pause the upload while the tracker reports no leechers</value>
     <comment>Check box.</comment>
@@ -551,8 +563,8 @@
     <comment>Explanation under the check box above.</comment>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>On each tracker update, pick a new random speed</value>
-    <comment>Heading above two check boxes (Upload, Download) with min/max boxes.</comment>
+    <value>On each tracker update, replace the speed above with a random one between min and max</value>
+    <comment>Above two rows: Upload min max and Download min max. When switched on, every announce to the tracker sets a new random speed, instead of the one typed in at the top.</comment>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -589,6 +601,14 @@
   <data name="IdentityCustom" xml:space="preserve">
     <value>Custom</value>
     <comment>Radio button: type the values yourself.</comment>
+  </data>
+  <data name="PeerIdLengthWarning" xml:space="preserve">
+    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+    <comment>Under the box for a custom peer ID. {0} is always 20; {1} is how long the typed one is.</comment>
+  </data>
+  <data name="IdentityCustomHint" xml:space="preserve">
+    <value>Leave a box empty to use the client's own value.</value>
+    <comment>Under the boxes for a custom peer ID, key, port and peers wanted. The client is the emulated BitTorrent client.</comment>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Key</value>

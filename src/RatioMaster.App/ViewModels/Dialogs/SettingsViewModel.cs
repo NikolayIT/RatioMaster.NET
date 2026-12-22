@@ -57,7 +57,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.Defaults = defaults;
             this.Defaults.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsSpeedSettingsValid))
+                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsValid))
                 {
                     this.SaveCommand.NotifyCanExecuteChanged();
                 }
@@ -101,7 +101,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
 
         public string ClientSummary => string.Format(CultureInfo.CurrentCulture, Strings.ClientsSummary, this.ClientCount);
 
-        public bool CanSave => this.Defaults.IsSpeedSettingsValid;
+        public bool CanSave => this.Defaults.IsValid;
 
         [RelayCommand(CanExecute = nameof(CanSave))]
         private void Save() => this.Close(this.original with

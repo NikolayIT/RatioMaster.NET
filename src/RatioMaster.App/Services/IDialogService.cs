@@ -21,5 +21,8 @@ namespace RatioMaster.App.Services
         Task<string?> ChooseAsync(string title, string message, IReadOnlyList<DialogButton> buttons);
 
         Task<string?> PromptAsync(string title, string label, string initialValue);
+
+        /// <summary>Asks for a number that is not negative; null when the user cancelled.</summary>
+        Task<decimal?> PromptNumberAsync(string title, string label, decimal initialValue);
     }
 }

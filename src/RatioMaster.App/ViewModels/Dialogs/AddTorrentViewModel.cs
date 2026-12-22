@@ -54,7 +54,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.startImmediately = startImmediately;
             this.Settings.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsSpeedSettingsValid))
+                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsValid))
                 {
                     this.AddCommand.NotifyCanExecuteChanged();
                 }
@@ -78,7 +78,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             _ => string.Format(CultureInfo.CurrentCulture, Strings.AddManyTorrents, this.Torrents.Count),
         };
 
-        public bool CanAdd => this.Torrents.Count > 0 && this.Settings.IsSpeedSettingsValid;
+        public bool CanAdd => this.Torrents.Count > 0 && this.Settings.IsValid;
 
         /// <summary>
         /// Gets the reason the chosen tracker cannot be announced to (no tracker, udp://, malformed), or null when it is fine.

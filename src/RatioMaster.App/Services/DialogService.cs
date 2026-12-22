@@ -55,5 +55,8 @@ namespace RatioMaster.App.Services
 
         public Task<string?> PromptAsync(string title, string label, string initialValue) =>
             this.ShowAsync(new InputDialogViewModel(title, label, initialValue));
+
+        public Task<decimal?> PromptNumberAsync(string title, string label, decimal initialValue) =>
+            this.ShowAsync(new NumberDialogViewModel(title, label, initialValue));
     }
 }

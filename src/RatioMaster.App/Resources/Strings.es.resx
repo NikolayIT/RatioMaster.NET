@@ -357,6 +357,12 @@
   <data name="SettingsLockedHint" xml:space="preserve">
     <value>Detenga el torrent para cambiar las opciones bloqueadas.</value>
   </data>
+  <data name="ValidationMissing" xml:space="preserve">
+    <value>{0}: enter a value.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>{0}: the minimum is higher than the maximum.</value>
+  </data>
   <data name="ButtonRevert" xml:space="preserve">
     <value>Revertir</value>
   </data>
@@ -417,6 +423,9 @@
   <data name="RangeMax" xml:space="preserve">
     <value>máx.</value>
   </data>
+  <data name="RandomExtraHint" xml:space="preserve">
+    <value>"+ random" adds a new random speed between min and max (kB/s) to it every second.</value>
+  </data>
   <data name="PauseNoLeechers" xml:space="preserve">
     <value>Pausar la subida mientras el tracker indique que no hay leechers</value>
   </data>
@@ -424,7 +433,7 @@
     <value>Recomendado. Un tracker puede detectar una subida sin leechers, y ese es uno de los motivos por los que se banean cuentas.</value>
   </data>
   <data name="NextUpdateRandomHint" xml:space="preserve">
-    <value>En cada actualización del tracker, elegir una nueva velocidad aleatoria</value>
+    <value>On each tracker update, replace the speed above with a random one between min and max</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Subida</value>
@@ -452,6 +461,12 @@
   </data>
   <data name="IdentityCustom" xml:space="preserve">
     <value>Personalizada</value>
+  </data>
+  <data name="PeerIdLengthWarning" xml:space="preserve">
+    <value>A peer ID is {0} bytes long, this one is {1}. Trackers refuse it.</value>
+  </data>
+  <data name="IdentityCustomHint" xml:space="preserve">
+    <value>Leave a box empty to use the client's own value.</value>
   </data>
   <data name="LabelKey" xml:space="preserve">
     <value>Clave</value>

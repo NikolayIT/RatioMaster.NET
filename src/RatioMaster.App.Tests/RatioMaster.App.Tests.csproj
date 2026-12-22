@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <RootNamespace>RatioMaster.App.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
@@ -10,6 +11,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The views load without a screen. The package's own xunit integration is made for an older xunit, see UiThread. -->
+    <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -17,4 +20,15 @@
   <ItemGroup>
     <ProjectReference Include="..\RatioMaster.App\RatioMaster.App.csproj" />
   </ItemGroup>
+
+  <!-- The fakes of the engine's tests. -->
+  <ItemGroup>
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\DeterministicRandomSource.cs" Link="Fakes\Core\DeterministicRandomSource.cs" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeClock.cs" Link="Fakes\Core\FakeClock.cs" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeLocalIpProvider.cs" Link="Fakes\Core\FakeLocalIpProvider.cs" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeProcessMemoryScanner.cs" Link="Fakes\Core\FakeProcessMemoryScanner.cs" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeTrackerClient.cs" Link="Fakes\Core\FakeTrackerClient.cs" />
+    <Compile Include="..\RatioMaster.Core.Tests\Torrents\TorrentBuilder.cs" Link="Fakes\Core\TorrentBuilder.cs" />
+  </ItemGroup>
+
 </Project>

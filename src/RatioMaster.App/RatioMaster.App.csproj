@@ -58,6 +58,10 @@
     <ProjectReference Include="..\RatioMaster.Core\RatioMaster.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="RatioMaster.App.Tests" />
+  </ItemGroup>
+
   <!-- Native dependencies ship debug symbols we do not need; keep the publish folder to the single file. -->
   <Target Name="RemovePdbsFromPublish" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>

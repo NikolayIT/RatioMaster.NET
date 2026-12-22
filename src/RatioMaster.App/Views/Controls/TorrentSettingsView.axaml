@@ -13,9 +13,6 @@
     <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TextBox.num, NumericUpDown.num">
-      <Setter Property="Width" Value="90" />
-    </Style>
     <Style Selector="TextBox.wide">
       <Setter Property="MinWidth" Value="240" />
     </Style>
@@ -54,29 +51,34 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelUploadSpeed}" Classes="label" />
-            <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="num" Value="{Binding UploadKb}" Minimum="0" Maximum="1000000000" ClipValueToMinMax="True" FormatString="0.##" />
+            <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="fraction" Value="{Binding UploadKb}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <CheckBox Grid.Row="0" Grid.Column="2" Margin="12,0,4,0" Content="{x:Static res:Strings.RandomExtra}"
                       IsChecked="{Binding UploadRandomEnabled}" />
             <TextBlock Grid.Row="0" Grid.Column="3" Text="{x:Static res:Strings.RangeMin}" Classes="label" />
-            <NumericUpDown Grid.Row="0" Grid.Column="4" Width="88" Value="{Binding UploadRandomMinKb}"
-                     IsEnabled="{Binding UploadRandomEnabled}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="0" Grid.Column="4" Value="{Binding UploadRandomMinKb}"
+                           IsEnabled="{Binding UploadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <TextBlock Grid.Row="0" Grid.Column="5" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,0,8,0" />
-            <NumericUpDown Grid.Row="0" Grid.Column="6" Width="88" Value="{Binding UploadRandomMaxKb}"
-                     IsEnabled="{Binding UploadRandomEnabled}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="0" Grid.Column="6" Value="{Binding UploadRandomMaxKb}"
+                           IsEnabled="{Binding UploadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.LabelDownloadSpeed}" Classes="label" Margin="0,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="num" Value="{Binding DownloadKb}" Margin="0,8,0,0" Minimum="0" Maximum="1000000000" ClipValueToMinMax="True" FormatString="0.##" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="fraction" Value="{Binding DownloadKb}" Margin="0,8,0,0"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <CheckBox Grid.Row="1" Grid.Column="2" Margin="12,8,4,0" Content="{x:Static res:Strings.RandomExtra}"
                       IsChecked="{Binding DownloadRandomEnabled}" />
             <TextBlock Grid.Row="1" Grid.Column="3" Text="{x:Static res:Strings.RangeMin}" Classes="label" Margin="0,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="4" Width="88" Value="{Binding DownloadRandomMinKb}" Margin="0,8,0,0"
-                     IsEnabled="{Binding DownloadRandomEnabled}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="4" Value="{Binding DownloadRandomMinKb}" Margin="0,8,0,0"
+                           IsEnabled="{Binding DownloadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <TextBlock Grid.Row="1" Grid.Column="5" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="6" Width="88" Value="{Binding DownloadRandomMaxKb}" Margin="0,8,0,0"
-                     IsEnabled="{Binding DownloadRandomEnabled}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="6" Value="{Binding DownloadRandomMaxKb}" Margin="0,8,0,0"
+                           IsEnabled="{Binding DownloadRandomEnabled}" Minimum="{x:Static vm:TorrentSettingsViewModel.MinRandom}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
           </Grid>
-          <TextBlock Text="+ random: min/max are extra kB/s added to the base speed each second."
-                     Classes="subtle" TextWrapping="Wrap" />
+          <TextBlock Text="{x:Static res:Strings.RandomExtraHint}" Classes="subtle" TextWrapping="Wrap" />
 
           <CheckBox Content="{x:Static res:Strings.PauseNoLeechers}"
                     IsChecked="{Binding StopUploadWhenNoLeechers}" />
@@ -95,25 +97,25 @@
             </Grid.ColumnDefinitions>
             <CheckBox Grid.Row="0" Grid.Column="0" Content="{x:Static res:Strings.Upload}" IsChecked="{Binding NextUpdateRandomUpload}" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static res:Strings.RangeMin}" Classes="label" />
-            <NumericUpDown Grid.Row="0" Grid.Column="2" Width="88" Value="{Binding NextUpdateUploadMinKb}"
-                     IsEnabled="{Binding NextUpdateRandomUpload}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="0" Grid.Column="2" Value="{Binding NextUpdateUploadMinKb}"
+                           IsEnabled="{Binding NextUpdateRandomUpload}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <TextBlock Grid.Row="0" Grid.Column="3" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,0,8,0" />
-            <NumericUpDown Grid.Row="0" Grid.Column="4" Width="88" Value="{Binding NextUpdateUploadMaxKb}"
-                     IsEnabled="{Binding NextUpdateRandomUpload}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="0" Grid.Column="4" Value="{Binding NextUpdateUploadMaxKb}"
+                           IsEnabled="{Binding NextUpdateRandomUpload}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
 
             <CheckBox Grid.Row="1" Grid.Column="0" Content="{x:Static res:Strings.Download}" Margin="0,8,0,0"
                       IsChecked="{Binding NextUpdateRandomDownload}" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.RangeMin}" Classes="label" Margin="0,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="2" Width="88" Value="{Binding NextUpdateDownloadMinKb}" Margin="0,8,0,0"
-                     IsEnabled="{Binding NextUpdateRandomDownload}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding NextUpdateDownloadMinKb}" Margin="0,8,0,0"
+                           IsEnabled="{Binding NextUpdateRandomDownload}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <TextBlock Grid.Row="1" Grid.Column="3" Text="{x:Static res:Strings.RangeMax}" Classes="label" Margin="8,8,8,0" />
-            <NumericUpDown Grid.Row="1" Grid.Column="4" Width="88" Value="{Binding NextUpdateDownloadMaxKb}" Margin="0,8,0,0"
-                     IsEnabled="{Binding NextUpdateRandomDownload}" Minimum="0" Maximum="2147483647" ClipValueToMinMax="True" FormatString="0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="4" Value="{Binding NextUpdateDownloadMaxKb}" Margin="0,8,0,0"
+                           IsEnabled="{Binding NextUpdateRandomDownload}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
           </Grid>
-          <TextBlock Text="Tracker-update min/max are in kB/s. Each enabled range replaces the base speed; it does not add to it."
-                     Classes="subtle" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding SpeedValidationMessage}" Foreground="{DynamicResource LogErrorBrush}"
-                     TextWrapping="Wrap" IsVisible="{Binding !IsSpeedSettingsValid}" />
         </StackPanel>
       </Expander>
 
@@ -127,14 +129,18 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.LabelFinished}" Classes="label" />
-          <TextBox Grid.Row="0" Grid.Column="1" Classes="num" Text="{Binding FinishedPercent}"
-                   IsEnabled="{Binding !IsLocked}" />
+          <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="fraction" Value="{Binding FinishedPercent}" Maximum="100"
+                         IsEnabled="{Binding !IsLocked}"
+                         Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
           <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" Classes="subtle" VerticalAlignment="Center"
                      Margin="12,0,0,0" Text="{x:Static res:Strings.FinishedHint}" />
 
           <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.LabelUpdateInterval}" Classes="label" Margin="0,8,8,0" />
-          <TextBox Grid.Row="1" Grid.Column="1" Classes="num" Text="{Binding IntervalSeconds}" Margin="0,8,0,0"
-                   IsEnabled="{Binding !IsLocked}" />
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding IntervalSeconds}" Margin="0,8,0,0"
+                         Minimum="{x:Static vm:TorrentSettingsViewModel.MinIntervalSeconds}"
+                         Maximum="{x:Static vm:TorrentSettingsViewModel.MaxIntervalSeconds}"
+                         IsEnabled="{Binding !IsLocked}"
+                         Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
           <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Classes="subtle" VerticalAlignment="Center"
                      Margin="12,8,0,0" Text="{x:Static res:Strings.UpdateIntervalHint}" />
 
@@ -146,7 +152,8 @@
                     IsEnabled="{Binding !IsLocked}" />
           <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="12,8,0,0"
                       IsVisible="{Binding IsStopValueVisible}">
-            <TextBox Width="90" Text="{Binding StopValue}" IsEnabled="{Binding !IsLocked}" />
+            <NumericUpDown Classes="fraction" Value="{Binding StopValue}" IsEnabled="{Binding !IsLocked}"
+                           Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
             <TextBlock Text="{Binding StopValueUnit}" Classes="label" />
           </StackPanel>
         </Grid>
@@ -155,9 +162,10 @@
       <!-- Identity -->
       <Expander Header="{x:Static res:Strings.SectionIdentity}">
         <StackPanel Spacing="8" Margin="4">
-          <RadioButton GroupName="identity" IsChecked="{Binding UseAutomaticIdentity}"
+          <RadioButton GroupName="identity" IsChecked="{Binding UseAutomaticIdentity}" IsEnabled="{Binding !IsLocked}"
                        Content="{x:Static res:Strings.IdentityAutomatic}" />
-          <RadioButton GroupName="identity" IsChecked="{Binding !UseAutomaticIdentity}" Content="{x:Static res:Strings.IdentityCustom}" />
+          <RadioButton GroupName="identity" IsChecked="{Binding !UseAutomaticIdentity}" IsEnabled="{Binding !IsLocked}"
+                       Content="{x:Static res:Strings.IdentityCustom}" />
           <Grid RowDefinitions="Auto,Auto">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" MinWidth="110" SharedSizeGroup="IdentityLabel" />
@@ -166,22 +174,27 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.PeerId}" Classes="label" />
-            <TextBox Grid.Row="0" Grid.Column="1" Classes="ltr" Text="{Binding PeerId}" IsEnabled="{Binding !UseAutomaticIdentity}" />
+            <TextBox Grid.Row="0" Grid.Column="1" Classes="ltr" Text="{Binding PeerId}" IsEnabled="{Binding CanEditIdentity}" />
             <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static res:Strings.LabelKey}" Classes="label" Margin="12,0,8,0" />
-            <TextBox Grid.Row="0" Grid.Column="3" Classes="ltr" Width="140" Text="{Binding Key}" IsEnabled="{Binding !UseAutomaticIdentity}" />
+            <TextBox Grid.Row="0" Grid.Column="3" Classes="ltr" Width="140" Text="{Binding Key}" IsEnabled="{Binding CanEditIdentity}" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.Port}" Classes="label" Margin="0,8,8,0" />
-            <TextBox Grid.Row="1" Grid.Column="1" Width="120" HorizontalAlignment="Left" Margin="0,8,0,0"
-                     Text="{Binding Port}" IsEnabled="{Binding CanEditPortAndPeers}" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Width="120" Margin="0,8,0,0"
+                           Value="{Binding Port}" Minimum="1" Maximum="{x:Static vm:TorrentSettingsViewModel.MaxPort}"
+                           IsEnabled="{Binding CanEditIdentity}" />
             <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static res:Strings.LabelPeersWanted}" Classes="label" Margin="12,8,8,0" />
-            <TextBox Grid.Row="1" Grid.Column="3" Width="140" Margin="0,8,0,0"
-                     Text="{Binding NumWant}" IsEnabled="{Binding CanEditPortAndPeers}" />
+            <NumericUpDown Grid.Row="1" Grid.Column="3" Width="140" Margin="0,8,0,0" Value="{Binding NumWant}"
+                           PlaceholderText="{Binding DefaultNumWant}" IsEnabled="{Binding CanEditIdentity}" />
           </Grid>
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button Content="{x:Static res:Strings.ButtonRegenerate}" Command="{Binding RegenerateIdentityCommand}"
-                    IsEnabled="{Binding !IsGeneratingIdentity}" />
-            <TextBlock Text="{Binding IdentityStatus}" Classes="subtle" VerticalAlignment="Center" />
-          </StackPanel>
+          <TextBlock Text="{Binding PeerIdWarning}" Foreground="{DynamicResource LogWarningBrush}" TextWrapping="Wrap"
+                     IsVisible="{Binding PeerIdWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{x:Static res:Strings.IdentityCustomHint}" Classes="subtle" TextWrapping="Wrap"
+                     IsVisible="{Binding CanEditIdentity}" />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Button Grid.Column="0" Content="{x:Static res:Strings.ButtonRegenerate}" Command="{Binding RegenerateIdentityCommand}"
+                    IsEnabled="{Binding CanRegenerateIdentity}" />
+            <TextBlock Grid.Column="1" Text="{Binding IdentityStatus}" Classes="subtle" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
         </StackPanel>
       </Expander>
 
@@ -203,10 +216,13 @@
 
           <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.LabelHost}" Classes="label" Margin="0,8,8,0" />
           <TextBox Grid.Row="1" Grid.Column="1" Classes="ltr" Margin="0,8,0,0" Text="{Binding ProxyHost}"
-                   IsEnabled="{Binding IsProxyConfigured}" />
+                   IsEnabled="{Binding IsProxyConfigured}"
+                   Classes.missing="{Binding ProxyHost, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
           <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static res:Strings.Port}" Classes="label" Margin="12,8,8,0" />
-          <TextBox Grid.Row="1" Grid.Column="3" Width="140" Margin="0,8,0,0" Text="{Binding ProxyPort}"
-                   IsEnabled="{Binding IsProxyConfigured}" />
+          <NumericUpDown Grid.Row="1" Grid.Column="3" Width="140" Margin="0,8,0,0" Value="{Binding ProxyPort}"
+                         Minimum="1" Maximum="{x:Static vm:TorrentSettingsViewModel.MaxPort}"
+                         IsEnabled="{Binding IsProxyConfigured}"
+                         Classes.missing="{Binding $self.Value, Converter={x:Static ObjectConverters.IsNull}}" />
 
           <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.LabelUser}" Classes="label" Margin="0,8,8,0" />
           <TextBox Grid.Row="2" Grid.Column="1" Classes="ltr" Margin="0,8,0,0" Text="{Binding ProxyUsername}"

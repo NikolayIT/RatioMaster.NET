@@ -5,6 +5,9 @@ namespace RatioMaster.Core.Settings
     {
         public const string FolderName = "RatioMaster.NET";
 
+        /// <summary>The name of the autosaved session, which is kept next to the settings.</summary>
+        public const string LastSessionFileName = "last-session.json";
+
         /// <summary>
         /// Gets %APPDATA%\RatioMaster.NET on Windows, ~/Library/Application Support/RatioMaster.NET on macOS,
         /// $XDG_CONFIG_HOME (or ~/.config)/RatioMaster.NET elsewhere.
@@ -12,8 +15,6 @@ namespace RatioMaster.Core.Settings
         public static string ConfigDirectory { get; } = ResolveConfigDirectory();
 
         public static string SettingsFile => Path.Combine(ConfigDirectory, "settings.json");
-
-        public static string LastSessionFile => Path.Combine(ConfigDirectory, "last-session.json");
 
         /// <summary>Gets the optional user-supplied client profiles that extend or override the built-in ones.</summary>
         public static string UserClientsFile => Path.Combine(ConfigDirectory, "clients.json");

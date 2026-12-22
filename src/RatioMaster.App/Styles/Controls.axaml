@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:RatioMaster.App.Converters"
+        xmlns:vm="clr-namespace:RatioMaster.App.ViewModels">
 
   <Styles.Resources>
     <ResourceDictionary>
@@ -212,6 +214,27 @@
   <Style Selector="TextBlock.label">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+
+  <!-- The number boxes: plain ones, without buttons, that take nothing but a number in their range. The mouse wheel
+       scrolls the form over them instead of changing a speed by accident. -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="Width" Value="90" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="ShowButtonSpinner" Value="False" />
+    <Setter Property="AllowSpin" Value="False" />
+    <Setter Property="ClipValueToMinMax" Value="True" />
+    <Setter Property="TextConverter" Value="{x:Static conv:NumberText.Whole}" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="{x:Static vm:TorrentSettingsViewModel.MaxNumber}" />
+  </Style>
+
+  <Style Selector="NumericUpDown.fraction">
+    <Setter Property="TextConverter" Value="{x:Static conv:NumberText.Fraction}" />
+  </Style>
+
+  <Style Selector="NumericUpDown.missing:not(:disabled), TextBox.missing:not(:disabled)">
+    <Setter Property="BorderBrush" Value="{DynamicResource LogErrorBrush}" />
   </Style>
 
   <!-- Right-to-left languages (the window gets the rtl class): identifiers, addresses and paths still read left to

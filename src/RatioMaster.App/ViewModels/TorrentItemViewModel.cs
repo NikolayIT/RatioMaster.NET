@@ -125,7 +125,7 @@ namespace RatioMaster.App.ViewModels
             this.Settings = new TorrentSettingsViewModel(factory.Catalog, factory, settings);
             this.Settings.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsSpeedSettingsValid))
+                if (args.PropertyName == nameof(TorrentSettingsViewModel.IsValid))
                 {
                     this.StartCommand.NotifyCanExecuteChanged();
                     this.ApplySettingsCommand.NotifyCanExecuteChanged();
@@ -162,9 +162,9 @@ namespace RatioMaster.App.ViewModels
         public bool IsRunning => this.State is TorrentSessionState.Starting or TorrentSessionState.Downloading
             or TorrentSessionState.Seeding or TorrentSessionState.Updating;
 
-        public bool CanStart => !this.IsRunning && this.State != TorrentSessionState.Stopping && this.Settings.IsSpeedSettingsValid;
+        public bool CanStart => !this.IsRunning && this.State != TorrentSessionState.Stopping && this.Settings.IsValid;
 
-        public bool CanApplySettings => this.Settings.IsSpeedSettingsValid;
+        public bool CanApplySettings => this.Settings.IsValid;
 
         public string StatusText => this.State switch
         {
@@ -208,8 +208,6 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>Gets the settings currently in effect (what a Start would use).</summary>
         public TorrentSettings CurrentSettings => this.settings;
-
-        public string FormattedIdentity => string.Create(CultureInfo.InvariantCulture, $"{this.PeerIdInUse} / {this.KeyInUse} / port {this.PortInUse}");
 
         /// <summary>Called every second on the UI thread by the main view model.</summary>
         public void Refresh()
@@ -311,17 +309,6 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand]
         public void RevertSettings() => this.Settings.LoadFrom(this.settings);
 
-        /// <summary>Replaces the settings wholesale (used by "set speed for all").</summary>
-        public void ReplaceSettings(TorrentSettings settings)
-        {
-            this.settings = settings;
-            this.Settings.LoadFrom(settings);
-            this.session?.UpdateLiveSettings(settings);
-            this.OnPropertyChanged(nameof(this.ClientName));
-            this.OnPropertyChanged(nameof(this.StopConditionText));
-            this.OnPropertyChanged(nameof(this.ProxyText));
-        }
-
         public SessionEntry ToSessionEntry() => new()
         {
             Name = this.DisplayName,
@@ -340,19 +327,19 @@ namespace RatioMaster.App.ViewModels
         }
 
         /// <summary>Used by the "set upload/download speed for all" prompts.</summary>
-        public void SetSpeeds(double? uploadKb, double? downloadKb)
+        public void SetSpeeds(decimal? uploadKb, decimal? downloadKb)
         {
             var settings = this.settings;
             if (uploadKb is { } up)
             {
                 settings = settings with { UploadRateBytes = (long)(up * 1024) };
-                this.Settings.UploadKb = (decimal)up;
+                this.Settings.UploadKb = up;
             }
 
             if (downloadKb is { } down)
             {
                 settings = settings with { DownloadRateBytes = (long)(down * 1024) };
-                this.Settings.DownloadKb = (decimal)down;
+                this.Settings.DownloadKb = down;
             }
 
             this.settings = settings;
@@ -393,7 +380,7 @@ namespace RatioMaster.App.ViewModels
             {
                 this.appliedResumePercent = reached;
                 this.settings = this.settings with { FinishedPercent = reached };
-                this.Settings.FinishedPercent = reached;
+                this.Settings.FinishedPercent = (decimal)reached;
                 this.resumePointUnsaved = true;
             }
 

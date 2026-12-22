@@ -3,6 +3,8 @@ namespace RatioMaster.App.ViewModels
     using System;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
+    using System.ComponentModel;
+    using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
 
@@ -19,40 +21,58 @@ namespace RatioMaster.App.ViewModels
     /// </summary>
     public sealed partial class TorrentSettingsViewModel : ViewModelBase
     {
-        private const decimal MaxSpeedKb = 1_000_000_000m;
+        /// <summary>The highest speed, stop value and random range limit the boxes take.</summary>
+        public const decimal MaxNumber = 1_000_000_000m;
+
+        /// <summary>A "+ random" range may be below zero, which takes speed off instead of adding it.</summary>
+        public const decimal MinRandom = -MaxNumber;
+
+        public const decimal MinIntervalSeconds = 60m;
+
+        public const decimal MaxIntervalSeconds = 24 * 60 * 60m;
+
+        public const decimal MaxPort = 65535m;
+
+        private const int PeerIdLength = 20;
 
         private readonly ClientProfileCatalog catalog;
         private readonly TorrentSessionFactory? factory;
         private bool suppressVersionReset;
+        private string? lastValidationMessage;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ClientName))]
+        [NotifyPropertyChangedFor(nameof(DefaultNumWant))]
         private string clientFamily;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ClientName))]
+        [NotifyPropertyChangedFor(nameof(DefaultNumWant))]
         private string clientVersion;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(CanEditPortAndPeers))]
+        [NotifyPropertyChangedFor(nameof(CanEditIdentity))]
+        [NotifyPropertyChangedFor(nameof(PeerIdWarning))]
         private bool useAutomaticIdentity = true;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PeerIdWarning))]
         private string peerId = string.Empty;
 
         [ObservableProperty]
         private string key = string.Empty;
 
         [ObservableProperty]
-        private string port = string.Empty;
+        private decimal? port;
 
         [ObservableProperty]
-        private string numWant = string.Empty;
+        private decimal? numWant;
 
         [ObservableProperty]
         private string identityStatus = string.Empty;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanRegenerateIdentity))]
         private bool isGeneratingIdentity;
 
         [ObservableProperty]
@@ -98,10 +118,10 @@ namespace RatioMaster.App.ViewModels
         private decimal? nextUpdateDownloadMaxKb = 100m;
 
         [ObservableProperty]
-        private double finishedPercent;
+        private decimal? finishedPercent = 0m;
 
         [ObservableProperty]
-        private int intervalSeconds = 1800;
+        private decimal? intervalSeconds = 1800m;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(StopValueUnit))]
@@ -109,7 +129,7 @@ namespace RatioMaster.App.ViewModels
         private StopConditionType stopType = StopConditionType.Never;
 
         [ObservableProperty]
-        private double stopValue;
+        private decimal? stopValue = 0m;
 
         [ObservableProperty]
         private bool ignoreFailureReason;
@@ -137,7 +157,7 @@ namespace RatioMaster.App.ViewModels
         private string proxyHost = string.Empty;
 
         [ObservableProperty]
-        private int proxyPort;
+        private decimal? proxyPort;
 
         [ObservableProperty]
         private string proxyUsername = string.Empty;
@@ -147,7 +167,8 @@ namespace RatioMaster.App.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsLocked))]
-        [NotifyPropertyChangedFor(nameof(CanEditPortAndPeers))]
+        [NotifyPropertyChangedFor(nameof(CanEditIdentity))]
+        [NotifyPropertyChangedFor(nameof(CanRegenerateIdentity))]
         private bool isRunning;
 
         public TorrentSettingsViewModel(ClientProfileCatalog catalog, TorrentSessionFactory? factory = null, TorrentSettings? settings = null)
@@ -179,50 +200,59 @@ namespace RatioMaster.App.ViewModels
         public bool IsLocked => this.IsRunning;
 
         /// <summary>
-        /// Gets a value indicating whether the Port and Peers wanted boxes take a value: only for a custom identity, since an
-        /// automatic one always uses the client's own port and peer count (what was typed there used to be ignored), and
-        /// not while the torrent runs.
+        /// Gets a value indicating whether the identity boxes take a value: only for a custom identity, since an automatic
+        /// one always uses the client's own values (what was typed there used to be ignored), and not while the torrent
+        /// runs, as it keeps the identity it started with.
         /// </summary>
-        public bool CanEditPortAndPeers => !this.UseAutomaticIdentity && !this.IsLocked;
+        public bool CanEditIdentity => !this.UseAutomaticIdentity && !this.IsLocked;
+
+        public bool CanRegenerateIdentity => !this.IsGeneratingIdentity && !this.IsLocked;
+
+        /// <summary>Gets the number of peers the client asks for by itself, shown in the box while it is empty.</summary>
+        public string DefaultNumWant => this.catalog.TryGet(this.ClientName, out var profile)
+            ? profile.DefaultNumWant.ToString(CultureInfo.CurrentCulture)
+            : string.Empty;
 
         /// <summary>
-        /// Gets a value indicating whether the speeds can be used. Cleared numeric fields have a null value. Disabled
-        /// random ranges are ignored until enabled.
+        /// Gets the warning about a peer ID that is not 20 bytes long, or null. Trackers refuse one, but it is up to the
+        /// user, so it does not make the settings invalid.
         /// </summary>
-        public bool IsSpeedSettingsValid =>
-            IsValidSpeed(this.UploadKb) &&
-            IsValidSpeed(this.DownloadKb) &&
-            (!this.UploadRandomEnabled || IsValidRange(this.UploadRandomMinKb, this.UploadRandomMaxKb)) &&
-            (!this.DownloadRandomEnabled || IsValidRange(this.DownloadRandomMinKb, this.DownloadRandomMaxKb)) &&
-            (!this.NextUpdateRandomUpload || IsValidRange(this.NextUpdateUploadMinKb, this.NextUpdateUploadMaxKb)) &&
-            (!this.NextUpdateRandomDownload || IsValidRange(this.NextUpdateDownloadMinKb, this.NextUpdateDownloadMaxKb));
-
-        /// <summary>Gets a friendly input error, or null, without exposing .NET conversion exceptions in the form.</summary>
-        public string? SpeedValidationMessage
+        public string? PeerIdWarning
         {
             get
             {
-                if (this.IsSpeedSettingsValid)
+                if (this.UseAutomaticIdentity || string.IsNullOrWhiteSpace(this.PeerId))
                 {
                     return null;
                 }
 
-                if (!IsValidSpeed(this.UploadKb) || !IsValidSpeed(this.DownloadKb))
-                {
-                    return "Enter a non-negative upload and download speed (kB/s).";
-                }
-
-                if ((this.UploadRandomEnabled && (!IsValidRangeNumber(this.UploadRandomMinKb) || !IsValidRangeNumber(this.UploadRandomMaxKb))) ||
-                    (this.DownloadRandomEnabled && (!IsValidRangeNumber(this.DownloadRandomMinKb) || !IsValidRangeNumber(this.DownloadRandomMaxKb))) ||
-                    (this.NextUpdateRandomUpload && (!IsValidRangeNumber(this.NextUpdateUploadMinKb) || !IsValidRangeNumber(this.NextUpdateUploadMaxKb))) ||
-                    (this.NextUpdateRandomDownload && (!IsValidRangeNumber(this.NextUpdateDownloadMinKb) || !IsValidRangeNumber(this.NextUpdateDownloadMaxKb))))
-                {
-                    return "Enter whole, non-negative min/max speeds (kB/s) for each enabled option.";
-                }
-
-                return "The minimum speed must not exceed the maximum speed (kB/s).";
+                var length = PercentEncoding.Decode(this.PeerId).Length;
+                return length == PeerIdLength
+                    ? null
+                    : string.Format(CultureInfo.CurrentCulture, Strings.PeerIdLengthWarning, PeerIdLength, length);
             }
         }
+
+        /// <summary>Gets a value indicating whether the settings can be used as they are.</summary>
+        public bool IsValid => this.ValidationMessage is null;
+
+        /// <summary>
+        /// Gets what is wrong with the settings, or null. The number boxes only take numbers in their range, which leaves
+        /// one that was emptied, a range that ends before it starts and a proxy without an address. A range that is
+        /// switched off, a stop value without a stop condition and an address without a proxy type do not matter.
+        /// </summary>
+        public string? ValidationMessage =>
+            Missing(Strings.LabelUploadSpeed, this.UploadKb)
+            ?? RangeProblem($"{Strings.LabelUploadSpeed} {Strings.RandomExtra}", this.UploadRandomEnabled, this.UploadRandomMinKb, this.UploadRandomMaxKb)
+            ?? Missing(Strings.LabelDownloadSpeed, this.DownloadKb)
+            ?? RangeProblem($"{Strings.LabelDownloadSpeed} {Strings.RandomExtra}", this.DownloadRandomEnabled, this.DownloadRandomMinKb, this.DownloadRandomMaxKb)
+            ?? RangeProblem(Strings.Upload, this.NextUpdateRandomUpload, this.NextUpdateUploadMinKb, this.NextUpdateUploadMaxKb)
+            ?? RangeProblem(Strings.Download, this.NextUpdateRandomDownload, this.NextUpdateDownloadMinKb, this.NextUpdateDownloadMaxKb)
+            ?? Missing(Strings.LabelFinished, this.FinishedPercent)
+            ?? Missing(Strings.LabelUpdateInterval, this.IntervalSeconds)
+            ?? (this.IsStopValueVisible ? Missing(Strings.LabelStop, this.StopValue) : null)
+            ?? (this.IsProxyConfigured && string.IsNullOrWhiteSpace(this.ProxyHost) ? Missing($"{Strings.Proxy} – {Strings.LabelHost}", null) : null)
+            ?? (this.IsProxyConfigured ? Missing($"{Strings.Proxy} – {Strings.Port}", this.ProxyPort) : null);
 
         public bool IsProxyConfigured => this.ProxyType != ProxyType.None;
 
@@ -236,7 +266,10 @@ namespace RatioMaster.App.ViewModels
             _ => string.Empty,
         };
 
-        /// <summary>Fills the editor from a settings record.</summary>
+        /// <summary>
+        /// Fills the editor from a settings record. What the boxes would not take (an old session may have a range the
+        /// wrong way round, or a negative speed) is put right, so that the torrent can start.
+        /// </summary>
         public void LoadFrom(TorrentSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
@@ -250,29 +283,25 @@ namespace RatioMaster.App.ViewModels
             this.UseAutomaticIdentity = settings.IdentityMode == IdentityMode.Automatic;
             this.PeerId = settings.CustomPeerId ?? string.Empty;
             this.Key = settings.CustomKey ?? string.Empty;
-            this.Port = settings.CustomPort ?? string.Empty;
-            this.NumWant = settings.CustomNumWant ?? string.Empty;
+            this.Port = ParseWhole(settings.CustomPort, 1, MaxPort);
+            this.NumWant = ParseWhole(settings.CustomNumWant, 0, MaxNumber);
 
-            this.UploadKb = settings.UploadRateBytes / 1024m;
-            this.DownloadKb = settings.DownloadRateBytes / 1024m;
+            this.UploadKb = Math.Clamp(settings.UploadRateBytes / 1024m, 0, MaxNumber);
+            this.DownloadKb = Math.Clamp(settings.DownloadRateBytes / 1024m, 0, MaxNumber);
             this.UploadRandomEnabled = settings.UploadRandomEnabled;
-            this.UploadRandomMinKb = settings.UploadRandomMinKb;
-            this.UploadRandomMaxKb = settings.UploadRandomMaxKb;
+            (this.UploadRandomMinKb, this.UploadRandomMaxKb) = ToRange(settings.UploadRandomMinKb, settings.UploadRandomMaxKb, MinRandom);
             this.DownloadRandomEnabled = settings.DownloadRandomEnabled;
-            this.DownloadRandomMinKb = settings.DownloadRandomMinKb;
-            this.DownloadRandomMaxKb = settings.DownloadRandomMaxKb;
+            (this.DownloadRandomMinKb, this.DownloadRandomMaxKb) = ToRange(settings.DownloadRandomMinKb, settings.DownloadRandomMaxKb, MinRandom);
 
             this.NextUpdateRandomUpload = settings.NextUpdateRandomUpload;
-            this.NextUpdateUploadMinKb = settings.NextUpdateUploadMinKb;
-            this.NextUpdateUploadMaxKb = settings.NextUpdateUploadMaxKb;
+            (this.NextUpdateUploadMinKb, this.NextUpdateUploadMaxKb) = ToRange(settings.NextUpdateUploadMinKb, settings.NextUpdateUploadMaxKb, 0);
             this.NextUpdateRandomDownload = settings.NextUpdateRandomDownload;
-            this.NextUpdateDownloadMinKb = settings.NextUpdateDownloadMinKb;
-            this.NextUpdateDownloadMaxKb = settings.NextUpdateDownloadMaxKb;
+            (this.NextUpdateDownloadMinKb, this.NextUpdateDownloadMaxKb) = ToRange(settings.NextUpdateDownloadMinKb, settings.NextUpdateDownloadMaxKb, 0);
 
-            this.FinishedPercent = settings.FinishedPercent;
-            this.IntervalSeconds = settings.IntervalSeconds;
+            this.FinishedPercent = ToDecimal(settings.FinishedPercent, 100);
+            this.IntervalSeconds = Math.Clamp(settings.IntervalSeconds, MinIntervalSeconds, MaxIntervalSeconds);
             this.StopType = settings.Stop.Type;
-            this.StopValue = settings.Stop.Value;
+            this.StopValue = ToDecimal(settings.Stop.Value, MaxNumber);
 
             this.IgnoreFailureReason = settings.IgnoreFailureReason;
             this.StopUploadWhenNoLeechers = settings.StopUploadWhenNoLeechers;
@@ -283,37 +312,37 @@ namespace RatioMaster.App.ViewModels
 
             this.ProxyType = settings.Proxy.Type;
             this.ProxyHost = settings.Proxy.Host;
-            this.ProxyPort = settings.Proxy.Port;
+            this.ProxyPort = settings.Proxy.Port is > 0 and <= (int)MaxPort ? settings.Proxy.Port : null;
             this.ProxyUsername = settings.Proxy.Username;
             this.ProxyPassword = settings.Proxy.Password;
         }
 
-        /// <summary>Builds a settings record from the editor.</summary>
+        /// <summary>Builds a settings record from the editor; only a valid one gives exactly what the boxes show.</summary>
         public TorrentSettings ToSettings() => new()
         {
             ClientName = this.ClientName,
             IdentityMode = this.UseAutomaticIdentity ? IdentityMode.Automatic : IdentityMode.Custom,
             CustomPeerId = NullIfBlank(this.PeerId),
             CustomKey = NullIfBlank(this.Key),
-            CustomPort = NullIfBlank(this.Port),
-            CustomNumWant = NullIfBlank(this.NumWant),
-            UploadRateBytes = (long)(Math.Clamp(this.UploadKb ?? 0m, 0m, MaxSpeedKb) * 1024m),
-            DownloadRateBytes = (long)(Math.Clamp(this.DownloadKb ?? 0m, 0m, MaxSpeedKb) * 1024m),
+            CustomPort = this.Port is { } port ? ToWhole(port).ToString(CultureInfo.InvariantCulture) : null,
+            CustomNumWant = this.NumWant is { } numWant ? ToWhole(numWant).ToString(CultureInfo.InvariantCulture) : null,
+            UploadRateBytes = (long)(Math.Clamp(this.UploadKb ?? 0, 0, MaxNumber) * 1024m),
+            DownloadRateBytes = (long)(Math.Clamp(this.DownloadKb ?? 0, 0, MaxNumber) * 1024m),
             UploadRandomEnabled = this.UploadRandomEnabled,
-            UploadRandomMinKb = AsRangeInteger(this.UploadRandomMinKb),
-            UploadRandomMaxKb = AsRangeInteger(this.UploadRandomMaxKb),
+            UploadRandomMinKb = ToWhole(this.UploadRandomMinKb),
+            UploadRandomMaxKb = ToWhole(this.UploadRandomMaxKb),
             DownloadRandomEnabled = this.DownloadRandomEnabled,
-            DownloadRandomMinKb = AsRangeInteger(this.DownloadRandomMinKb),
-            DownloadRandomMaxKb = AsRangeInteger(this.DownloadRandomMaxKb),
+            DownloadRandomMinKb = ToWhole(this.DownloadRandomMinKb),
+            DownloadRandomMaxKb = ToWhole(this.DownloadRandomMaxKb),
             NextUpdateRandomUpload = this.NextUpdateRandomUpload,
-            NextUpdateUploadMinKb = AsRangeInteger(this.NextUpdateUploadMinKb),
-            NextUpdateUploadMaxKb = AsRangeInteger(this.NextUpdateUploadMaxKb),
+            NextUpdateUploadMinKb = ToWhole(this.NextUpdateUploadMinKb),
+            NextUpdateUploadMaxKb = ToWhole(this.NextUpdateUploadMaxKb),
             NextUpdateRandomDownload = this.NextUpdateRandomDownload,
-            NextUpdateDownloadMinKb = AsRangeInteger(this.NextUpdateDownloadMinKb),
-            NextUpdateDownloadMaxKb = AsRangeInteger(this.NextUpdateDownloadMaxKb),
-            FinishedPercent = Math.Clamp(this.FinishedPercent, 0, 100),
-            IntervalSeconds = this.IntervalSeconds,
-            Stop = new StopCondition { Type = this.StopType, Value = this.StopValue },
+            NextUpdateDownloadMinKb = ToWhole(this.NextUpdateDownloadMinKb),
+            NextUpdateDownloadMaxKb = ToWhole(this.NextUpdateDownloadMaxKb),
+            FinishedPercent = Math.Clamp(ToDouble(this.FinishedPercent), 0, 100),
+            IntervalSeconds = (int)Math.Clamp(this.IntervalSeconds ?? 1800, MinIntervalSeconds, MaxIntervalSeconds),
+            Stop = new StopCondition { Type = this.StopType, Value = ToDouble(this.StopValue) },
             IgnoreFailureReason = this.IgnoreFailureReason,
             StopUploadWhenNoLeechers = this.StopUploadWhenNoLeechers,
             RequestScrape = this.RequestScrape,
@@ -323,72 +352,76 @@ namespace RatioMaster.App.ViewModels
             Proxy = new ProxySettings
             {
                 Type = this.ProxyType,
-                Host = this.ProxyHost,
-                Port = this.ProxyPort,
+                Host = this.ProxyHost.Trim(),
+                Port = ToWhole(this.ProxyPort),
                 Username = this.ProxyUsername,
                 Password = this.ProxyPassword,
             },
         };
 
-        private static bool IsValidSpeed(decimal? value) => value is >= 0 and <= MaxSpeedKb;
+        /// <summary>Tells the form and the commands when a change made the settings valid or invalid.</summary>
+        protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.PropertyName is nameof(this.ValidationMessage) or nameof(this.IsValid) || this.ValidationMessage == this.lastValidationMessage)
+            {
+                return;
+            }
 
-        private static bool IsValidRangeNumber(decimal? value) =>
-            value.HasValue &&
-            value.Value >= 0 &&
-            value.Value <= int.MaxValue &&
-            decimal.Truncate(value.Value) == value.Value;
+            this.lastValidationMessage = this.ValidationMessage;
+            this.OnPropertyChanged(nameof(this.ValidationMessage));
+            this.OnPropertyChanged(nameof(this.IsValid));
+        }
 
-        private static bool IsValidRange(decimal? min, decimal? max) =>
-            IsValidRangeNumber(min) && IsValidRangeNumber(max) && min!.Value <= max!.Value;
+        private static string? Missing(string label, decimal? value) =>
+            value is null ? string.Format(CultureInfo.CurrentCulture, Strings.ValidationMissing, label) : null;
 
-        // Disabled ranges may have unfinished values; never let them overflow during serialization.
-        private static int AsRangeInteger(decimal? value) =>
-            (int)Math.Clamp(decimal.Truncate(value ?? 0m), 0m, int.MaxValue);
+        private static string? RangeProblem(string label, bool isEnabled, decimal? min, decimal? max)
+        {
+            if (!isEnabled)
+            {
+                return null;
+            }
 
-        private static double DefaultStopValue(StopConditionType type) => type switch
+            return Missing(label, min) ?? Missing(label, max)
+                ?? (min > max ? string.Format(CultureInfo.CurrentCulture, Strings.ValidationRange, label) : null);
+        }
+
+        private static (decimal Min, decimal Max) ToRange(int first, int second, decimal lowest) =>
+            (Math.Clamp(Math.Min(first, second), lowest, MaxNumber), Math.Clamp(Math.Max(first, second), lowest, MaxNumber));
+
+        private static decimal? ParseWhole(string? text, decimal min, decimal max) =>
+            int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= min && value <= max ? value : null;
+
+        private static int ToWhole(decimal? value) => (int)Math.Clamp(decimal.Truncate(value ?? 0), int.MinValue, int.MaxValue);
+
+        /// <summary>
+        /// Goes through the text, as a cast rounds to 15 digits: a torrent that is 99.99999999999999 percent finished would
+        /// become a complete one, a seed.
+        /// </summary>
+        private static decimal ToDecimal(double value, decimal max)
+        {
+            if (value >= (double)max)
+            {
+                return max;
+            }
+
+            return value > 0 ? decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture) : 0;
+        }
+
+        private static double ToDouble(decimal? value) =>
+            double.Parse((value ?? 0).ToString(CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+
+        private static decimal DefaultStopValue(StopConditionType type) => type switch
         {
             StopConditionType.AfterSeconds => 3600,
             StopConditionType.SeedersBelow or StopConditionType.LeechersBelow => 10,
             StopConditionType.UploadedAboveMb or StopConditionType.DownloadedAboveMb => 1024,
-            StopConditionType.LeecherSeederRatioBelow or StopConditionType.UploadDownloadRatioAtLeast => 1.0,
+            StopConditionType.LeecherSeederRatioBelow or StopConditionType.UploadDownloadRatioAtLeast => 1,
             _ => 0,
         };
 
         private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
-
-        private void NotifySpeedValidationChanged()
-        {
-            this.OnPropertyChanged(nameof(this.IsSpeedSettingsValid));
-            this.OnPropertyChanged(nameof(this.SpeedValidationMessage));
-        }
-
-        partial void OnUploadKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnDownloadKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnUploadRandomEnabledChanged(bool value) => this.NotifySpeedValidationChanged();
-
-        partial void OnUploadRandomMinKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnUploadRandomMaxKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnDownloadRandomEnabledChanged(bool value) => this.NotifySpeedValidationChanged();
-
-        partial void OnDownloadRandomMinKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnDownloadRandomMaxKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateRandomUploadChanged(bool value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateUploadMinKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateUploadMaxKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateRandomDownloadChanged(bool value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateDownloadMinKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
-
-        partial void OnNextUpdateDownloadMaxKbChanged(decimal? value) => this.NotifySpeedValidationChanged();
 
         partial void OnClientFamilyChanged(string value)
         {
@@ -402,12 +435,6 @@ namespace RatioMaster.App.ViewModels
             {
                 ClientVersion = Versions[0];
             }
-
-            // Adopt the client's own default peer count when the user has not set one.
-            if (string.IsNullOrWhiteSpace(NumWant) && catalog.TryGet(ClientName, out var profile))
-            {
-                NumWant = profile.DefaultNumWant.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            }
         }
 
         partial void OnStopTypeChanged(StopConditionType value) => StopValue = DefaultStopValue(value);
@@ -416,7 +443,7 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand]
         private async Task RegenerateIdentityAsync()
         {
-            if (this.factory is null || this.IsGeneratingIdentity)
+            if (this.factory is null || !this.CanRegenerateIdentity)
             {
                 return;
             }
@@ -430,15 +457,19 @@ namespace RatioMaster.App.ViewModels
 
                 this.PeerId = identity.PeerId;
                 this.Key = identity.Key;
-                this.Port = identity.Port;
-                this.NumWant = identity.NumWant;
+                this.Port = ParseWhole(identity.Port, 1, MaxPort);
+                this.NumWant = ParseWhole(identity.NumWant, 0, MaxNumber);
                 this.IdentityStatus = identity.Source switch
                 {
-                    ClientIdentitySource.CopiedFromProcess => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.IdentityCopied, this.ClientName),
+                    ClientIdentitySource.CopiedFromProcess => string.Format(CultureInfo.CurrentCulture, Strings.IdentityCopied, this.ClientName),
                     _ => this.ProfileSupportsScanning()
                         ? Strings.IdentityGeneratedNotRunning
                         : Strings.IdentityGenerated,
                 };
+            }
+            catch (Exception ex)
+            {
+                this.IdentityStatus = ex.Message;
             }
             finally
             {

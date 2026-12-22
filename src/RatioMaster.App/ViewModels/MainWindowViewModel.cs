@@ -50,6 +50,7 @@ namespace RatioMaster.App.ViewModels
         private readonly ILocalIpProvider localIp;
         private readonly UpdateChecker updateChecker;
         private readonly DispatcherTimer timer;
+        private readonly string lastSessionFile;
 
         private AppSettings settings;
 
@@ -117,6 +118,7 @@ namespace RatioMaster.App.ViewModels
             this.localIp = localIp;
             this.updateChecker = updateChecker;
             this.settings = settingsStore.Load();
+            this.lastSessionFile = Path.Combine(Path.GetDirectoryName(settingsStore.FilePath) ?? string.Empty, AppPaths.LastSessionFileName);
             factory.Ports.Load(this.settings.ClientPorts);
             factory.Ports.Changed += (_, _) => dispatcher.Post(this.SaveClientPorts);
 
@@ -162,9 +164,9 @@ namespace RatioMaster.App.ViewModels
 
             this.LocalIpText = await this.localIp.GetLocalIpAsync();
 
-            if (this.settings.RestoreLastSessionOnStartup && File.Exists(AppPaths.LastSessionFile))
+            if (this.settings.RestoreLastSessionOnStartup && File.Exists(this.lastSessionFile))
             {
-                await this.RestoreSessionAsync(AppPaths.LastSessionFile, startImmediately: false, announce: false);
+                await this.RestoreSessionAsync(this.lastSessionFile, startImmediately: false, announce: false);
             }
 
             if (this.settings.CheckForUpdatesOnStartup)
@@ -311,16 +313,8 @@ namespace RatioMaster.App.ViewModels
             this.settingsStore.Save(this.settings);
         }
 
-        /// <summary>
-        /// Stops torrents side by side rather than one after another: each stop waits for its stopped announce,
-        /// which can take a minute on a tracker that does not answer.
-        /// </summary>
-        private static Task StopAllOfAsync(IEnumerable<TorrentItemViewModel> torrents) =>
-            Task.WhenAll(torrents.Where(t => t.IsRunning).Select(t => t.StopAsync()));
-
-        private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
-
-        private void Tick()
+        /// <summary>Refreshes the rows, the status bar and the tray once a second, and saves the session when it changed.</summary>
+        internal void Tick()
         {
             long up = 0, down = 0;
             var running = 0;
@@ -344,6 +338,15 @@ namespace RatioMaster.App.ViewModels
                 this.SaveLastSession();
             }
         }
+
+        /// <summary>
+        /// Stops torrents side by side rather than one after another: each stop waits for its stopped announce,
+        /// which can take a minute on a tracker that does not answer.
+        /// </summary>
+        private static Task StopAllOfAsync(IEnumerable<TorrentItemViewModel> torrents) =>
+            Task.WhenAll(torrents.Where(t => t.IsRunning).Select(t => t.StopAsync()));
+
+        private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
 
         private string BuildTrayToolTip(int running, long up, long down)
         {
@@ -714,11 +717,12 @@ namespace RatioMaster.App.ViewModels
 
         private async Task SetSpeedForAllAsync(bool upload)
         {
-            var answer = await this.dialogs.PromptAsync(
+            var current = (this.SelectedTorrent ?? this.Torrents.FirstOrDefault())?.CurrentSettings ?? this.settings.DefaultTorrentSettings;
+            var answer = await this.dialogs.PromptNumberAsync(
                 upload ? Strings.SetUploadSpeedTitle : Strings.SetDownloadSpeedTitle,
                 upload ? Strings.SetUploadSpeedLabel : Strings.SetDownloadSpeedLabel,
-                "100");
-            if (answer is null || !double.TryParse(answer, NumberStyles.Float, CultureInfo.CurrentCulture, out var kb) || kb < 0)
+                (upload ? current.UploadRateBytes : current.DownloadRateBytes) / 1024m);
+            if (answer is not { } kb)
             {
                 return;
             }
@@ -862,8 +866,7 @@ namespace RatioMaster.App.ViewModels
             this.sessionSaveDue = false;
             try
             {
-                AppPaths.EnsureConfigDirectory();
-                SessionFile.Save(AppPaths.LastSessionFile, this.BuildSessionDocument());
+                SessionFile.Save(this.lastSessionFile, this.BuildSessionDocument());
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
