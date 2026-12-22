@@ -10,6 +10,7 @@ namespace RatioMaster.App.Tests.Views
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.ViewModels.Dialogs;
     using RatioMaster.App.Views;
+    using RatioMaster.App.Views.Controls;
     using RatioMaster.App.Views.Dialogs;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Sessions;
@@ -97,6 +98,24 @@ namespace RatioMaster.App.Tests.Views
             var window = new MainWindow { DataContext = app.ViewModel };
             Assert.Equal(950, window.Width);
             Assert.Equal(new MainWindow().Height, window.Height);
+        });
+
+        [Theory]
+        [InlineData(820)]
+        [InlineData(300)]
+        public Task TheDetailsPaneEndsWhereTheWindowDoes(double height) => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("one.iso");
+            var window = new MainWindow { DataContext = app.ViewModel, MinHeight = 200, Height = height };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var pane = window.GetVisualDescendants().OfType<TorrentDetailsView>().Single();
+            var bottom = pane.TranslatePoint(new Point(0, pane.Bounds.Height), window.ContentGrid)!.Value.Y;
+            Assert.InRange(bottom, 50, window.ContentGrid.Bounds.Height);
+            Assert.True(window.TorrentGrid.Bounds.Height > 40, $"The list is {window.TorrentGrid.Bounds.Height} high.");
+            window.Close();
         });
 
         [Theory]

@@ -86,6 +86,8 @@ namespace RatioMaster.App.Views
 
         private MainWindowViewModel? ViewModel => this.viewModel;
 
+        private RowDefinition ListRow => this.ContentGrid.RowDefinitions[0];
+
         private RowDefinition DetailsRow => this.ContentGrid.RowDefinitions[2];
 
         private ColumnDefinition SearchColumn => this.ToolbarGrid.ColumnDefinitions[3];
@@ -278,15 +280,13 @@ namespace RatioMaster.App.Views
                 return;
             }
 
-            var height = this.detailsPaneHeight;
-            var available = this.ContentGrid.Bounds.Height - this.DetailsSplitter.Bounds.Height - ListMinHeight;
-            if (available >= DetailsPaneMinHeight)
-            {
-                height = Math.Min(height, available);
-            }
-
-            row.MinHeight = DetailsPaneMinHeight;
-            row.Height = new GridLength(Math.Max(height, DetailsPaneMinHeight), GridUnitType.Pixel);
+            // On a very low screen both get less than their minimum, so that the buttons at the bottom of the pane are in reach.
+            var room = this.ContentGrid.Bounds.Height - this.DetailsSplitter.Bounds.Height;
+            var share = room > 0 ? Math.Min(1, room / (ListMinHeight + DetailsPaneMinHeight)) : 1;
+            var height = room > 0 ? Math.Min(this.detailsPaneHeight, room - (ListMinHeight * share)) : this.detailsPaneHeight;
+            this.ListRow.MinHeight = ListMinHeight * share;
+            row.MinHeight = DetailsPaneMinHeight * share;
+            row.Height = new GridLength(Math.Max(height, row.MinHeight), GridUnitType.Pixel);
         }
 
         private void OnDetailsSplitterDragCompleted(object? sender, VectorEventArgs e)
