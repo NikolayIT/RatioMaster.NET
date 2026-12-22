@@ -32,7 +32,6 @@ namespace RatioMaster.App.ViewModels
         private readonly IFileDialogService files;
         private readonly IClipboardService clipboard;
         private readonly INotificationService notifications;
-        private readonly string torrentName;
 
         [ObservableProperty]
         private bool isEnabled = true;
@@ -45,7 +44,7 @@ namespace RatioMaster.App.ViewModels
 
         public LogViewModel(string torrentName, IFileDialogService files, IClipboardService clipboard, INotificationService notifications)
         {
-            this.torrentName = torrentName;
+            this.TorrentName = torrentName;
             this.files = files;
             this.clipboard = clipboard;
             this.notifications = notifications;
@@ -53,6 +52,9 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>Raised when the newest line should come into view: after a batch of lines, and when the lines shown change.</summary>
         public event EventHandler? ScrollToEndRequested;
+
+        /// <summary>Gets or sets the name of the torrent, which is the name offered for a saved log.</summary>
+        public string TorrentName { get; set; }
 
         /// <summary>Gets the lines currently shown (all of them, or those matching the filter).</summary>
         public ObservableCollection<LogEntry> Entries { get; } = [];
@@ -146,7 +148,7 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand]
         private async Task SaveAsync()
         {
-            var path = await this.files.SaveLogFileAsync($"{Sanitize(this.torrentName)}.log");
+            var path = await this.files.SaveLogFileAsync($"{Sanitize(this.TorrentName)}.log");
             if (path is null)
             {
                 return;

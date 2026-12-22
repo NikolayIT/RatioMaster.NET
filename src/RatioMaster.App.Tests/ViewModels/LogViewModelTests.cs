@@ -30,6 +30,17 @@ namespace RatioMaster.App.Tests.ViewModels
         }
 
         [Fact]
+        public async Task ASavedLogIsNamedAfterTheTorrent()
+        {
+            await this.log.SaveCommand.ExecuteAsync(null);
+            Assert.Equal("one.iso.log", this.files.SuggestedName);
+
+            this.log.TorrentName = "a/b";
+            await this.log.SaveCommand.ExecuteAsync(null);
+            Assert.Equal("a_b.log", this.files.SuggestedName);
+        }
+
+        [Fact]
         public void TheNewestLineIsAskedForWhileTheLogFollows()
         {
             var requests = 0;

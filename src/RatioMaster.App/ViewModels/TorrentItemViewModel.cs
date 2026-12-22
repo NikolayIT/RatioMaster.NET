@@ -404,7 +404,7 @@ namespace RatioMaster.App.ViewModels
             this.SettingsChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        partial void OnDisplayNameChanged(string value) => OnPropertyChanged(nameof(Log));
+        partial void OnDisplayNameChanged(string value) => Log.TorrentName = value;
 
         partial void OnTrackerUrlChanged(string value) => OnPropertyChanged(nameof(TrackerHost));
     }

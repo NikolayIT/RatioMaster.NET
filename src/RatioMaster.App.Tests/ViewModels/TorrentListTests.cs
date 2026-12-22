@@ -126,6 +126,18 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task ANewNameIsTheNameOfTheSavedLogToo() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            app.ViewModel.SelectedTorrent = torrent;
+            app.Dialogs.Text = "two";
+            await app.ViewModel.RenameSelectedCommand.ExecuteAsync(null);
+            await torrent.Log.SaveCommand.ExecuteAsync(null);
+            Assert.Equal("two.log", app.Files.SuggestedName);
+        });
+
+        [Fact]
         public Task StartingNamesTheTorrentsThatCannotStart() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
