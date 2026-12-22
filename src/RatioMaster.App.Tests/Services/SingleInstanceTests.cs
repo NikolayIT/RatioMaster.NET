@@ -73,6 +73,7 @@ namespace RatioMaster.App.Tests.Services
 
             // It holds the folder now.
             Assert.True(await this.IsHeldAsync(running));
+            running.Hold();
         }
 
         [Fact]
@@ -117,6 +118,38 @@ namespace RatioMaster.App.Tests.Services
             Assert.True(await this.IsHeldAsync(second!));
         }
 
+        /// <summary>What a third start asks for would be done by both, or by the one that cannot save it.</summary>
+        [Fact]
+        public void TheSecondProgramLeavesRequestsToTheFirst()
+        {
+            using var first = this.Start([]);
+            using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
+            var name = Path.GetFileNameWithoutExtension(Directory.GetFiles(this.directory, "instance-*.lock").Single());
+            File.WriteAllText(Path.Combine(this.directory, $"{name}-{Guid.NewGuid():N}.request"), "/a.torrent");
+
+            Assert.Empty(second!.FindRequests());
+            Assert.Equal(["/a.torrent"], TakeRequests(first!));
+        }
+
+        /// <summary>The two would write over each other's settings and torrents.</summary>
+        [Fact]
+        public void AFolderThatAnotherComputerUsesIsNotWrittenTo()
+        {
+            Directory.CreateDirectory(this.directory);
+            using (new FileStream(Path.Combine(this.directory, "folder.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            {
+                // There is nobody on this one to wait for.
+                using var alone = this.Start([]);
+                Assert.Throws<IOException>(alone!.Hold);
+
+                using var second = SingleInstance.Start(this.directory, [], TimeSpan.Zero);
+                Assert.Empty(second!.FindRequests());
+            }
+
+            using var next = this.Start([]);
+            next!.Hold();
+        }
+
         /// <summary>The program was started with sudo once, and the file belongs to root since.</summary>
         [Fact]
         public async Task ALockFileThatCanOnlyBeReadIsLockedAllTheSame()
@@ -128,17 +161,23 @@ namespace RatioMaster.App.Tests.Services
             }
 
             this.Start([])!.Dispose();
-            File.SetUnixFileMode(Directory.GetFiles(this.directory, "*.lock").Single(), UnixFileMode.UserRead | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+            var locks = Directory.GetFiles(this.directory, "*.lock");
+            Assert.Equal(2, locks.Length);
+            foreach (var path in locks)
+            {
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+            }
 
             using var running = this.Start([]);
             Assert.True(await this.IsHeldAsync(running!));
+            running!.Hold();
         }
 
         [Fact]
         public void OnlyRequestsSomebodyStillWaitsForAreServed()
         {
             var first = this.Start([]);
-            var name = Path.GetFileNameWithoutExtension(Directory.GetFiles(this.directory, "*.lock").Single());
+            var name = Path.GetFileNameWithoutExtension(Directory.GetFiles(this.directory, "instance-*.lock").Single());
             first!.Dispose();
             var old = Path.Combine(this.directory, $"{name}-{Guid.NewGuid():N}.request");
             File.WriteAllText(old, "/old.torrent");

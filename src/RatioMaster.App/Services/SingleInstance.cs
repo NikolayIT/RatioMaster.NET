@@ -26,22 +26,40 @@ namespace RatioMaster.App.Services
 
         /// <summary>The requests that were taken but could not be deleted yet, so that they are not served a second time.</summary>
         private readonly HashSet<string> taken = new(StringComparer.Ordinal);
-        private FileStream? held;
+
+        /// <summary>Held by the program that starts on this desktop turn to.</summary>
+        private FileStream? desktop;
+
+        /// <summary>Held by the program that may write into the folder.</summary>
+        private FileStream? folder;
 
         private SingleInstance(string directory)
         {
             this.directory = directory;
 
-            // A folder can be shared by computers, and by the desktops of a Windows server: nobody would see a window that
-            // comes up on another one.
+            // A folder can be shared by computers, and by the desktops of a Windows server. Only one program may write into it,
+            // but each desktop has its own that answers: nobody would see a window that comes up on another one.
             this.name = "instance-" + string.Concat(Environment.MachineName.Split(Path.GetInvalidFileNameChars()))
                 + (OperatingSystem.IsWindows() ? "-" + Process.GetCurrentProcess().SessionId : string.Empty);
         }
 
+        /// <summary>Gets a value indicating whether this is the program that answers on this desktop.</summary>
+        private bool IsOfDesktop
+        {
+            get
+            {
+                lock (this.gate)
+                {
+                    return this.desktop is not null;
+                }
+            }
+        }
+
         /// <summary>
         /// Gets the instance that may run, or null when another one runs and has taken over <paramref name="files"/>. One that
-        /// is just quitting is waited for. When the other one does not react within <paramref name="patience"/>, or the folder
-        /// cannot be written to, this one runs as well, but saves nothing until it can <see cref="Hold"/> the folder.
+        /// is just quitting is waited for. When the other one does not react within <paramref name="patience"/>, runs on
+        /// another computer, or the folder cannot be written to, this one runs as well, but saves nothing until it can
+        /// <see cref="Hold"/> the folder.
         /// </summary>
         public static SingleInstance? Start(string directory, IReadOnlyList<string> files, TimeSpan patience)
         {
@@ -50,8 +68,9 @@ namespace RatioMaster.App.Services
             try
             {
                 Directory.CreateDirectory(directory);
-                if (instance.TryHold())
+                if (instance.TryHold() || instance.IsOfDesktop)
                 {
+                    instance.WaitForFolder();
                     instance.ForgetRequests(olderThan: patience);
                     return instance;
                 }
@@ -77,8 +96,9 @@ namespace RatioMaster.App.Services
                     return null;
                 }
 
-                if (instance.TryHold())
+                if (instance.TryHold() || instance.IsOfDesktop)
                 {
+                    instance.WaitForFolder();
                     break;
                 }
             }
@@ -95,10 +115,12 @@ namespace RatioMaster.App.Services
         {
             lock (this.gate)
             {
-                if (this.held is null)
+                if (this.folder is null)
                 {
+                    // In this order: of two that start together, the second must not find the folder taken and the desktop free.
                     Directory.CreateDirectory(this.directory);
-                    this.held = this.OpenLock();
+                    this.desktop ??= this.OpenLock(this.name);
+                    this.folder = this.OpenLock("folder");
                 }
             }
         }
@@ -109,10 +131,13 @@ namespace RatioMaster.App.Services
         /// </summary>
         public IReadOnlyList<InstanceRequest> FindRequests()
         {
-            // The program that did not react may have ended by now.
-            this.TryHold();
-
+            // The program that did not react may have ended by now. Until then the requests are for that one.
             var requests = new List<InstanceRequest>();
+            if (!this.TryHold() && !this.IsOfDesktop)
+            {
+                return requests;
+            }
+
             foreach (var path in this.RequestFiles())
             {
                 if (this.taken.Contains(path))
@@ -154,8 +179,10 @@ namespace RatioMaster.App.Services
         {
             lock (this.gate)
             {
-                this.held?.Dispose();
-                this.held = null;
+                this.folder?.Dispose();
+                this.folder = null;
+                this.desktop?.Dispose();
+                this.desktop = null;
             }
         }
 
@@ -205,9 +232,9 @@ namespace RatioMaster.App.Services
             }
         }
 
-        private FileStream OpenLock()
+        private FileStream OpenLock(string name)
         {
-            var path = Path.Combine(this.directory, this.name + ".lock");
+            var path = Path.Combine(this.directory, name + ".lock");
             if (OperatingSystem.IsWindows())
             {
                 return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
@@ -223,6 +250,14 @@ namespace RatioMaster.App.Services
                 // It belongs to root when the program once ran with sudo, which it takes to read the memory of a client. A
                 // file that can only be read can be locked as well.
                 return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 1);
+            }
+        }
+
+        /// <summary>Waits a moment for the folder: a virus scanner can still have the lock file open of a program that has just ended.</summary>
+        private void WaitForFolder()
+        {
+            for (var waited = Stopwatch.StartNew(); !this.TryHold() && waited.ElapsedMilliseconds < 1000; Thread.Sleep(50))
+            {
             }
         }
 
