@@ -162,6 +162,9 @@ namespace RatioMaster.App.ViewModels
         public bool IsRunning => this.State is TorrentSessionState.Starting or TorrentSessionState.Downloading
             or TorrentSessionState.Seeding or TorrentSessionState.Updating;
 
+        /// <summary>Gets a value indicating whether an update can be asked for: not while an announce is on its way.</summary>
+        public bool CanUpdate => this.State is TorrentSessionState.Downloading or TorrentSessionState.Seeding;
+
         public bool CanStart => !this.IsRunning && this.State != TorrentSessionState.Stopping && this.Settings.IsValid;
 
         public bool CanApplySettings => this.Settings.IsValid;
@@ -264,7 +267,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        [RelayCommand(CanExecute = nameof(IsRunning))]
+        [RelayCommand(CanExecute = nameof(CanUpdate))]
         public void UpdateNow() => this.session?.RequestUpdate();
 
         [RelayCommand]

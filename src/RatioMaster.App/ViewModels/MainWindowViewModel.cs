@@ -183,12 +183,17 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Gets a value indicating whether any of the selected torrents is not running.</summary>
         public bool CanStartSelected { get; private set; }
 
-        /// <summary>Gets a value indicating whether any of the selected torrents is running, so it can be stopped or updated.</summary>
+        /// <summary>Gets a value indicating whether any of the selected torrents is running, so it can be stopped.</summary>
         public bool CanStopSelected { get; private set; }
+
+        /// <summary>Gets a value indicating whether an update can be asked for any of the selected torrents.</summary>
+        public bool CanUpdateSelected { get; private set; }
 
         public bool CanStartAny { get; private set; }
 
         public bool CanStopAny { get; private set; }
+
+        public bool CanUpdateAny { get; private set; }
 
         public string VersionText => "v" + AppVersion.Public;
 
@@ -650,6 +655,12 @@ namespace RatioMaster.App.ViewModels
             {
                 this.CanStopSelected = canStop;
                 this.StopSelectedCommand.NotifyCanExecuteChanged();
+            }
+
+            var canUpdate = this.Targets.Any(t => t.CanUpdate);
+            if (canUpdate != this.CanUpdateSelected)
+            {
+                this.CanUpdateSelected = canUpdate;
                 this.UpdateSelectedCommand.NotifyCanExecuteChanged();
             }
 
@@ -665,6 +676,12 @@ namespace RatioMaster.App.ViewModels
             {
                 this.CanStopAny = canStopAny;
                 this.StopAllCommand.NotifyCanExecuteChanged();
+            }
+
+            var canUpdateAny = this.Torrents.Any(t => t.CanUpdate);
+            if (canUpdateAny != this.CanUpdateAny)
+            {
+                this.CanUpdateAny = canUpdateAny;
                 this.UpdateAllCommand.NotifyCanExecuteChanged();
             }
         }
@@ -907,10 +924,10 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand(CanExecute = nameof(CanStopSelected), AllowConcurrentExecutions = true)]
         private async Task StopSelectedAsync() => await StopAllOfAsync(this.Targets);
 
-        [RelayCommand(CanExecute = nameof(CanStopSelected))]
+        [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
         private void UpdateSelected()
         {
-            foreach (var torrent in this.Targets.Where(t => t.IsRunning))
+            foreach (var torrent in this.Targets.Where(t => t.CanUpdate))
             {
                 torrent.UpdateNow();
             }
@@ -1032,10 +1049,10 @@ namespace RatioMaster.App.ViewModels
         [RelayCommand(CanExecute = nameof(CanStopAny), AllowConcurrentExecutions = true)]
         private async Task StopAllAsync() => await StopAllOfAsync(this.Torrents);
 
-        [RelayCommand(CanExecute = nameof(CanStopAny))]
+        [RelayCommand(CanExecute = nameof(CanUpdateAny))]
         private void UpdateAll()
         {
-            foreach (var torrent in this.Torrents.Where(t => t.IsRunning))
+            foreach (var torrent in this.Torrents.Where(t => t.CanUpdate))
             {
                 torrent.UpdateNow();
             }

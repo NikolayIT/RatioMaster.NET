@@ -29,10 +29,15 @@ namespace RatioMaster.App.Tests.ViewModels
             list.SetSelection([torrents[0]]);
             Assert.Equal("Start StartAll Selection List", Available(list));
 
+            // An update can be asked for once the tracker has answered.
+            var answer = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (_, _) => answer.Task;
             torrents[0].Start();
             await TestApp.WaitUntilAsync(() => Available(list) == "Stop StartAll StopAll Selection List");
+            answer.SetResult();
+            await TestApp.WaitUntilAsync(() => Available(list) == "Stop Update StartAll StopAll UpdateAll Selection List");
             list.SetSelection([torrents[0], torrents[1]]);
-            Assert.Equal("Start Stop StartAll StopAll Selection List", Available(list));
+            Assert.Equal("Start Stop Update StartAll StopAll UpdateAll Selection List", Available(list));
 
             await list.StopAllCommand.ExecuteAsync(null);
             await TestApp.WaitUntilAsync(() => Available(list) == "Start StartAll Selection List");
@@ -425,9 +430,11 @@ namespace RatioMaster.App.Tests.ViewModels
             var groups = new (string Name, System.Windows.Input.ICommand[] Commands)[]
             {
                 ("Start", [list.StartSelectedCommand]),
-                ("Stop", [list.StopSelectedCommand, list.UpdateSelectedCommand]),
+                ("Stop", [list.StopSelectedCommand]),
+                ("Update", [list.UpdateSelectedCommand]),
                 ("StartAll", [list.StartAllCommand]),
-                ("StopAll", [list.StopAllCommand, list.UpdateAllCommand]),
+                ("StopAll", [list.StopAllCommand]),
+                ("UpdateAll", [list.UpdateAllCommand]),
                 ("Selection", [list.RemoveSelectedCommand, list.RenameSelectedCommand, list.CopyInfoHashCommand, list.UseSelectedAsDefaultsCommand]),
                 ("List", [list.SaveSessionCommand, list.StopAllAndSaveSessionCommand, list.SetUploadSpeedForAllCommand, list.SetDownloadSpeedForAllCommand, list.ClearAllLogsCommand]),
             };
