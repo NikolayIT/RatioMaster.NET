@@ -16,6 +16,28 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets the local .torrent path, when the torrent was loaded from disk.</summary>
         public string? FilePath { get; init; }
 
+        /// <summary>
+        /// Gets a torrent out of a saved session without its .torrent file, which may have been moved or deleted since, or
+        /// be on a drive that is not connected. Null when the session has only the file's path, as it did before 1.4.
+        /// </summary>
+        public static TorrentDescriptor? FromSession(SessionEntry entry)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            if (entry.InfoHash is not { Length: 40 } hash || !hash.All(char.IsAsciiHexDigit) || entry.TotalLength is not { } length || length < 0)
+            {
+                return null;
+            }
+
+            return new TorrentDescriptor
+            {
+                InfoHash = Convert.FromHexString(hash),
+                TotalLength = length,
+                TrackerUrl = entry.TrackerUrl ?? string.Empty,
+                Name = entry.Name,
+                FilePath = entry.TorrentPath,
+            };
+        }
+
         public static TorrentDescriptor FromFile(TorrentFile file, string? trackerUrl = null)
         {
             ArgumentNullException.ThrowIfNull(file);

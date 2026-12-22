@@ -7,6 +7,54 @@ namespace RatioMaster.App.Tests.ViewModels
     public sealed class SessionTests
     {
         [Fact]
+        public Task TorrentsComeBackWithoutTheirTorrentFiles() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var before = await app.AddAsync("one.iso", "two.iso");
+            foreach (var torrent in before)
+            {
+                File.Delete(torrent.TorrentPath);
+            }
+
+            var after = app.Restart();
+            await after.InitializeAsync();
+
+            Assert.Equal(before.Select(t => t.InfoHashHex), after.Torrents.Select(t => t.InfoHashHex));
+            Assert.Equal(before.Select(t => t.DisplayName), after.Torrents.Select(t => t.DisplayName));
+            Assert.All(after.Torrents, t => Assert.Equal(1_000_000_000, t.TotalSize));
+            Assert.Empty(app.Notifications.Warnings);
+        });
+
+        [Fact]
+        public Task ASessionFromBeforeOnePointFourNeedsTheTorrentFiles() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var session = new SessionDocument
+            {
+                Torrents =
+                [
+                    new SessionEntry { Name = "here", TorrentPath = app.WriteTorrent("here.iso") },
+                    new SessionEntry { Name = "deleted", TorrentPath = Path.Combine(app.Folder, "deleted.torrent") },
+                    new SessionEntry { Name = "on a drive that is not connected", TorrentPath = Path.Combine(app.Folder, "drive", "away.torrent") },
+                ],
+            };
+            SessionFile.Save(app.LastSessionFile, session);
+
+            await app.ViewModel.InitializeAsync();
+
+            Assert.Equal("here", Assert.Single(app.ViewModel.Torrents).DisplayName);
+            Assert.Equal("Session loaded: 1 torrents loaded, 2 could not be found.", Assert.Single(app.Notifications.Warnings));
+
+            // The autosave keeps the one that may come back, and what is missing for good is gone.
+            Assert.Equal(["here", "on a drive that is not connected"], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.Name));
+            Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
+            File.Move(app.WriteTorrent("away.iso"), Path.Combine(app.Folder, "drive", "away.torrent"));
+            var next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Equal(2, next.Torrents.Count);
+        });
+
+        [Fact]
         public Task ALastSessionThatCannotBeReadIsKeptAside() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
@@ -32,6 +80,26 @@ namespace RatioMaster.App.Tests.ViewModels
             var warning = Assert.Single(app.Notifications.Warnings);
             Assert.StartsWith("Could not read the settings: ", warning, StringComparison.Ordinal);
             Assert.EndsWith("The file is kept as settings.json.broken.", warning, StringComparison.Ordinal);
+        });
+
+        [Fact]
+        public Task TheCountOfALoadedSessionLeavesOutWhatWasAlreadyThere() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("one.iso", "two.iso");
+            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "sessions", "mine.session");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await app.ViewModel.SaveSessionCommand.ExecuteAsync(null);
+            app.ViewModel.SetSelection([app.ViewModel.Torrents[0]]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+            app.Notifications.Information.Clear();
+
+            app.Files.SessionFile = path;
+            await app.ViewModel.LoadSessionCommand.ExecuteAsync(null);
+
+            Assert.Equal(["Add torrents: Already in the list, not added again: 1", "Session loaded: 1 torrents loaded."], app.Notifications.Information);
+            Assert.Equal(2, app.ViewModel.Torrents.Count);
+            Assert.Equal(Path.GetDirectoryName(path), app.ViewModel.Settings.LastSessionDirectory);
         });
     }
 }

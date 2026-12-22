@@ -52,6 +52,12 @@ namespace RatioMaster.App.ViewModels
         private readonly DispatcherTimer timer;
         private readonly string lastSessionFile;
 
+        /// <summary>
+        /// The torrents of the last session that cannot be shown now but may be next time, because the drive their .torrent
+        /// files are on is not connected. They are saved with the others, or they would be gone for good.
+        /// </summary>
+        private readonly List<SessionEntry> outOfReach = [];
+
         private AppSettings settings;
 
         /// <summary>
@@ -384,6 +390,28 @@ namespace RatioMaster.App.ViewModels
 
         private static string KeptAside(string error, string path) =>
             string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, error, Path.GetFileName(path) + ".broken");
+
+        /// <summary>
+        /// Gets the torrent of a session entry: from the entry itself, or from its .torrent file for a session saved before
+        /// 1.4. Null when there is neither.
+        /// </summary>
+        private static TorrentDescriptor? FindTorrent(SessionEntry entry)
+        {
+            var torrent = TorrentDescriptor.FromSession(entry);
+            if (torrent is null && entry.TorrentPath is { Length: > 0 } path && File.Exists(path))
+            {
+                try
+                {
+                    torrent = TorrentDescriptor.FromFile(TorrentFile.Load(path), string.IsNullOrWhiteSpace(entry.TrackerUrl) ? null : entry.TrackerUrl);
+                }
+                catch (TorrentFormatException)
+                {
+                    return null;
+                }
+            }
+
+            return torrent;
+        }
 
         private string BuildTrayToolTip(int running, long up, long down)
         {
@@ -840,40 +868,37 @@ namespace RatioMaster.App.ViewModels
             }
 
             var inList = this.ListKeys();
+            var loaded = new List<TorrentItemViewModel>();
             var skipped = 0;
-            this.deferredListChanges++;
             var missing = 0;
+            this.deferredListChanges++;
             try
             {
                 foreach (var entry in document.Torrents)
                 {
-                    if (entry.TorrentPath is not { Length: > 0 } torrentPath || !File.Exists(torrentPath))
+                    if (FindTorrent(entry) is not { } descriptor)
                     {
                         missing++;
+                        if (isLastSession && Path.GetDirectoryName(entry.TorrentPath) is { Length: > 0 } directory && !Directory.Exists(directory))
+                        {
+                            this.outOfReach.Add(entry);
+                        }
+
                         continue;
                     }
 
-                    try
+                    if (!inList.Add(ListKey(descriptor.InfoHash, descriptor.TrackerUrl)))
                     {
-                        var file = TorrentFile.Load(torrentPath);
-                        var descriptor = TorrentDescriptor.FromFile(file, entry.TrackerUrl ?? file.Announce);
-                        if (!inList.Add(ListKey(descriptor.InfoHash, descriptor.TrackerUrl)))
-                        {
-                            skipped++;
-                            continue;
-                        }
-
-                        var name = string.IsNullOrWhiteSpace(entry.Name) ? file.Name : entry.Name;
-                        var item = this.CreateItem(descriptor, entry.Settings, name);
-                        this.Torrents.Add(item);
-                        if (startImmediately)
-                        {
-                            item.Start();
-                        }
+                        skipped++;
+                        continue;
                     }
-                    catch (TorrentFormatException)
+
+                    var item = this.CreateItem(descriptor, entry.Settings, string.IsNullOrWhiteSpace(entry.Name) ? descriptor.Name : entry.Name);
+                    this.Torrents.Add(item);
+                    loaded.Add(item);
+                    if (startImmediately)
                     {
-                        missing++;
+                        item.Start();
                     }
                 }
             }
@@ -885,13 +910,17 @@ namespace RatioMaster.App.ViewModels
             this.ReportAlreadyInList(skipped);
             this.SelectedTorrent ??= this.Torrents.FirstOrDefault();
 
-            if (!isLastSession)
+            if (missing > 0)
             {
-                var loaded = document.Torrents.Count - missing;
-                var message = missing == 0
-                    ? string.Format(CultureInfo.CurrentCulture, Strings.SessionLoadedMessage, loaded)
-                    : string.Format(CultureInfo.CurrentCulture, Strings.SessionLoadedWithMissingMessage, loaded, missing);
-                this.notifications.ShowInformation(Strings.SessionLoaded, message);
+                this.notifications.ShowWarning(
+                    Strings.SessionLoaded,
+                    string.Format(CultureInfo.CurrentCulture, Strings.SessionLoadedWithMissingMessage, loaded.Count, missing));
+            }
+            else if (!isLastSession)
+            {
+                this.notifications.ShowInformation(
+                    Strings.SessionLoaded,
+                    string.Format(CultureInfo.CurrentCulture, Strings.SessionLoadedMessage, loaded.Count));
             }
         }
 
@@ -912,7 +941,7 @@ namespace RatioMaster.App.ViewModels
             this.lastSessionUnread = false;
             try
             {
-                SessionFile.Save(this.lastSessionFile, this.BuildSessionDocument());
+                SessionFile.Save(this.lastSessionFile, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry()), .. this.outOfReach] });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

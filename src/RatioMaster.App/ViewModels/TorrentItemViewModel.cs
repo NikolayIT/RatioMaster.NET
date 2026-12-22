@@ -291,6 +291,8 @@ namespace RatioMaster.App.ViewModels
             Name = this.DisplayName,
             TorrentPath = this.Descriptor.FilePath,
             TrackerUrl = this.TrackerUrl,
+            InfoHash = this.InfoHashHex,
+            TotalLength = this.TotalSize,
             Settings = this.settings,
         };
 
