@@ -12,9 +12,11 @@ namespace RatioMaster.App.Views
     using Avalonia.Media;
     using Avalonia.Platform.Storage;
     using Avalonia.Threading;
+    using RatioMaster.App.Converters;
     using RatioMaster.App.Services;
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.Views.Controls;
+    using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Settings;
 
     public partial class MainWindow : Window
@@ -28,7 +30,7 @@ namespace RatioMaster.App.Views
         /// <summary>The column widths the view declares, before any saved layout is applied.</summary>
         private readonly Dictionary<DataGridColumn, DataGridLength> defaultColumnWidths = [];
 
-        /// <summary>The widths of the columns that were only widened for the headers of this language.</summary>
+        /// <summary>The widths of the columns that were only widened for the texts of this language.</summary>
         private readonly Dictionary<DataGridColumn, double> fittedColumnWidths = [];
 
         private MainWindowViewModel? viewModel;
@@ -429,13 +431,13 @@ namespace RatioMaster.App.Views
         }
 
         /// <summary>
-        /// Translated headers can be longer than the English defaults allow for; widths the user set are kept. The header of
-        /// a column that was hidden can be measured after the next layout only.
+        /// Translated texts can be longer than the English defaults allow for; widths the user set are kept. The header of a
+        /// column that was hidden can be measured after the next layout only.
         /// </summary>
         private void FitColumns() => Dispatcher.UIThread.Post(
             () =>
             {
-                foreach (var column in DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth))
+                foreach (var column in DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth, this.WidthOfValues))
                 {
                     this.fittedColumnWidths[column] = column.Width.Value;
                 }
@@ -444,6 +446,33 @@ namespace RatioMaster.App.Views
 
         /// <summary>Goes by the width a column wants, and not by the one it has where the window is too narrow for all of them.</summary>
         private bool HasDefaultWidth(DataGridColumn column) => column.Width.Value.Equals(this.defaultColumnWidths[column].Value);
+
+        /// <summary>Gets the width of the longest a column usually shows: the names of the states, and numbers with their units.</summary>
+        private double WidthOfValues(DataGridColumn column)
+        {
+            string[] values = ColumnName(column) switch
+            {
+                "Status" => [.. Enum.GetValues<TorrentSessionState>().Select(DisplayNames.Of)],
+                "Uploaded" or "Downloaded" => [Formatting.Bytes(1000L * 1024 * 1024)],
+                "Up speed" or "Down speed" => [Formatting.Speed((1000 * 1024) + 512)],
+                "Ratio" => [Formatting.Ratio(1000)],
+                _ => [],
+            };
+            if (values.Length == 0)
+            {
+                return 0;
+            }
+
+            // As in the styles of the list: the size of the text, and the space beside it. A state has an icon before it.
+            var padding = new Thickness(ColumnName(column) == "Status" ? 25 : 8, 0, 8, 0);
+            var text = new TextBlock { FontFamily = this.TorrentGrid.FontFamily, FontSize = 13, Padding = padding };
+            return values.Max(value =>
+            {
+                text.Text = value;
+                text.Measure(Size.Infinity);
+                return text.DesiredSize.Width;
+            });
+        }
 
         private void ApplyColumnLayout(IReadOnlyList<ColumnLayout> layouts)
         {
@@ -498,8 +527,8 @@ namespace RatioMaster.App.Views
             }).ToList();
 
         /// <summary>
-        /// Gets the width to remember. For a column that was only widened for its header that is the default one: the next
-        /// start can be in another language, where the header needs another width.
+        /// Gets the width to remember. For a column that was only widened for its texts that is the default one: the next
+        /// start can be in another language, where they need another width.
         /// </summary>
         private double WidthToSave(DataGridColumn column)
         {

@@ -10,17 +10,18 @@ namespace RatioMaster.App.Views.Controls
     using Avalonia.VisualTree;
 
     /// <summary>
-    /// Widens grid columns whose header does not fit. The default widths suit the English headers; many translations
-    /// are longer, and a header cut short is hard to read even with its ellipsis and tooltip.
+    /// Widens grid columns whose header, or what they usually show, does not fit. The default widths suit the English texts;
+    /// many translations are longer, and a header cut short is hard to read even with its ellipsis and tooltip.
     /// </summary>
     public static class DataGridHeaders
     {
         /// <summary>
-        /// Measures every header the grid has created and widens its column to fit it. Columns for which
-        /// <paramref name="mayWiden"/> returns false keep their width, and a column is never made narrower.
+        /// Measures every header the grid has created and widens its column to fit it, and the width that
+        /// <paramref name="widthOfValues"/> gives for what is shown below it. Columns for which <paramref name="mayWiden"/>
+        /// returns false keep their width, and a column is never made narrower.
         /// </summary>
         /// <returns>The columns that are wider now.</returns>
-        public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden)
+        public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden, Func<DataGridColumn, double>? widthOfValues = null)
         {
             ArgumentNullException.ThrowIfNull(grid);
             ArgumentNullException.ThrowIfNull(mayWiden);
@@ -34,7 +35,7 @@ namespace RatioMaster.App.Views.Controls
                 }
 
                 header.Measure(Size.Infinity);
-                var needed = Math.Ceiling(header.DesiredSize.Width) + 2;
+                var needed = Math.Ceiling(Math.Max(header.DesiredSize.Width, widthOfValues?.Invoke(column) ?? 0)) + 2;
                 header.InvalidateMeasure();
                 if (needed > column.Width.Value)
                 {

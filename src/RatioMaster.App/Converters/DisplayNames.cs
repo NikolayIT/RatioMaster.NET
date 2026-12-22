@@ -16,8 +16,21 @@ namespace RatioMaster.App.Converters
             StopConditionType stop => Of(stop),
             ProxyType proxy => Of(proxy),
             AppTheme theme => Of(theme),
+            TorrentSessionState state => Of(state),
             null => string.Empty,
             _ => value.ToString() ?? string.Empty,
+        };
+
+        public static string Of(TorrentSessionState state) => state switch
+        {
+            TorrentSessionState.Idle => Strings.StateIdle,
+            TorrentSessionState.Starting => Strings.StateStarting,
+            TorrentSessionState.Downloading => Strings.StateDownloading,
+            TorrentSessionState.Seeding => Strings.StateSeeding,
+            TorrentSessionState.Updating => Strings.StateUpdating,
+            TorrentSessionState.Stopping => Strings.StateStopping,
+            TorrentSessionState.Error => Strings.StateError,
+            _ => Strings.StateStopped,
         };
 
         public static string Of(TorrentFilter filter) => filter switch

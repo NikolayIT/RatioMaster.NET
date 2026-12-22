@@ -166,20 +166,11 @@ namespace RatioMaster.App.ViewModels
 
         public bool CanApplySettings => this.Settings.IsValid;
 
-        public string StatusText => this.State switch
+        public string StatusText => (this.State, this.StopReason) switch
         {
-            TorrentSessionState.Idle => Strings.StateIdle,
-            TorrentSessionState.Starting => Strings.StateStarting,
-            TorrentSessionState.Downloading => Strings.StateDownloading,
-            TorrentSessionState.Seeding => Strings.StateSeeding,
-            TorrentSessionState.Updating => Strings.StateUpdating,
-            TorrentSessionState.Stopping => Strings.StateStopping,
-            TorrentSessionState.Error => this.StopReason is { Length: > 0 } e
-                ? string.Format(CultureInfo.CurrentCulture, Strings.StateErrorWithReason, e)
-                : Strings.StateError,
-            _ => this.StopReason is { Length: > 0 } r
-                ? string.Format(CultureInfo.CurrentCulture, Strings.StateStoppedWithReason, r)
-                : Strings.StateStopped,
+            (TorrentSessionState.Error, { Length: > 0 } reason) => string.Format(CultureInfo.CurrentCulture, Strings.StateErrorWithReason, reason),
+            (TorrentSessionState.Stopped, { Length: > 0 } reason) => string.Format(CultureInfo.CurrentCulture, Strings.StateStoppedWithReason, reason),
+            _ => DisplayNames.Of(this.State),
         };
 
         public string StopConditionText
