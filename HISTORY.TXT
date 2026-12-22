@@ -139,8 +139,8 @@
 - Global: A message in the corner of the window is shown with its whole text and stays long enough to be read. After four lines the rest was cut off, for example why a file could not be saved, and it went away after five seconds
 - RM: Picking Transmission gives version 3.00. The older one, 2.94, stood first, where the other clients have their newest version
 - RM: A torrent that was saved with a version of a client the program no longer has goes on with the newest version of the same client, and the list shows which one that is. It was listed with the old version and announced as qBittorrent
-- Global: screen readers say which box of the settings and the dialogs they are at and which torrent of the list; they used to read only the value in it
-- Global: number boxes that are switched off look switched off: they kept the bright border of the active ones
+- Global: Screen readers say which box of the settings and the dialogs they are at and which torrent of the list; they used to read only the value in it
+- Global: Number boxes that are switched off look switched off: they kept the bright border of the active ones
 - Global: On Linux and macOS the torrents say goodbye to their trackers and are saved also when a signal ends the program: at the end of a session without a session manager, by Ctrl+C or when the terminal it was started from is closed. It ended at once
 - RM: A newer version of a client from your own clients.json comes before the older ones, so picking the client gives the newest. It stood at the end of the list
 ---=== 1.3.1 (20-10-2026) ===---
