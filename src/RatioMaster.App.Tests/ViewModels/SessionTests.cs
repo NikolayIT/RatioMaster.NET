@@ -48,11 +48,41 @@ namespace RatioMaster.App.Tests.ViewModels
 
             // The autosave keeps the one that may come back, and what is missing for good is gone.
             Assert.Equal(["here", "on a drive that is not connected"], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.Name));
+
+            // On Linux the folder where a drive appears is there without it.
             Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
+            var without = app.Restart();
+            await without.InitializeAsync();
+            Assert.Single(without.Torrents);
+            Assert.Single(app.Notifications.Warnings);
+
             File.Move(app.WriteTorrent("away.iso"), Path.Combine(app.Folder, "drive", "away.torrent"));
             var next = app.Restart();
             await next.InitializeAsync();
             Assert.Equal(2, next.Torrents.Count);
+            Assert.Single(app.Notifications.Warnings);
+            Assert.All(SessionFile.Load(app.LastSessionFile).Torrents, t => Assert.Null(t.ReportedMissing));
+        });
+
+        [Fact]
+        public Task ATorrentWhoseFileIsInUseIsNotLost() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var path = app.WriteTorrent("busy.iso");
+            SessionFile.Save(app.LastSessionFile, new SessionDocument { Torrents = [new SessionEntry { Name = "busy", TorrentPath = path }, new SessionEntry { Name = "damaged", TorrentPath = app.LastSessionFile }] });
+
+            using (KeepFromBeingRead(path))
+            {
+                await app.ViewModel.InitializeAsync();
+            }
+
+            Assert.Empty(app.ViewModel.Torrents);
+            Assert.Equal("Session loaded: 0 torrents loaded, 2 could not be found.", Assert.Single(app.Notifications.Warnings));
+            Assert.Equal("busy", Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents).Name);
+
+            var next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Equal("busy", Assert.Single(next.Torrents).DisplayName);
         });
 
         [Fact]
@@ -229,5 +259,8 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Single(app.Notifications.Warnings);
             Assert.True(app.Store.Load().Use24HourTime);
         });
+
+        /// <summary>.NET locks a file against its own programs everywhere, also where the system does not.</summary>
+        private static FileStream KeepFromBeingRead(string path) => new(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
 }

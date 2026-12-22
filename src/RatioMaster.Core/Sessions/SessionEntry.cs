@@ -27,6 +27,12 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets or sets the size of the torrent's content in bytes.</summary>
         public long? TotalLength { get; set; }
 
+        /// <summary>
+        /// Gets or sets whether the user has been told that the .torrent file is not there, which it may be again another time.
+        /// Not set for a torrent that was loaded.
+        /// </summary>
+        public bool? ReportedMissing { get; set; }
+
         public TorrentSettings Settings { get; set; } = new();
     }
 }

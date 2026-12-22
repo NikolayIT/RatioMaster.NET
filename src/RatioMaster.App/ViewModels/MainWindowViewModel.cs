@@ -59,8 +59,8 @@ namespace RatioMaster.App.ViewModels
         private readonly DispatcherTimer timer;
 
         /// <summary>
-        /// The torrents of the last session that cannot be shown now but may be next time, because the drive their .torrent
-        /// files are on is not connected. They are saved with the others, or they would be gone for good.
+        /// The torrents of the last session that cannot be shown now but may be next time, because their .torrent files are on
+        /// a drive that is not connected, or in use. They are saved with the others, or they would be gone for good.
         /// </summary>
         private readonly List<SessionEntry> outOfReach = [];
 
@@ -484,24 +484,48 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>
         /// Gets the torrent of a session entry: from the entry itself, or from its .torrent file for a session saved before
-        /// 1.4. Null when there is neither.
+        /// 1.4. Null when there is neither; <paramref name="isOutOfReach"/> tells whether the file may be there another time.
         /// </summary>
-        private static TorrentDescriptor? FindTorrent(SessionEntry entry)
+        private static TorrentDescriptor? FindTorrent(SessionEntry entry, out bool isOutOfReach)
         {
+            isOutOfReach = false;
             var torrent = TorrentDescriptor.FromSession(entry);
-            if (torrent is null && entry.TorrentPath is { Length: > 0 } path && File.Exists(path))
+            if (torrent is null && entry.TorrentPath is { Length: > 0 } path)
             {
+                if (!File.Exists(path))
+                {
+                    isOutOfReach = IsDriveGone(path);
+                    return null;
+                }
+
                 try
                 {
                     torrent = TorrentDescriptor.FromFile(TorrentFile.Load(path), string.IsNullOrWhiteSpace(entry.TrackerUrl) ? null : entry.TrackerUrl);
                 }
-                catch (TorrentFormatException)
+                catch (TorrentFormatException ex)
                 {
-                    return null;
+                    // Something else has the file open, or the user may not read it, unless it is damaged.
+                    isOutOfReach = ex.InnerException is IOException or UnauthorizedAccessException;
                 }
             }
 
             return torrent;
+        }
+
+        /// <summary>
+        /// Gets whether a file is missing because its drive is not connected, and not because it was deleted: the folder is
+        /// missing as well, or it is empty, as a folder is where a drive appears on Linux.
+        /// </summary>
+        private static bool IsDriveGone(string path)
+        {
+            try
+            {
+                return Path.GetDirectoryName(path) is { Length: > 0 } folder && (!Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return true;
+            }
         }
 
         private void BeginEnding()
@@ -1134,12 +1158,13 @@ namespace RatioMaster.App.ViewModels
             {
                 foreach (var entry in document.Torrents)
                 {
-                    if (FindTorrent(entry) is not { } descriptor)
+                    if (FindTorrent(entry, out var isOutOfReach) is not { } descriptor)
                     {
-                        missing++;
-                        if (isLastSession && Path.GetDirectoryName(entry.TorrentPath) is { Length: > 0 } directory && !Directory.Exists(directory))
+                        // Told once and not with every start: the drive may never come back.
+                        missing += isLastSession && isOutOfReach && entry.ReportedMissing == true ? 0 : 1;
+                        if (isLastSession && isOutOfReach)
                         {
-                            this.outOfReach.Add(entry);
+                            this.outOfReach.Add(entry with { ReportedMissing = true });
                         }
 
                         continue;
