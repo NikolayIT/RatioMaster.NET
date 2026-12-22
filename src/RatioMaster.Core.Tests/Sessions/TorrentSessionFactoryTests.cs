@@ -7,6 +7,7 @@ namespace RatioMaster.Core.Tests.Sessions
     using RatioMaster.Core.MemoryScan;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Tests.Fakes;
+    using RatioMaster.Core.Tracker;
 
     public class TorrentSessionFactoryTests
     {
@@ -317,6 +318,38 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.NotEqual(second.Identity.PeerId, factory.Create(Descriptor, settings).Identity.PeerId);
         }
 
+        /// <summary>
+        /// A row that is removed says goodbye in the background, and the same torrent can be added again meanwhile. It has the
+        /// same peer ID then: a stopped announce that came after its started one would take it off the tracker's list again.
+        /// </summary>
+        [Fact]
+        public async Task ATorrentThatIsAddedAgainIsAnnouncedAfterTheGoodbyeOfItsLastRun()
+        {
+            var goodbye = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var tracker = new FakeTrackerClient { BeforeAnswer = (trackerEvent, _) => trackerEvent == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask };
+            var factory = CreateFactory(tracker: tracker);
+            var settings = new TorrentSettings { UseTcpListener = false };
+            var removed = factory.Create(Descriptor, settings);
+            removed.Start();
+            await UntilAsync(() => removed.State == TorrentSessionState.Downloading);
+            var leaving = removed.DisposeAsync().AsTask();
+
+            var again = factory.Create(Descriptor, settings);
+            var elsewhere = factory.Create(Descriptor with { TrackerUrl = "http://other.test/announce" }, settings);
+            again.Start();
+            elsewhere.Start();
+            await UntilAsync(() => elsewhere.State == TorrentSessionState.Downloading);
+            Assert.Equal(TorrentSessionState.Starting, again.State);
+            Assert.Equal(3, tracker.Announces.Count);
+
+            goodbye.SetResult();
+            await leaving;
+            await UntilAsync(() => again.State == TorrentSessionState.Downloading);
+            Assert.Equal(4, tracker.Announces.Count);
+            await again.StopAsync();
+            await elsewhere.StopAsync();
+        }
+
         [Fact]
         public void ACustomIdentityIsItsRowsOwnAndTakesOnlyWhatItLeavesBlank()
         {
@@ -343,6 +376,15 @@ namespace RatioMaster.Core.Tests.Sessions
 
             Assert.Equal("-UT360S-a%26b%23c%2B%E9%7e", identity.PeerId);
             Assert.Equal("A%20B", identity.Key);
+        }
+
+        private static async Task UntilAsync(Func<bool> condition)
+        {
+            for (var waited = 0; !condition(); waited++)
+            {
+                Assert.True(waited < 2000, "It did not come to that in time.");
+                await Task.Delay(10, Ct);
+            }
         }
 
         private static byte[] Hash(int number)

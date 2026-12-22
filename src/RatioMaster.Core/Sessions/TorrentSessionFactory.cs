@@ -24,7 +24,7 @@ namespace RatioMaster.Core.Sessions
         private readonly PeerListenerPool listeners;
         private readonly Lock gate = new();
 
-        /// <summary>The sessions that have not stopped, by the torrent and the client they announce it with.</summary>
+        /// <summary>The sessions that have not stopped, by the info hash of their torrent.</summary>
         private readonly Dictionary<string, List<TorrentSession>> running = new(StringComparer.Ordinal);
 
         public TorrentSessionFactory(
@@ -68,16 +68,23 @@ namespace RatioMaster.Core.Sessions
             ArgumentNullException.ThrowIfNull(settings);
 
             var profile = this.catalog.GetByName(settings.ClientName);
-            var torrent = profile.Name + " " + Convert.ToHexString(descriptor.InfoHash);
+            var others = this.FindOthers(descriptor);
 
             // Torrents started together look for the running client once, not once each.
-            var identity = this.BuildIdentity(settings, log, ignoreRecentMiss: false, this.FindShared(torrent));
-            var session = new TorrentSession(descriptor, profile, identity, settings, this.tracker, this.localIpProvider, this.random, this.clock, this.listeners);
-            this.Track(torrent, session);
+            var identity = this.BuildIdentity(settings, log, ignoreRecentMiss: false, FindShared(others, profile));
+            var session = new TorrentSession(descriptor, profile, identity, settings, this.tracker, this.localIpProvider, this.random, this.clock, this.listeners)
+            {
+                RunsBefore = [.. others.Where(s => s.Descriptor.TrackerUrl == descriptor.TrackerUrl).Select(s => s.Ending)],
+            };
+            this.Track(session);
             return session;
         }
 
         private static string Or(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+        /// <summary>Gets the identity made up for, or copied from the client to, a row of the torrent that runs with the same client.</summary>
+        private static SessionIdentity? FindShared(List<TorrentSession> others, ClientProfile profile) =>
+            others.Find(s => s.Profile.Name == profile.Name && s.Identity.Source != ClientIdentitySource.Custom)?.SharedIdentity;
 
         /// <summary>Puts what the user typed in over the values of an automatic identity.</summary>
         private static ClientIdentity Customize(ClientIdentity automatic, TorrentSettings settings) => new()
@@ -89,20 +96,19 @@ namespace RatioMaster.Core.Sessions
             Source = ClientIdentitySource.Custom,
         };
 
-        /// <summary>Gets the identity made up for, or copied from the client to, a row of the torrent that is running.</summary>
-        private SessionIdentity? FindShared(string torrent)
+        /// <summary>Gets the sessions of the same torrent that have not stopped.</summary>
+        private List<TorrentSession> FindOthers(TorrentDescriptor descriptor)
         {
             lock (this.gate)
             {
-                return this.running.TryGetValue(torrent, out var sessions)
-                    ? sessions.Find(s => s.Identity.Source != ClientIdentitySource.Custom)?.SharedIdentity
-                    : null;
+                return this.running.TryGetValue(Convert.ToHexString(descriptor.InfoHash), out var sessions) ? [.. sessions] : [];
             }
         }
 
         /// <summary>Keeps the session among the running ones until it stops, and again when it is started again.</summary>
-        private void Track(string torrent, TorrentSession session)
+        private void Track(TorrentSession session)
         {
+            var torrent = Convert.ToHexString(session.Descriptor.InfoHash);
             Add();
             session.StateChanged += (_, state) =>
             {

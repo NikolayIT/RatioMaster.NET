@@ -213,6 +213,15 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets what the run loop and the wait for the stopped announce go by.</summary>
         internal TimeProvider Time { get; init; } = TimeProvider.System;
 
+        /// <summary>
+        /// Gets the ends of the runs of the same torrent on the same tracker that were not through when this one was made: a
+        /// row that was removed a moment ago is still saying goodbye. The tracker is to hear of this one after that.
+        /// </summary>
+        internal IReadOnlyList<Task> RunsBefore { get; init; } = [];
+
+        /// <summary>Gets the end of the present run, its goodbye to the tracker included.</summary>
+        internal Task Ending => this.loop ?? Task.CompletedTask;
+
         /// <summary>Gets the identity itself, for another row of the same torrent to share.</summary>
         internal SessionIdentity SharedIdentity => this.identity;
 
@@ -358,6 +367,7 @@ namespace RatioMaster.Core.Sessions
             }
 
             this.LocalIp = await this.localIpProvider.GetLocalIpAsync(cancellationToken).ConfigureAwait(false);
+            await this.WaitForRunsBeforeAsync(cancellationToken).ConfigureAwait(false);
             await this.AnnounceAsync(TrackerEvent.Started, cancellationToken).ConfigureAwait(false);
         }
 
@@ -392,6 +402,19 @@ namespace RatioMaster.Core.Sessions
 
         /// <summary>Formats a stop-condition threshold the way the user typed it: whole numbers without decimals.</summary>
         private static string Threshold(double value, string format = "0") => value.ToString(format, CultureInfo.CurrentCulture);
+
+        /// <summary>Waits for the runs before to be through, though no longer than their stopped announces can take.</summary>
+        private async Task WaitForRunsBeforeAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await Task.WhenAll(this.RunsBefore).WaitAsync(TimeSpan.FromSeconds(StoppedTimeoutSeconds), this.Time, cancellationToken).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                // It got no answer, and is most likely not to come any more.
+            }
+        }
 
         /// <summary>
         /// Counts the seconds and talks to the tracker side by side: a tracker can take a minute to answer, or not answer at
