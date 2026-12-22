@@ -9,6 +9,7 @@ namespace RatioMaster.Core.MemoryScan
     public sealed partial class WindowsProcessMemoryScanner : IProcessMemoryScanner
     {
         private const uint ProcessVmRead = 0x0010;
+        private const int ErrorAccessDenied = 5;
 
         public bool IsSupported => true;
 
@@ -16,19 +17,24 @@ namespace RatioMaster.Core.MemoryScan
         {
             ArgumentException.ThrowIfNullOrEmpty(processName);
             ProcessMemorySession? session = null;
+            var isDenied = false;
             foreach (var process in Process.GetProcessesByName(processName))
             {
                 using (process)
                 {
                     // The first one that lets itself be read: another copy of the client may run as administrator.
-                    if (session is null && OpenProcess(ProcessVmRead, 0, (uint)process.Id) is var handle && handle != IntPtr.Zero)
+                    if (session is null)
                     {
-                        session = new Session(handle);
+                        var handle = OpenProcess(ProcessVmRead, 0, (uint)process.Id);
+                        isDenied |= handle == IntPtr.Zero && Marshal.GetLastPInvokeError() == ErrorAccessDenied;
+                        session = handle == IntPtr.Zero ? null : new Session(handle);
                     }
                 }
             }
 
-            return session;
+            return session is null && isDenied
+                ? throw new UnauthorizedAccessException(Marshal.GetPInvokeErrorMessage(ErrorAccessDenied))
+                : session;
         }
 
         [LibraryImport("kernel32.dll", SetLastError = true)]

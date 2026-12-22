@@ -16,15 +16,23 @@ namespace RatioMaster.Core.MemoryScan
         {
             ArgumentException.ThrowIfNullOrEmpty(processName);
             ProcessMemorySession? session = null;
+            UnauthorizedAccessException? denied = null;
             foreach (var process in Process.GetProcessesByName(processName))
             {
                 using (process)
                 {
-                    session ??= OpenMemory(process.Id);
+                    try
+                    {
+                        session ??= OpenMemory(process.Id);
+                    }
+                    catch (UnauthorizedAccessException ex)
+                    {
+                        denied = ex;
+                    }
                 }
             }
 
-            return session;
+            return session is null && denied is not null ? throw denied : session;
         }
 
         private static Session? OpenMemory(int processId)
@@ -33,8 +41,9 @@ namespace RatioMaster.Core.MemoryScan
             {
                 return new Session(new FileStream($"/proc/{processId}/mem", FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            catch (Exception ex) when (ex is IOException or ArgumentException)
             {
+                // It has just ended.
                 return null;
             }
         }

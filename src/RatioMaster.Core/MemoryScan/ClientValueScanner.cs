@@ -293,10 +293,9 @@ namespace RatioMaster.Core.MemoryScan
         private ScanValues? Scan(ClientProfile profile, ClientMemoryScanSpec spec, Action<string>? log)
         {
             log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanLookingForProcess, spec.ProcessName));
-            using var session = this.scanner.Open(spec.ProcessName);
+            using var session = this.Open(spec.ProcessName, log);
             if (session is null)
             {
-                log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanProcessNotFound, spec.ProcessName));
                 return null;
             }
 
@@ -309,6 +308,25 @@ namespace RatioMaster.Core.MemoryScan
             var values = Extract(announce, profile, log);
             log?.Invoke(Strings.ScanSucceeded);
             return values;
+        }
+
+        private ProcessMemorySession? Open(string processName, Action<string>? log)
+        {
+            try
+            {
+                if (this.scanner.Open(processName) is { } session)
+                {
+                    return session;
+                }
+
+                log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanProcessNotFound, processName));
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                log?.Invoke($"{processName}: {ex.Message}");
+            }
+
+            return null;
         }
 
         private bool IsRecent(DateTimeOffset checkedAt, int seconds)

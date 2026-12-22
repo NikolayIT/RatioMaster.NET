@@ -128,7 +128,7 @@
 - RM: The log also says when the tracker is told that the torrent stops, and when it refuses that. It did for every other announce
 - RM: A stop value with decimals is shown with them. "Uploaded > 0.25 MB" was called "Uploaded > 0 MB" in the General tab, the list and the log
 - RM: A private key in the address of a tracker is not taken for the key of the running client any more, and sent to other trackers
-- Global: "Regenerate" says why no values could be copied from the running client. It said that the client is not running whatever the reason was, also on macOS, where its memory cannot be read
+- Global: "Regenerate" says why no values could be copied from the running client: it does not run, it has no active torrent, or it runs as administrator and RatioMaster does not. It said that the client is not running whatever the reason was, also on macOS, where its memory cannot be read
 - RM: An answer of a tracker with thousands of unknown values does not flood the log any more
 - RM: A tracker that refuses a torrent without saying why is taken at its word. The torrent went on as if it had been accepted
 - Global: A tracker box that is emptied in the Add dialog shows the torrent's own tracker in grey, which is the one it is added with. A warning said that the torrent has no tracker

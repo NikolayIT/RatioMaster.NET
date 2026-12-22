@@ -6,7 +6,10 @@ namespace RatioMaster.Core.MemoryScan
         /// <summary>Gets a value indicating whether scanning is available; false on platforms where reading another process's memory is not possible.</summary>
         bool IsSupported { get; }
 
-        /// <summary>Opens the first process with this name, or null when it is not running or cannot be opened.</summary>
+        /// <summary>
+        /// Opens the first process with this name that can be read, or null when it is not running. Throws an
+        /// <see cref="UnauthorizedAccessException"/> when it runs, but as another user.
+        /// </summary>
         ProcessMemorySession? Open(string processName);
     }
 }

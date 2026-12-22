@@ -222,6 +222,18 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Contains(messages, m => m.Contains("No uTorrent process found", StringComparison.Ordinal));
         }
 
+        /// <summary>It runs as administrator, for one; "no process found" would send the user looking for the wrong thing.</summary>
+        [Fact]
+        public void SaysWhenTheClientMayNotBeRead()
+        {
+            var process = new FakeProcessMemoryScanner([]) { Opening = () => throw new UnauthorizedAccessException("Access is denied.") };
+            var log = new List<string>();
+
+            Assert.Null(new ClientValueScanner(process).TryScan(Catalog.GetByName("uTorrent 3.6.0"), Fallback, log.Add));
+
+            Assert.Equal("uTorrent: Access is denied.", log[^1]);
+        }
+
         [Fact]
         public void ReturnsNullForProfilesThatCannotBeScanned()
         {
