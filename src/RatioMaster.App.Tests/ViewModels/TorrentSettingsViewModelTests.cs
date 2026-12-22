@@ -361,6 +361,35 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.StartsWith("-qB", editor.PeerId, StringComparison.Ordinal);
         }
 
+        [Fact]
+        public async Task AnIdentityThatComesTooLateIsDropped()
+        {
+            var scanner = new FakeProcessMemoryScanner([], canOpen: false);
+            var catalog = ClientProfileCatalog.Load();
+            var factory = new TorrentSessionFactory(catalog, new FakeTrackerClient(), new ClientValueScanner(scanner), new FakeLocalIpProvider(), new DeterministicRandomSource(1));
+            var settings = new TorrentSettings { ClientName = "uTorrent 3.6.0", IdentityMode = IdentityMode.Custom, CustomKey = "MINE" };
+            var editor = new TorrentSettingsViewModel(catalog, factory, settings);
+
+            await AssertDroppedAsync(() => editor.LoadFrom(settings));
+            await AssertDroppedAsync(() => editor.IsRunning = true);
+            editor.IsRunning = false;
+            await AssertDroppedAsync(() => editor.PeerId = "typed");
+            Assert.Equal("typed", editor.PeerId);
+
+            scanner.Opening = null;
+            await editor.RegenerateIdentityCommand.ExecuteAsync(null);
+            Assert.NotEqual("MINE", editor.Key);
+
+            async Task AssertDroppedAsync(Action meanwhile)
+            {
+                scanner.Opening = meanwhile;
+                await editor.RegenerateIdentityCommand.ExecuteAsync(null);
+                Assert.Equal("MINE", editor.Key);
+                Assert.Empty(editor.IdentityStatus);
+                Assert.False(editor.IsGeneratingIdentity);
+            }
+        }
+
         private static TorrentSettingsViewModel CreateEditor(TorrentSettings? settings = null) => new(ClientProfileCatalog.Load(), settings: settings);
     }
 }

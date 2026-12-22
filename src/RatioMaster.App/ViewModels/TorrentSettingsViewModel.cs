@@ -40,6 +40,9 @@ namespace RatioMaster.App.ViewModels
         private bool suppressVersionReset;
         private string? lastValidationMessage;
 
+        /// <summary>Counts what makes an identity that is still being searched for unwanted.</summary>
+        private int identityChanges;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ClientName))]
         [NotifyPropertyChangedFor(nameof(DefaultNumWant))]
@@ -280,6 +283,7 @@ namespace RatioMaster.App.ViewModels
             ArgumentNullException.ThrowIfNull(settings);
             var profile = this.catalog.GetByName(settings.ClientName);
 
+            this.identityChanges++;
             this.suppressVersionReset = true;
             this.ClientFamily = profile.Family;
             this.suppressVersionReset = false;
@@ -446,6 +450,16 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
+        partial void OnPeerIdChanged(string value) => identityChanges++;
+
+        partial void OnKeyChanged(string value) => identityChanges++;
+
+        partial void OnPortChanged(decimal? value) => identityChanges++;
+
+        partial void OnNumWantChanged(decimal? value) => identityChanges++;
+
+        partial void OnIsRunningChanged(bool value) => identityChanges++;
+
         partial void OnStopTypeChanged(StopConditionType value) => StopValue = DefaultStopValue(value);
 
         /// <summary>Generates or copies fresh identity values, off the UI thread (the memory scan can take seconds).</summary>
@@ -459,6 +473,7 @@ namespace RatioMaster.App.ViewModels
 
             this.IsGeneratingIdentity = true;
             this.IdentityStatus = Strings.IdentityGenerating;
+            var changes = this.identityChanges;
             try
             {
                 TorrentSettings settings;
@@ -468,7 +483,14 @@ namespace RatioMaster.App.ViewModels
                     settings = this.ToSettings() with { IdentityMode = IdentityMode.Automatic };
                     identity = await Task.Run(() => this.factory.CreateIdentity(settings));
                 }
-                while (this.ClientName != settings.ClientName); // another one was picked while it searched
+                while (this.ClientName != settings.ClientName && changes == this.identityChanges); // another one was picked while it searched
+
+                if (changes != this.identityChanges)
+                {
+                    // Values were typed in or put back, or the torrent was started with those that were there.
+                    this.IdentityStatus = string.Empty;
+                    return;
+                }
 
                 this.PeerId = identity.PeerId;
                 this.Key = identity.Key;
