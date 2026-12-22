@@ -260,13 +260,13 @@ namespace RatioMaster.App.ViewModels
 
             if (this.settings.AddTorrentsWithoutDialog && !forceDialog)
             {
-                this.AddDirectly(paths);
+                await this.AddDirectlyAsync(paths);
                 return;
             }
 
             var editor = new TorrentSettingsViewModel(this.factory.Catalog, this.factory, this.settings.DefaultTorrentSettings);
             var dialog = new AddTorrentViewModel(editor, this.files, this.settings.DefaultTorrentSettings, this.settings.StartTorrentsImmediately);
-            dialog.AddFiles(paths);
+            await dialog.AddFilesAsync(paths);
 
             var requests = await this.dialogs.ShowAsync(dialog);
             if (requests is null)
@@ -313,7 +313,7 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         public async Task OpenFilesAsync(IReadOnlyList<string> paths)
         {
-            var folders = paths.Where(Directory.Exists).ToList();
+            var folders = await Task.Run(() => paths.Where(Directory.Exists).ToList());
             var torrents = paths.Where(p => p.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
             var sessions = paths.Where(p => p.EndsWith(".session", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
             if (folders.Count + torrents.Count + sessions.Count == 0 && paths.Count > 0)
@@ -322,7 +322,11 @@ namespace RatioMaster.App.ViewModels
                 return;
             }
 
-            torrents.AddRange(folders.SelectMany(this.TorrentsInFolder));
+            foreach (var folder in folders)
+            {
+                torrents.AddRange(await this.FindTorrentsAsync(folder));
+            }
+
             if (torrents.Count > 0)
             {
                 await this.AddTorrentsAsync(torrents, forceDialog: false);
@@ -751,15 +755,15 @@ namespace RatioMaster.App.ViewModels
                 return;
             }
 
-            await this.AddTorrentsAsync(this.TorrentsInFolder(folder), forceDialog: false);
+            await this.AddTorrentsAsync(await this.FindTorrentsAsync(folder), forceDialog: false);
         }
 
         /// <summary>Finds the torrents in a folder, and says so when there are none or it cannot be read.</summary>
-        private IReadOnlyList<string> TorrentsInFolder(string folder)
+        private async Task<IReadOnlyList<string>> FindTorrentsAsync(string folder)
         {
             try
             {
-                var paths = TorrentFolder.FindTorrentFiles(folder);
+                var paths = await Task.Run(() => TorrentFolder.FindTorrentFiles(folder));
                 if (paths.Count == 0)
                 {
                     this.notifications.ShowWarning(Strings.CouldNotAddTorrent, string.Format(CultureInfo.CurrentCulture, Strings.NoTorrentsInFolder, folder));
@@ -774,35 +778,27 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        private void AddDirectly(IReadOnlyList<string> paths)
+        private async Task AddDirectlyAsync(IReadOnlyList<string> paths)
         {
+            var (files, problems) = await TorrentReader.ReadAsync(paths);
             var inList = this.ListKeys();
             var skipped = 0;
-            var problems = new List<string>();
             var added = new List<TorrentItemViewModel>();
             this.deferredListChanges++;
             try
             {
-                foreach (var path in paths)
+                foreach (var file in files)
                 {
-                    try
+                    var descriptor = TorrentDescriptor.FromFile(file);
+                    if (!inList.Add(ListKey(descriptor.InfoHash, descriptor.TrackerUrl)))
                     {
-                        var file = TorrentFile.Load(path);
-                        var descriptor = TorrentDescriptor.FromFile(file);
-                        if (!inList.Add(ListKey(descriptor.InfoHash, descriptor.TrackerUrl)))
-                        {
-                            skipped++;
-                            continue;
-                        }
+                        skipped++;
+                        continue;
+                    }
 
-                        var item = this.CreateItem(descriptor, this.settings.DefaultTorrentSettings, file.Name);
-                        this.Torrents.Add(item);
-                        added.Add(item);
-                    }
-                    catch (TorrentFormatException ex)
-                    {
-                        problems.Add($"{Path.GetFileName(path)}: {ex.Message}");
-                    }
+                    var item = this.CreateItem(descriptor, this.settings.DefaultTorrentSettings, file.Name);
+                    this.Torrents.Add(item);
+                    added.Add(item);
                 }
 
                 if (this.settings.StartTorrentsImmediately)

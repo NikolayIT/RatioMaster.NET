@@ -11,6 +11,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
     using CommunityToolkit.Mvvm.Input;
     using RatioMaster.App.Converters;
     using RatioMaster.App.Resources;
+    using RatioMaster.App.Services;
     using RatioMaster.App.Services.Abstractions;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Torrents;
@@ -40,6 +41,11 @@ namespace RatioMaster.App.ViewModels.Dialogs
 
         [ObservableProperty]
         private string? error;
+
+        /// <summary>Whether files that were picked are still being read, and would be left out.</summary>
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+        private bool isReading;
 
         public AddTorrentViewModel(
             TorrentSettingsViewModel settings,
@@ -78,7 +84,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             _ => string.Format(CultureInfo.CurrentCulture, Strings.AddManyTorrents, this.Torrents.Count),
         };
 
-        public bool CanAdd => this.Torrents.Count > 0 && this.Settings.IsValid;
+        public bool CanAdd => this.Torrents.Count > 0 && !this.IsReading && this.Settings.IsValid;
 
         /// <summary>
         /// Gets the reason the chosen tracker cannot be announced to (no tracker, udp://, malformed), or null when it is fine.
@@ -103,30 +109,30 @@ namespace RatioMaster.App.ViewModels.Dialogs
             }
         }
 
-        /// <summary>Parses the given .torrent paths and adds them to the dialog.</summary>
-        public void AddFiles(IEnumerable<string> paths)
+        /// <summary>Reads the given .torrent files and adds them to the dialog.</summary>
+        public async Task AddFilesAsync(IReadOnlyList<string> paths)
         {
+            List<TorrentFile> files;
+            List<string> problems;
+            this.IsReading = true;
+            try
+            {
+                (files, problems) = await TorrentReader.ReadAsync(paths);
+            }
+            finally
+            {
+                this.IsReading = false;
+            }
+
             // With a second one, the boxes for the name and the tracker of the first are gone.
             this.KeepEdits();
             var isFirst = !this.HasTorrents;
-            var problems = new List<string>();
-            foreach (var path in paths)
+            foreach (var file in files)
             {
-                try
+                // As in the list: the same torrent on two trackers is two torrents.
+                if (!this.Torrents.Any(t => t.InfoHash == file.InfoHashHex && t.File.PreferredAnnounce == file.PreferredAnnounce))
                 {
-                    var file = TorrentFile.Load(path);
-
-                    // As in the list: the same torrent on two trackers is two torrents.
-                    if (this.Torrents.Any(t => t.InfoHash == file.InfoHashHex && t.File.PreferredAnnounce == file.PreferredAnnounce))
-                    {
-                        continue;
-                    }
-
                     this.Torrents.Add(new ParsedTorrentViewModel(file));
-                }
-                catch (TorrentFormatException ex)
-                {
-                    problems.Add($"{System.IO.Path.GetFileName(path)}: {ex.Message}");
                 }
             }
 
@@ -169,7 +175,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             var paths = await this.files.PickTorrentFilesAsync(System.IO.Path.GetDirectoryName(this.Torrents.LastOrDefault()?.File.Path));
             if (paths.Count > 0)
             {
-                this.AddFiles(paths);
+                await this.AddFilesAsync(paths);
             }
         }
 

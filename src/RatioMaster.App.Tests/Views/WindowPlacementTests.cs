@@ -92,12 +92,12 @@ namespace RatioMaster.App.Tests.Views
         [Theory]
         [InlineData(400)]
         [InlineData(1000)]
-        public Task TheButtonsOfADialogStayInReachOnALowScreen(double height) => UiThread.Run(() =>
+        public Task TheButtonsOfADialogStayInReachOnALowScreen(double height) => UiThread.Run(async () =>
         {
             using var app = new TestApp();
             var catalog = ClientProfileCatalog.Load();
             var add = new AddTorrentViewModel(new TorrentSettingsViewModel(catalog), app.Files, new TorrentSettings(), startImmediately: true);
-            add.AddFiles([app.WriteTorrent()]);
+            await add.AddFilesAsync([app.WriteTorrent()]);
 
             Check(add, Strings.ButtonAdd);
             Check(new SettingsViewModel(app.ViewModel.Settings, new TorrentSettingsViewModel(catalog), catalog), Strings.ButtonSave);

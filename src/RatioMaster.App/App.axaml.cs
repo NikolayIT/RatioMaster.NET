@@ -45,6 +45,7 @@ namespace RatioMaster.App
         private string? lastError;
         private long lastErrorTime;
         private bool takingRequests;
+        private bool openingFiles;
         private bool shuttingDown;
 
         /// <summary>Gets what other starts of the program leave their requests with.</summary>
@@ -243,11 +244,19 @@ namespace RatioMaster.App
                 }
             }
 
-            if (this.filesToOpen.Count > 0 && this.services?.GetRequiredService<IDialogService>().CanInterrupt == true)
+            if (this.filesToOpen.Count > 0 && !this.openingFiles && this.services?.GetRequiredService<IDialogService>().CanInterrupt == true)
             {
                 var paths = this.filesToOpen.ToArray();
                 this.filesToOpen.Clear();
-                await viewModel.OpenFilesAsync(paths);
+                this.openingFiles = true;
+                try
+                {
+                    await viewModel.OpenFilesAsync(paths);
+                }
+                finally
+                {
+                    this.openingFiles = false;
+                }
             }
         }
 

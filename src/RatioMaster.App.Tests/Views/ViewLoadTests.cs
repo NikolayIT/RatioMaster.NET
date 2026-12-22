@@ -42,15 +42,15 @@ namespace RatioMaster.App.Tests.Views
         });
 
         [Fact]
-        public Task EveryDialogShows() => UiThread.Run(() =>
+        public Task EveryDialogShows() => UiThread.Run(async () =>
         {
             using var errors = new BindingErrors();
             using var app = new TestApp();
             var catalog = ClientProfileCatalog.Load();
             var add = new AddTorrentViewModel(new TorrentSettingsViewModel(catalog), app.Files, new TorrentSettings(), startImmediately: true);
-            add.AddFiles([app.WriteTorrent()]);
+            await add.AddFilesAsync([app.WriteTorrent()]);
             var addMany = new AddTorrentViewModel(new TorrentSettingsViewModel(catalog), app.Files, new TorrentSettings(), startImmediately: true);
-            addMany.AddFiles([app.WriteTorrent("one.iso"), app.WriteTorrent("two.iso"), Path.Combine(app.Folder, "missing.torrent")]);
+            await addMany.AddFilesAsync([app.WriteTorrent("one.iso"), app.WriteTorrent("two.iso"), Path.Combine(app.Folder, "missing.torrent")]);
 
             Show(add);
             Show(addMany);

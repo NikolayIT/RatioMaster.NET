@@ -1,6 +1,7 @@
 namespace RatioMaster.App.Tests.ViewModels
 {
     using System.Collections.Specialized;
+    using System.IO.Pipes;
 
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.App.ViewModels;
@@ -254,6 +255,35 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("Could not add torrent: Drop a .torrent or .session file here, or press Ctrl+O", Assert.Single(app.Notifications.Warnings));
         });
 
+        /// <summary>A pipe is as slow as a drive that has to wake up first, and as patient.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public Task TheWindowDoesNotWaitForASlowDrive(bool withDialog) => UiThread.Run(async () =>
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                // A pipe is no file there.
+                return;
+            }
+
+            using var app = new TestApp(settings => settings with { AddTorrentsWithoutDialog = !withDialog, StartTorrentsImmediately = false });
+            app.Dialogs.OnShow = dialog => ((AddTorrentViewModel)dialog).AddCommand.Execute(null);
+            var name = $"rm-{Guid.NewGuid():N}.torrent";
+            using var drive = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            using var patience = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+            using var giveUp = patience.Token.Register(drive.Dispose);
+
+            var adding = app.ViewModel.AddTorrentsAsync([@"\\.\pipe\" + name], forceDialog: false);
+            await drive.WaitForConnectionAsync(patience.Token);
+            Assert.False(adding.IsCompleted);
+
+            await drive.WriteAsync(File.ReadAllBytes(app.WriteTorrent("slow.iso")), patience.Token);
+            drive.Dispose();
+            await adding;
+            Assert.Equal("slow.iso", Assert.Single(app.ViewModel.Torrents).DisplayName);
+        });
+
         [Fact]
         public Task ManyFilesThatAreNoTorrentsGiveOneMessage() => UiThread.Run(async () =>
         {
@@ -277,10 +307,10 @@ namespace RatioMaster.App.Tests.ViewModels
             var path = app.WriteTorrent("one.iso", 1000, "udp://tracker.example.org:80/announce", "udp://other.example.org:80", http);
 
             var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
-            dialog.AddFiles([path]);
+            await dialog.AddFilesAsync([path]);
             Assert.Equal(http, dialog.TrackerUrl);
             Assert.Null(dialog.TrackerWarning);
-            dialog.AddFiles([app.WriteTorrent("two.iso")]);
+            await dialog.AddFilesAsync([app.WriteTorrent("two.iso")]);
             Assert.Null(dialog.TrackerWarning);
             dialog.AddCommand.Execute(null);
             Assert.Equal(http, (await dialog.Result)![0].Descriptor.TrackerUrl);
@@ -303,7 +333,7 @@ namespace RatioMaster.App.Tests.ViewModels
             File.Move(app.WriteTorrent("one.iso", announce: "http://there.test/announce"), here);
 
             var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
-            dialog.AddFiles([copy, there, here]);
+            await dialog.AddFilesAsync([copy, there, here]);
             dialog.AddCommand.Execute(null);
 
             Assert.Equal(["http://here.test/announce", "http://there.test/announce"], (await dialog.Result)!.Select(r => r.Descriptor.TrackerUrl));
@@ -315,15 +345,15 @@ namespace RatioMaster.App.Tests.ViewModels
             using var app = new TestApp();
             var one = app.WriteTorrent("one.iso");
             var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
-            dialog.AddFiles([one]);
+            await dialog.AddFilesAsync([one]);
             dialog.DisplayName = "mine";
             dialog.TrackerUrl = " http://mine.test/announce ";
 
             // Nothing new in these.
-            dialog.AddFiles([one, Path.Combine(app.Folder, "missing.torrent")]);
+            await dialog.AddFilesAsync([one, Path.Combine(app.Folder, "missing.torrent")]);
             Assert.Equal(("mine", " http://mine.test/announce "), (dialog.DisplayName, dialog.TrackerUrl));
 
-            dialog.AddFiles([app.WriteTorrent("two.iso", announce: "http://two.test/announce")]);
+            await dialog.AddFilesAsync([app.WriteTorrent("two.iso", announce: "http://two.test/announce")]);
             Assert.Equal(["mine", "two.iso"], dialog.Torrents.Select(t => t.Name));
             dialog.AddCommand.Execute(null);
             Assert.Equal(["mine http://mine.test/announce", "two.iso http://two.test/announce"], (await dialog.Result)!.Select(r => $"{r.DisplayName} {r.Descriptor.TrackerUrl}"));
@@ -334,7 +364,7 @@ namespace RatioMaster.App.Tests.ViewModels
         {
             using var app = new TestApp();
             var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
-            dialog.AddFiles([app.WriteTorrent("one.iso")]);
+            await dialog.AddFilesAsync([app.WriteTorrent("one.iso")]);
             app.Files.TorrentFiles = [app.WriteTorrent("two.iso"), .. Enumerable.Range(1, 9).Select(i => Path.Combine(app.Folder, $"missing{i}.torrent"))];
 
             await dialog.BrowseCommand.ExecuteAsync(null);
