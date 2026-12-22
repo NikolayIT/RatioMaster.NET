@@ -1,12 +1,14 @@
 namespace RatioMaster.App.Services
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
     using Avalonia.Controls;
     using RatioMaster.App.Resources;
     using RatioMaster.App.Services.Abstractions;
     using RatioMaster.App.ViewModels.Dialogs;
+    using RatioMaster.App.Views;
     using RatioMaster.App.Views.Dialogs;
 
     public sealed class DialogService(IMainWindowProvider windows) : IDialogService
@@ -20,6 +22,15 @@ namespace RatioMaster.App.Services
             {
                 return default;
             }
+
+            // About in the tray menu, for one: a dialog cannot open on a window that is not shown.
+            if (!IsOnScreen(owner))
+            {
+                (owner as MainWindow)?.RestoreFromTray();
+            }
+
+            // A dialog that opens while another one is open belongs on top of that.
+            owner = owner.OwnedWindows.LastOrDefault(w => w is DialogWindow { IsVisible: true }) ?? owner;
 
             var window = new DialogWindow { DataContext = viewModel, Title = viewModel.Title };
             void OnCloseRequested(object? sender, System.EventArgs e) => window.Close();
