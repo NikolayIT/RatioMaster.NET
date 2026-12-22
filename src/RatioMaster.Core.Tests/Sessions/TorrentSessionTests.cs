@@ -288,7 +288,25 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(32_768, update.Uploaded);     // 40 000 floored to a 16 KiB multiple
             Assert.Equal(192, update.Downloaded);      // 200 floored to a 16-byte multiple
             Assert.Equal(1_000_000 - 192, update.Left);
-            Assert.Equal(32_768, session.Snapshot.Uploaded); // the stored counter is floored too, as in 0.43
+        }
+
+        /// <summary>
+        /// What an announce rounded off was taken off the counter, so a torrent that uploads less than 16 KiB between two
+        /// announces never got anywhere.
+        /// </summary>
+        [Fact]
+        public async Task WhatAnAnnounceRoundsOffCountsForTheNextOne()
+        {
+            var settings = QuietSettings() with { UploadRateBytes = 200, DownloadRateBytes = 1 };
+            var (session, tracker) = this.Create(settings, configureTracker: t => t.Interval = 60);
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 183);
+
+            Assert.Equal([0, 16_384, 32_768], tracker.Announces.Skip(1).Select(a => a.Values.Uploaded));
+            Assert.Equal([48, 112, 176], tracker.Announces.Skip(1).Select(a => a.Values.Downloaded));
+            Assert.Equal(183 * 200, session.Snapshot.Uploaded);
+            Assert.Equal(1_000_000 - 183, session.Snapshot.Left);
         }
 
         /// <summary>Left is 0, so the bytes over a multiple of 16 have been downloaded as well.</summary>
@@ -587,7 +605,7 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed], tracker.Announces.Select(a => a.Event));
             Assert.Equal(90 * KiB, tracker.Announces.Last().Values.Downloaded);
             Assert.Equal(TorrentSessionState.Seeding, session.State);
-            Assert.Equal(592 * KiB, session.Snapshot.Uploaded); // all ten seconds, in announce units of 16 KiB
+            Assert.Equal(10 * 60 * KiB, session.Snapshot.Uploaded);
         }
 
         [Fact]
@@ -1143,7 +1161,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await this.TickAsync(session, 1);
 
             Assert.Equal(20 * KiB, session.Snapshot.UploadRateBytes);
-            Assert.Equal((48 + 20) * KiB, session.Snapshot.Uploaded); // the 60 KiB before were announced as 48, a multiple of 16
+            Assert.Equal((60 + 20) * KiB, session.Snapshot.Uploaded);
         }
 
         /// <summary>Applying any change to a running torrent used to put it back to the speeds typed in.</summary>

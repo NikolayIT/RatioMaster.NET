@@ -659,6 +659,17 @@ namespace RatioMaster.Core.Sessions
                 ? seeding.ToString(CultureInfo.InvariantCulture)
                 : announcing.NumWant;
 
+        /// <summary>
+        /// Gets the amounts as an announce carries them, in whole units. What is over stays in the counters for the next one.
+        /// Call it inside the gate.
+        /// </summary>
+        private (long Uploaded, long Downloaded, long Left) AmountsToAnnounce()
+        {
+            // A complete torrent has downloaded all of it, to the last byte.
+            var received = this.left > 0 ? AnnounceMath.RoundDown(this.downloaded, AnnounceMath.DownloadedDenominator) : this.downloaded;
+            return (AnnounceMath.RoundDown(this.uploaded, AnnounceMath.UploadedDenominator), received, this.totalSize - received);
+        }
+
         /// <summary>Gets the values to announce now, and the event that goes with them (<see cref="WithPendingEvent"/>).</summary>
         private (TrackerEvent Sending, AnnounceValues Values) BuildAnnounce(TrackerEvent requested)
         {
@@ -673,23 +684,15 @@ namespace RatioMaster.Core.Sessions
                 keyChanged = this.announcedKey != announcing.Key;
                 this.announcedKey = announcing.Key;
 
-                this.uploaded = AnnounceMath.RoundDown(this.uploaded, AnnounceMath.UploadedDenominator);
-
-                // A complete torrent has downloaded all of it, to the last byte.
-                if (this.left > 0)
-                {
-                    this.downloaded = AnnounceMath.RoundDown(this.downloaded, AnnounceMath.DownloadedDenominator);
-                    this.left = this.totalSize - this.downloaded;
-                }
-
+                var amounts = this.AmountsToAnnounce();
                 values = new AnnounceValues
                 {
                     InfoHashEncoded = InfoHashEncoder.Encode(this.descriptor.InfoHash, this.profile.HashUpperCase, this.profile.Unreserved),
                     PeerId = announcing.PeerId,
                     Port = announcing.Port,
-                    Uploaded = this.uploaded,
-                    Downloaded = this.downloaded,
-                    Left = this.left,
+                    Uploaded = amounts.Uploaded,
+                    Downloaded = amounts.Downloaded,
+                    Left = amounts.Left,
                     Key = announcing.Key,
                     NumWant = this.NumWantOf(announcing),
                     LocalIp = this.LocalIp,
