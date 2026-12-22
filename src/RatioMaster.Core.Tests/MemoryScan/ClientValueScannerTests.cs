@@ -116,15 +116,16 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("-UT360S-abc123", identity?.PeerId);
         }
 
-        /// <summary>The peer id alone can be left in memory before a whole announce; the values are the whole announce's.</summary>
         /// <summary>Remains of older announces lie about in a client's memory, often long before the one it sent last.</summary>
         [Theory]
-        [InlineData(1000)]
-        [InlineData((64 * 1024) - 20)]
-        [InlineData(3 * 64 * 1024)]
-        public void GoesOnLookingForAWholeAnnounceBehindAPartOfOne(int between)
+        [InlineData(1000, "&compact=1 ", "FALLBACK")]
+        [InlineData((64 * 1024) - 20, "&compact=1 ", "FALLBACK")]
+        [InlineData(3 * 64 * 1024, "&compact=1 ", "FALLBACK")]
+        [InlineData(1000, "&port=11111&key=DE\0", "DE")]
+        [InlineData(3 * 64 * 1024, "&port=11111&key=DE\0", "DE")]
+        public void GoesOnLookingForAWholeAnnounceBehindAPartOfOne(int between, string rest, string key)
         {
-            var part = MemoryWith("&peer_id=-UT360S-older&compact=1 ", padding: 10);
+            var part = MemoryWith("&peer_id=-UT360S-older" + rest, padding: 10);
             var whole = MemoryWith("&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF ", padding: between);
             var profile = Catalog.GetByName("uTorrent 3.6.0");
 
@@ -135,7 +136,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
             // The part is still better than nothing.
             identity = new ClientValueScanner(new FakeProcessMemoryScanner([.. part, .. new byte[between]])).TryScan(profile, Fallback);
             Assert.Equal("-UT360S-older", identity?.PeerId);
-            Assert.Equal("FALLBACK", identity?.Key);
+            Assert.Equal(key, identity?.Key);
         }
 
         [Fact]
@@ -157,6 +158,7 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("200", identity.NumWant);
         }
 
+        /// <summary>The peer id alone can be left in memory before a whole announce; the values are the whole announce's.</summary>
         [Fact]
         public void PrefersAnAnnounceThatHasAPortAndAKey()
         {

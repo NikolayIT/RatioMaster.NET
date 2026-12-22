@@ -117,12 +117,11 @@ namespace RatioMaster.Core.MemoryScan
         }
 
         /// <summary>
-        /// Gets the first announce in the client's memory that has a port and a key, or else the first one there is. It can
-        /// lie across two blocks, so the end of each block is searched again with the next one, and an announce that runs into
-        /// the end of a block waits for the rest of it: taking what the first block has would put made-up values next to the
-        /// client's own.
+        /// Gets the first whole announce in the client's memory, or else the best one there is. It can lie across two blocks,
+        /// so the end of each block is searched again with the next one, and an announce that runs into the end of a block
+        /// waits for the rest of it: taking what the first block has would put made-up values next to the client's own.
         /// </summary>
-        private static string? FindAnnounce(ProcessMemorySession session, ClientMemoryScanSpec spec)
+        private static string? FindAnnounce(ProcessMemorySession session, ClientMemoryScanSpec spec, int keyLength)
         {
             var block = new byte[BlockSize];
             var searched = new byte[OverlapSize + BlockSize];
@@ -132,7 +131,7 @@ namespace RatioMaster.Core.MemoryScan
             {
                 if (!session.ReadAroundGaps(offset, block))
                 {
-                    if (best is { IsWhole: true })
+                    if (best is { Worth: Announce.Whole })
                     {
                         break;
                     }
@@ -143,15 +142,15 @@ namespace RatioMaster.Core.MemoryScan
 
                 block.CopyTo(searched.AsSpan(kept));
                 var length = kept + BlockSize;
-                if (FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length)) is { } found)
+                if (FindAnnounce(spec.SearchString, Encoding.Latin1.GetString(searched, 0, length), keyLength) is { } found)
                 {
-                    if (found is { IsWhole: true, GoesOn: false })
+                    if (found is { Worth: Announce.Whole, GoesOn: false })
                     {
                         return found.Text;
                     }
 
                     // The one that went on at the end of the last block is the first in this one, as far as it goes.
-                    if (best is null or { GoesOn: true } || found.IsWhole)
+                    if (best is null or { GoesOn: true } || found.Worth > best.Worth)
                     {
                         best = found;
                     }
@@ -165,31 +164,33 @@ namespace RatioMaster.Core.MemoryScan
         }
 
         /// <summary>
-        /// Gets the first announce in the text that has a port and a key, or else the first one there is, so that all the
-        /// values come from one announce and none from another nearby.
+        /// Gets the first of the best announces in the text, so that all the values come from one announce and none from
+        /// another nearby.
         /// </summary>
-        private static Announce? FindAnnounce(string marker, string text)
+        private static Announce? FindAnnounce(string marker, string text, int keyLength)
         {
-            Announce? first = null;
-            for (var at = text.IndexOf(marker, StringComparison.Ordinal); at >= 0; at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
+            Announce? best = null;
+            for (var at = text.IndexOf(marker, StringComparison.Ordinal);
+                at >= 0 && best is not { Worth: Announce.Whole };
+                at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                var announce = AnnounceFrom(at, text);
-                if (announce.IsWhole)
+                var announce = AnnounceFrom(at, text, keyLength);
+                if (best is null || announce.Worth > best.Worth)
                 {
-                    return announce;
+                    best = announce;
                 }
-
-                first ??= announce;
             }
 
-            return first;
+            return best;
         }
 
         /// <summary>
         /// Cuts out an announce from its peer ID on, up to a space, a control character or a byte over 0x7e. What stands before
-        /// that is mostly the address of the tracker, which can have a key of its own in it: the user's private one.
+        /// that is mostly the address of the tracker, which can have a key of its own in it: the user's private one. The memory
+        /// of an old announce can be in use again for something else, which cuts it off at any place, so one whose key is
+        /// shorter than the client's is not a whole one.
         /// </summary>
-        private static Announce AnnounceFrom(int start, string text)
+        private static Announce AnnounceFrom(int start, string text, int keyLength)
         {
             var end = start;
             while (end < text.Length && text[end] is > ' ' and <= '~')
@@ -198,7 +199,10 @@ namespace RatioMaster.Core.MemoryScan
             }
 
             var announce = text[start..end] + " ";
-            return new Announce(announce, PortRegex().IsMatch(announce) && KeyRegex().IsMatch(announce), end == text.Length);
+            var worth = PortRegex().IsMatch(announce) && Match(KeyRegex(), announce) is { } key
+                ? key.Length == keyLength ? Announce.Whole : Announce.WithKey
+                : 0;
+            return new Announce(announce, worth, end == text.Length);
         }
 
         private static ScanValues Extract(string text, ClientProfile profile, Action<string>? log)
@@ -273,7 +277,7 @@ namespace RatioMaster.Core.MemoryScan
                 return null;
             }
 
-            if (FindAnnounce(session, spec) is not { } announce)
+            if (FindAnnounce(session, spec, profile.Key.Length) is not { } announce)
             {
                 log?.Invoke(string.Format(CultureInfo.CurrentCulture, Strings.ScanFailed, profile.Name));
                 return null;
@@ -292,7 +296,14 @@ namespace RatioMaster.Core.MemoryScan
         }
 
         /// <summary>An announce found in the memory; one that goes on reaches the end of what was searched, and more of it may follow.</summary>
-        private sealed record Announce(string Text, bool IsWhole, bool GoesOn);
+        private sealed record Announce(string Text, int Worth, bool GoesOn)
+        {
+            /// <summary>What one with a port and a key is worth.</summary>
+            public const int WithKey = 1;
+
+            /// <summary>What one with a port and a key as long as the client's is worth.</summary>
+            public const int Whole = 2;
+        }
 
         private sealed record ScanValues(string? PeerId, string? Key, string? Port, string? NumWant);
     }
