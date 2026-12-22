@@ -82,9 +82,14 @@ namespace RatioMaster.Core.Clients
         public ClientProfile GetByName(string name)
         {
             ArgumentNullException.ThrowIfNull(name);
-            return this.byName.TryGetValue(name, out var profile)
-                ? profile
-                : this.profiles.Find(p => (name + " ").StartsWith(p.Family + " ", StringComparison.Ordinal)) ?? this.Default;
+            if (this.byName.TryGetValue(name, out var profile))
+            {
+                return profile;
+            }
+
+            // The longest that fits: "BitTorrent Web 1.0" is not a version of BitTorrent when there is a BitTorrent Web.
+            var client = this.Families.Where(family => (name + " ").StartsWith(family + " ", StringComparison.Ordinal)).MaxBy(family => family.Length);
+            return this.profiles.Find(p => p.Family == client) ?? this.Default;
         }
 
         public bool TryGet(string name, out ClientProfile profile) => this.byName.TryGetValue(name, out profile!);

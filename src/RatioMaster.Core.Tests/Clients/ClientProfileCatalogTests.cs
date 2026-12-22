@@ -362,6 +362,24 @@ namespace RatioMaster.Core.Tests.Clients
         }
 
         [Theory]
+        [InlineData("Bit 0.5", "Bit 1.0")]
+        [InlineData("Bit One 0.5", "Bit One 1.0")]
+        [InlineData("Bit One Pro 0.5", "Bit One Pro 1.0")]
+        [InlineData("Bit One Prof 0.5", "Bit One 1.0")]
+        public void AVersionThatIsGoneBelongsToTheClientWithTheLongestName(string gone, string client)
+        {
+            var catalog = ClientProfileCatalog.Parse($$"""{ "clients": [ {{Entry("Bit One")}}, {{Entry("Bit")}}, {{Entry("Bit One Pro")}} ] }""");
+            Assert.Equal(client, catalog.GetByName(gone).Name);
+
+            static string Entry(string family) => $$"""
+                {
+                  "name": "{{family}} 1.0", "family": "{{family}}", "version": "1.0", "httpProtocol": "HTTP/1.1", "key": { "type": "hex", "length": 8 },
+                  "peerId": { "prefix": "-XX0000-", "type": "random", "length": 12 }, "headers": ["Host: {host}"], "query": "info_hash={infohash}"
+                }
+                """;
+        }
+
+        [Theory]
         [InlineData("Halite 0.4.0")]
         [InlineData("uTorrentish 1.0")]
         [InlineData("")]
