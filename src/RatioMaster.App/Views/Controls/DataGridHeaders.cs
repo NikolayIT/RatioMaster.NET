@@ -19,7 +19,8 @@ namespace RatioMaster.App.Views.Controls
         /// Measures every header the grid has created and widens its column to fit it, and the width that
         /// <paramref name="widthOfValues"/> gives for what is shown below it. Columns for which <paramref name="mayWiden"/>
         /// returns false keep their width, unless it is the one their header needs, and a column is never made narrower. Where
-        /// there is no room for all the columns, they keep what their values need, and the grid scrolls.
+        /// there is no room for all the columns, they keep what their header and their values need, and the grid scrolls. Only
+        /// a header that somebody has cut short stays so.
         /// </summary>
         /// <returns>The columns that go by their texts now, and not by a width somebody chose.</returns>
         public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden, Func<DataGridColumn, double>? widthOfValues = null)
@@ -37,27 +38,27 @@ namespace RatioMaster.App.Views.Controls
                 }
 
                 var forValues = Math.Ceiling(widthOfValues?.Invoke(column) ?? 0);
-                if (forValues > column.MinWidth)
-                {
-                    column.MinWidth = forValues;
-                    isAnyWidthNew = true;
-                }
-
                 header.Measure(Size.Infinity);
                 var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
                 header.InvalidateMeasure();
 
                 // 1.3.1 saved the widths it had made for the headers like those the user had set.
-                if (!mayWiden(column) && !column.Width.Value.Equals(forHeader))
+                if (mayWiden(column) || column.Width.Value.Equals(forHeader))
                 {
-                    continue;
+                    fitted.Add(column);
+                    var needed = Math.Max(forHeader, forValues + 2);
+                    if (needed > column.Width.Value)
+                    {
+                        column.Width = new DataGridLength(needed);
+                        isAnyWidthNew = true;
+                    }
                 }
 
-                fitted.Add(column);
-                var needed = Math.Max(forHeader, forValues + 2);
-                if (needed > column.Width.Value)
+                // The grid squeezes its last columns first, down to this, also when others have room to spare.
+                var least = column.Width.Value < forHeader ? forValues : Math.Max(forHeader, forValues);
+                if (least > column.MinWidth)
                 {
-                    column.Width = new DataGridLength(needed);
+                    column.MinWidth = least;
                     isAnyWidthNew = true;
                 }
             }

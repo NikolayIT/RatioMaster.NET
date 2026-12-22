@@ -32,5 +32,30 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(grid.Bounds.Width, name.ActualWidth + first.ActualWidth + second.ActualWidth + last.ActualWidth, 3.0);
             window.Close();
         });
+
+        /// <summary>The last one gave its room away first, although the others had more than they needed.</summary>
+        [Fact]
+        public Task AHeaderIsNotCutShortForWantOfRoomButByTheUser() => UiThread.Run(() =>
+        {
+            var name = new DataGridTextColumn { Header = "Name", Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 100 };
+            var wide = new DataGridTextColumn { Header = "In", Width = new DataGridLength(200), MinWidth = 40 };
+            var narrow = new DataGridTextColumn { Header = "A header the user has cut short", Width = new DataGridLength(60), MinWidth = 40 };
+            var last = new DataGridTextColumn { Header = "Another long header", Width = new DataGridLength(60), MinWidth = 40 };
+            var grid = new DataGrid { Columns = { name, wide, narrow, last }, CanUserResizeColumns = true };
+            var window = new Window { Content = grid, Width = 1200, Height = 200 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            DataGridHeaders.Fit(grid, column => column != narrow);
+            var lastWidth = last.Width.Value;
+            Assert.True(lastWidth > 100, $"{lastWidth}");
+
+            window.Width = 100 + 200 + 60 + lastWidth - 50;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(lastWidth, last.ActualWidth);
+            Assert.Equal(40, narrow.MinWidth);
+            Assert.True(wide.ActualWidth < 200, $"{wide.ActualWidth}");
+            window.Close();
+        });
     }
 }

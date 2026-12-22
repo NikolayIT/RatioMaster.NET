@@ -555,12 +555,16 @@ namespace RatioMaster.App.Views
         /// <summary>Goes by the width a column wants, and not by the one it has where the window is too narrow for all of them.</summary>
         private bool HasDefaultWidth(DataGridColumn column) => column.Width.Value.Equals(this.defaultColumnWidths[column].Value);
 
-        /// <summary>Gets the width of the longest a column usually shows: the names of the states, and numbers with their units.</summary>
+        /// <summary>
+        /// Gets the width of the longest a column usually shows: the names of the states, a client like most of them, and
+        /// numbers with their units.
+        /// </summary>
         private double WidthOfValues(DataGridColumn column)
         {
             string[] values = ColumnName(column) switch
             {
                 "Status" => [.. Enum.GetValues<TorrentSessionState>().Select(DisplayNames.Of)],
+                "Client" => ["qBittorrent 5.2.4"],
                 "Uploaded" or "Downloaded" => [Formatting.Bytes(1000L * 1024 * 1024)],
                 "Up speed" or "Down speed" => [Formatting.Speed((1000 * 1024) + 512)],
                 "Ratio" => [Formatting.Ratio(1000)],
@@ -571,8 +575,9 @@ namespace RatioMaster.App.Views
                 return 0;
             }
 
-            // As in the styles of the list: the size of the text, and the space beside it. A state has an icon before it.
-            var padding = new Thickness(ColumnName(column) == "Status" ? 25 : 8, 0, 8, 0);
+            // As in the styles of the list: the size of the text, and the space beside it. A state has an icon before it. The
+            // rest is for what is lost where a pixel of the screen is not one of the window, as each part begins on a whole one.
+            var padding = new Thickness(ColumnName(column) == "Status" ? 25 : 8, 0, 8 + 2, 0);
             var text = new TextBlock { FontFamily = this.TorrentGrid.FontFamily, FontSize = 13, Padding = padding };
             return values.Max(value =>
             {

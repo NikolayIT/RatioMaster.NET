@@ -87,7 +87,7 @@
 - Global: The headers of the list are shown in full in every language. The last one was cut short in eight of them, and so were those of the columns that are switched on in the View menu
 - Global: The columns of the list fit their headers also after the language was changed. The widths for the language before were kept as if they had been set by hand
 - RM: The list has room for the longest state of every language, for a speed of 1000 kB/s in Arabic and Turkish, and for a ratio of 1000 and more. They were cut short
-- Global: The numbers in the list stay readable in a narrow window. The columns were squeezed until 1482 seeds were shown as "1..."; now they keep the room for their values, and the list scrolls sideways. So does the Tracker tab, where nothing was left for the result
+- Global: The numbers in the list stay readable in a narrow window. The columns were squeezed until 1482 seeds were shown as "1..."; now they keep the room for their headers and values, and the list scrolls sideways. So does the Tracker tab, where nothing was left for the result
 - Global: The filter, the search box and the settings button stay in the window when it is narrow, or the text is large. They were out of reach below 1063 pixels in English, and below 1300 in Polish and Hungarian. The buttons of the toolbar show only their icons there now
 - Global: The hint in the search box is no longer cut off in Bulgarian, Hungarian and Serbian
 - RM: What is over when an announce rounds the uploaded amount down to 16 KB counts for the next one. It was taken off the counter each time, so a torrent that uploads less than that between two announces announced 0 for good

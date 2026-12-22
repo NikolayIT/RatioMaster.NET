@@ -109,13 +109,18 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(fitted + 1, saved["Leechers"]);
         });
 
-        [Fact]
-        public Task ValuesAreReadableInANarrowWindow() => UiThread.Run(async () =>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(1.25)]
+        [InlineData(1.5)]
+        [InlineData(1.75)]
+        public Task HeadersAndValuesAreReadableInANarrowWindow(double scaling) => UiThread.Run(async () =>
         {
             using var app = new TestApp();
             await app.AddAsync("a.iso");
-            var window = Show(app.ViewModel, width: 900);
-            string[] measured = ["Status", "Uploaded", "Downloaded", "Ratio", "Up speed", "Down speed"];
+            var window = Show(app.ViewModel, width: 900, scaling);
+            Assert.Empty(HeadersCutShort(window));
+            string[] measured = ["Status", "Client", "Uploaded", "Downloaded", "Ratio", "Up speed", "Down speed"];
             foreach (var column in window.TorrentGrid.Columns.Where(column => measured.Contains(column.Tag)))
             {
                 var content = column.GetCellContent(app.ViewModel.TorrentsView.OfType<TorrentItemViewModel>().Single())!;
@@ -167,10 +172,11 @@ namespace RatioMaster.App.Tests.Views
                 .Where(header => header.IsVisible && header.GetVisualDescendants().OfType<TextBlock>().Any(t => t.TextLayout.TextLines.Any(line => line.HasCollapsed)))
                 .Select(header => header.Content);
 
-        private static MainWindow Show(MainWindowViewModel viewModel, double? width = null)
+        private static MainWindow Show(MainWindowViewModel viewModel, double? width = null, double scaling = 1)
         {
             var window = new MainWindow { DataContext = viewModel };
             window.Width = width ?? window.Width;
+            window.SetRenderScaling(scaling);
             window.Show();
             Dispatcher.UIThread.RunJobs();
             return window;
