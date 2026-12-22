@@ -544,6 +544,27 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Empty(app.ViewModel.TorrentsView);
         });
 
+        /// <summary>The next look at the torrent, up to a second later, put how far the last run had got in its place.</summary>
+        [Fact]
+        public Task WhatIsTypedInAfterATorrentStoppedByItselfStays() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Settings.DownloadKb = 10_000;
+            torrent.Settings.StopType = StopConditionType.AfterSeconds;
+            torrent.Settings.StopValue = 2;
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Stopped);
+            Assert.InRange(torrent.Settings.FinishedPercent ?? 0, 0.5m, 99);
+
+            torrent.Settings.FinishedPercent = 50;
+            torrent.ApplySettings();
+            torrent.Refresh();
+
+            Assert.Equal(50, torrent.Settings.FinishedPercent);
+            Assert.Equal(50, torrent.CurrentSettings.FinishedPercent);
+        });
+
         [Fact]
         public Task ASpeedForAllReplacesTheOnesDrawnAtRandom() => UiThread.Run(async () =>
         {

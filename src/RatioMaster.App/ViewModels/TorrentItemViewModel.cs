@@ -375,8 +375,11 @@ namespace RatioMaster.App.ViewModels
             {
                 if (ReferenceEquals(this.session, session))
                 {
+                    // First how far it has got, as the state unlocks Finished (%), and what is typed in there then has to stay.
+                    var stats = session.Snapshot;
+                    this.KeepResumePoint(stats);
                     this.State = state;
-                    this.StopReason = session.Snapshot.StopReason;
+                    this.StopReason = stats.StopReason;
                 }
             });
             session.Adjusted += (_, adjustment) => this.dispatcher.Post(() =>
