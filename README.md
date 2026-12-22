@@ -139,6 +139,16 @@ Only one RatioMaster.NET runs on a folder, so a folder of its own is also how to
 
 Unexpected errors are written to `errors.log` in that folder. Please attach it when you report a problem.
 
+## Making a release
+
+1. Set the version in `src/Directory.Build.props`, `src/RatioMaster.Core/Updates/AppVersion.cs` and
+   `build/packaging/Info.plist`, and the version and the date at the top of `HISTORY.TXT`. The tests and the release
+   workflow compare them.
+2. Push a tag named `v` and the version. The release workflow tests everything, builds the six packages, and starts each
+   of them on the system it is made for. When all of them work it attaches them to the release of the tag, or to a draft
+   when there is none yet. Started by hand, it does the same without touching a release.
+3. Publish the release, and then the website: see `web/README.md`.
+
 ## The website
 
 `web/` holds ratiomaster.net, which runs on Cloudflare Workers. See `web/README.md`.
