@@ -48,6 +48,7 @@ paru -S ratiomaster.net-bin
   `https` trackers.
 - Keeps a per-torrent log and a record of every tracker exchange.
 - Saves and loads sessions, and restores the last one on startup. Session files written by 0.43 still load.
+- Opens `.torrent` and `.session` files, and folders of torrents, that are dropped on its window.
 - Speaks 38 languages. It starts in the display language of the system; Settings > General > Language
   picks another one.
 

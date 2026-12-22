@@ -423,7 +423,7 @@ namespace RatioMaster.App.Views
 
             if (paths.Count > 0)
             {
-                await viewModel.HandleDroppedFilesAsync(paths);
+                await viewModel.OpenFilesAsync(paths);
             }
         }
     }

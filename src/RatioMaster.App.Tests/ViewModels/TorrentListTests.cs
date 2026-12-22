@@ -159,6 +159,26 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task AnythingThatHasTorrentsCanBeDroppedOnTheWindow() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
+            var one = app.WriteTorrent("one.iso");
+            var folder = Directory.CreateDirectory(Path.Combine(app.Folder, "folder.torrent")).FullName;
+            File.Move(app.WriteTorrent("two.iso"), Path.Combine(folder, "two.iso.torrent"));
+            File.Move(app.WriteTorrent("three.iso"), Path.Combine(folder, "three.iso.torrent"));
+            var empty = Directory.CreateDirectory(Path.Combine(app.Folder, "empty")).FullName;
+
+            await app.ViewModel.OpenFilesAsync([one, folder, empty, Path.Combine(app.Folder, "readme.txt")]);
+            Assert.Equal(["one.iso", "three.iso", "two.iso"], app.ViewModel.Torrents.Select(t => t.DisplayName));
+            Assert.Equal($"Could not add torrent: There are no .torrent files in {empty}.", Assert.Single(app.Notifications.Warnings));
+
+            app.Notifications.Warnings.Clear();
+            await app.ViewModel.OpenFilesAsync([Path.Combine(app.Folder, "readme.txt")]);
+            Assert.Equal("Could not add torrent: Drop a .torrent or .session file here, or press Ctrl+O", Assert.Single(app.Notifications.Warnings));
+        });
+
+        [Fact]
         public Task ManyFilesThatAreNoTorrentsGiveOneMessage() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

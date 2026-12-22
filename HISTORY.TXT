@@ -47,6 +47,7 @@
 - Global: Buttons and menu items that have nothing to do are disabled: Start when all the selected torrents run, Stop all when none does, Remove without a selection. Torrents can be stopped while others are still stopping; the button was disabled until those were done
 - Global: Adding many files that are not torrents gives one notice, with the first three and the number of the others. There was one for each file, of which only the last four could be seen, and in the Add dialog the list pushed the buttons out of the window
 - RM: Starting torrents whose settings are not complete says which ones they are and what is missing. They were left out without a word
+- Global: Folders can be dropped on the window as well; all the .torrent files in them are added. Dropping something that has no torrents says so instead of doing nothing
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

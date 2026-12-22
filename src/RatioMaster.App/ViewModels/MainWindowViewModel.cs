@@ -277,12 +277,22 @@ namespace RatioMaster.App.ViewModels
             this.SelectedTorrent ??= this.Torrents.LastOrDefault();
         }
 
-        /// <summary>Handles files dropped on the window: torrents are added, sessions are offered for loading.</summary>
-        public async Task HandleDroppedFilesAsync(IReadOnlyList<string> paths)
+        /// <summary>
+        /// Handles files dropped on the window or given to the program when it is started: torrents, and folders of them, are
+        /// added, sessions are offered for loading.
+        /// </summary>
+        public async Task OpenFilesAsync(IReadOnlyList<string> paths)
         {
-            var torrents = paths.Where(p => p.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)).ToList();
-            var sessions = paths.Where(p => p.EndsWith(".session", StringComparison.OrdinalIgnoreCase)).ToList();
+            var folders = paths.Where(Directory.Exists).ToList();
+            var torrents = paths.Where(p => p.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
+            var sessions = paths.Where(p => p.EndsWith(".session", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
+            if (folders.Count + torrents.Count + sessions.Count == 0 && paths.Count > 0)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotAddTorrent, Strings.EmptyHint);
+                return;
+            }
 
+            torrents.AddRange(folders.SelectMany(this.TorrentsInFolder));
             if (torrents.Count > 0)
             {
                 await this.AddTorrentsAsync(torrents, forceDialog: false);
@@ -620,24 +630,27 @@ namespace RatioMaster.App.ViewModels
                 return;
             }
 
-            IReadOnlyList<string> paths;
+            await this.AddTorrentsAsync(this.TorrentsInFolder(folder), forceDialog: false);
+        }
+
+        /// <summary>Finds the torrents in a folder, and says so when there are none or it cannot be read.</summary>
+        private IReadOnlyList<string> TorrentsInFolder(string folder)
+        {
             try
             {
-                paths = TorrentFolder.FindTorrentFiles(folder);
+                var paths = TorrentFolder.FindTorrentFiles(folder);
+                if (paths.Count == 0)
+                {
+                    this.notifications.ShowWarning(Strings.CouldNotAddTorrent, string.Format(CultureInfo.CurrentCulture, Strings.NoTorrentsInFolder, folder));
+                }
+
+                return paths;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 this.notifications.ShowWarning(Strings.CouldNotAddTorrent, ex.Message);
-                return;
+                return [];
             }
-
-            if (paths.Count == 0)
-            {
-                this.notifications.ShowWarning(Strings.CouldNotAddTorrent, string.Format(CultureInfo.CurrentCulture, Strings.NoTorrentsInFolder, folder));
-                return;
-            }
-
-            await this.AddTorrentsAsync(paths, forceDialog: false);
         }
 
         private void AddDirectly(IReadOnlyList<string> paths)
