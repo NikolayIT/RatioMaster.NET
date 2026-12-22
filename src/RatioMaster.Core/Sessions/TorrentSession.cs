@@ -106,6 +106,9 @@ namespace RatioMaster.Core.Sessions
         private string announcedKey;
 
         private PeerListenerRegistration? listener;
+
+        /// <summary>Whether incoming peers are to be answered from now on, or no longer: the user has changed that while the torrent runs.</summary>
+        private bool listenerSwitched;
         private CancellationTokenSource? loopCts;
         private Task? loop;
         private bool shouldStop;
@@ -296,7 +299,7 @@ namespace RatioMaster.Core.Sessions
 
         /// <summary>
         /// Applies user edits that are allowed while running (speeds, random ranges, the no-leecher pause,
-        /// log, scrape, ignore-failure).
+        /// log, scrape, ignore-failure, listening).
         /// </summary>
         public void UpdateLiveSettings(TorrentSettings settings)
         {
@@ -318,6 +321,7 @@ namespace RatioMaster.Core.Sessions
                     this.currentDownloadRate = settings.DownloadRateBytes;
                 }
 
+                this.listenerSwitched |= WantsListener(settings) != WantsListener(this.settings);
                 this.settings = settings;
                 pausedNow = this.UploadPaused;
             }
@@ -360,6 +364,9 @@ namespace RatioMaster.Core.Sessions
         }
 
         private static int ClampInterval(int seconds) => Math.Clamp(seconds, MinIntervalSeconds, MaxIntervalSeconds);
+
+        /// <summary>Gets whether to listen for incoming peers. Behind a proxy none can come: they are given its address.</summary>
+        private static bool WantsListener(TorrentSettings settings) => settings.UseTcpListener && settings.Proxy.IsDirect;
 
         private static string AnnouncingText(TrackerEvent trackerEvent) => trackerEvent switch
         {
@@ -466,6 +473,7 @@ namespace RatioMaster.Core.Sessions
             this.haveInitialPeers = false;
             this.shouldStop = false;
             this.forceUpdate = false;
+            this.listenerSwitched = false;
             this.seeders = null;
             this.leechers = null;
             this.leechersIncludeUs = false;
@@ -513,7 +521,7 @@ namespace RatioMaster.Core.Sessions
 
         /// <summary>
         /// Counts seconds and begins what follows from them: a stop, or the announce that is due. That one waits while
-        /// <paramref name="request"/>, the one before, is still on its way. Returns null when nothing follows.
+        /// <paramref name="request"/>, what was begun before, is still going on. Returns null when nothing follows.
         /// </summary>
         private Task? Advance(int seconds, Task? request, CancellationTokenSource requests)
         {
@@ -528,7 +536,25 @@ namespace RatioMaster.Core.Sessions
                 return this.StopWithReasonAsync(reason, isError: false, request);
             }
 
-            return request is null && this.NextAnnounce() is { } due ? this.AnnounceAsync(due, requests.Token) : null;
+            if (request is not null)
+            {
+                return null;
+            }
+
+            return this.TakeListenerSwitch() ? this.SwitchListenerAsync()
+                : this.NextAnnounce() is { } due ? this.AnnounceAsync(due, requests.Token)
+                : null;
+        }
+
+        /// <summary>Gets, once, whether the user has switched the listener on or off.</summary>
+        private bool TakeListenerSwitch()
+        {
+            lock (this.gate)
+            {
+                var switched = this.listenerSwitched && this.IsUnderWay;
+                this.listenerSwitched &= !switched;
+                return switched;
+            }
         }
 
         /// <summary>
@@ -1080,9 +1106,21 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
+        private async Task SwitchListenerAsync()
+        {
+            if (WantsListener(this.settings))
+            {
+                this.OpenListener();
+            }
+            else
+            {
+                await this.CloseListenerAsync().ConfigureAwait(false);
+            }
+        }
+
         private void OpenListener()
         {
-            if (!this.settings.UseTcpListener || !this.settings.Proxy.IsDirect || this.listener is not null)
+            if (!WantsListener(this.settings) || this.listener is not null)
             {
                 return;
             }

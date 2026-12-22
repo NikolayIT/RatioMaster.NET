@@ -1202,6 +1202,31 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.False(session.IsListening);
         }
 
+        /// <summary>The option worked only for the next start: peers were answered until the torrent stopped.</summary>
+        [Fact]
+        public async Task TheListenerFollowsTheSettingsOfARunningTorrent()
+        {
+            var settings = QuietSettings() with { UseTcpListener = true };
+            var (session, _) = this.Create(settings, identity: Identity(TestPorts.Next().ToString()), totalLength: 1_000_000_000);
+            await session.StartAsync(Ct);
+            Assert.True(session.IsListening);
+
+            session.UpdateLiveSettings(settings with { UseTcpListener = false });
+            await this.TickAsync(session, 1);
+            Assert.False(session.IsListening);
+
+            session.UpdateLiveSettings(settings);
+            await this.TickAsync(session, 1);
+            Assert.True(session.IsListening);
+
+            // The tracker gives the peers the address of the proxy from now on.
+            session.UpdateLiveSettings(settings with { Proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "127.0.0.1", Port = 1080 } });
+            await this.TickAsync(session, 1);
+            Assert.False(session.IsListening);
+
+            await session.StopAsync();
+        }
+
         /// <summary>
         /// A real client listens on one port for all of its torrents (issue #56). Each torrent used to open its own
         /// listener, so every torrent after the first on a port could not listen at all and looked unconnectable.
