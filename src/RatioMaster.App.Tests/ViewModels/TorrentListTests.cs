@@ -388,6 +388,37 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheProgressShowsWhereTheNextStartGoesOnFrom() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Settings.FinishedPercent = 40;
+            torrent.ApplySettings();
+            Assert.Equal(40, torrent.Progress);
+
+            torrent.Settings.UploadKb = 1000;
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() =>
+            {
+                torrent.Refresh();
+                return torrent.Uploaded > 0;
+            });
+            await torrent.StopAsync();
+            Assert.InRange(torrent.Progress, 40, 41);
+
+            // What the last run ended with must not come back over it.
+            torrent.Settings.FinishedPercent = 100;
+            torrent.ApplySettings();
+            app.ViewModel.Tick();
+            Assert.Equal(100, torrent.Progress);
+            app.ViewModel.Filter = TorrentFilter.Downloading;
+            torrent.Start();
+            Assert.Equal((100, 0), (torrent.Progress, torrent.Uploaded));
+            app.ViewModel.Tick();
+            Assert.Empty(app.ViewModel.TorrentsView);
+        });
+
+        [Fact]
         public Task ASpeedForAllReplacesTheOnesDrawnAtRandom() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

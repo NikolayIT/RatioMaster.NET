@@ -215,9 +215,10 @@ namespace RatioMaster.App.ViewModels
             }
 
             var stats = this.session.Snapshot;
+            this.KeepResumePoint(stats);
             this.State = stats.State;
             this.StopReason = stats.StopReason;
-            this.Progress = stats.FinishedPercent;
+            this.Progress = stats.IsRunning ? stats.FinishedPercent : Math.Clamp(this.settings.FinishedPercent, 0, 100);
             this.Uploaded = stats.Uploaded;
             this.Downloaded = stats.Downloaded;
             this.Left = stats.Left;
@@ -231,7 +232,6 @@ namespace RatioMaster.App.ViewModels
             this.TotalRunningTime = stats.TotalRunningTime;
             this.KeyInUse = stats.Key;
             this.NumWantInUse = stats.NumWant;
-            this.KeepResumePoint(stats);
         }
 
         [RelayCommand(CanExecute = nameof(CanStart))]
@@ -253,8 +253,7 @@ namespace RatioMaster.App.ViewModels
             this.appliedResumePercent = null;
             this.session = this.CreateSession();
             this.session.Start();
-            this.State = TorrentSessionState.Starting;
-            this.NumWantInUse = this.session.Snapshot.NumWant;
+            this.Refresh();
         }
 
         [RelayCommand(CanExecute = nameof(IsRunning))]
@@ -278,6 +277,12 @@ namespace RatioMaster.App.ViewModels
         public void ApplySettings()
         {
             this.settings = this.Settings.ToSettings();
+            if (!this.IsRunning)
+            {
+                // Where it goes on from with the next start.
+                this.Progress = this.settings.FinishedPercent;
+            }
+
             this.Log.IsEnabled = this.settings.EnableLog;
             this.session?.UpdateLiveSettings(this.settings);
             this.OnPropertyChanged(nameof(this.ClientName));
