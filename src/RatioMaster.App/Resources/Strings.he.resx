@@ -852,6 +852,9 @@
   <data name="SizeGigabytes" xml:space="preserve">
     <value>{0} GB</value>
   </data>
+  <data name="SizeTerabytes" xml:space="preserve">
+    <value>{0} TB</value>
+  </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} kB/s</value>
   </data>

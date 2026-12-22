@@ -1087,6 +1087,10 @@
     <value>{0} GB</value>
     <comment>File size. Use the local abbreviation, such as Go in French.</comment>
   </data>
+  <data name="SizeTerabytes" xml:space="preserve">
+    <value>{0} TB</value>
+    <comment>File size. Use the local abbreviation, such as To in French.</comment>
+  </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} kB/s</value>
     <comment>Transfer speed. Use the local abbreviation, such as Ko/s in French.</comment>

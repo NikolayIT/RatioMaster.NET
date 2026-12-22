@@ -852,6 +852,9 @@
   <data name="SizeGigabytes" xml:space="preserve">
     <value>{0} غ.ب</value>
   </data>
+  <data name="SizeTerabytes" xml:space="preserve">
+    <value>{0} ت.ب</value>
+  </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} ك.ب/ث</value>
   </data>

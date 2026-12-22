@@ -19,7 +19,7 @@ namespace RatioMaster.App.Converters
         /// <summary>The right-to-left mark, which ends such a quantity so the text after it (an arrow, a space) reads right to left again.</summary>
         private const char RightToLeftMark = '\u200F';
 
-        /// <summary>Formats a byte count as bytes, KB, MB or GB.</summary>
+        /// <summary>Formats a byte count as bytes, KB, MB, GB or TB.</summary>
         public static string Bytes(long value)
         {
             if (value < 0)
@@ -29,6 +29,7 @@ namespace RatioMaster.App.Converters
 
             return value switch
             {
+                >= 0x10000000000 => Unit(Strings.SizeTerabytes, value / 1099511627776d, "0.00"),
                 >= 0x40000000 => Unit(Strings.SizeGigabytes, value / 1073741824d, "0.00"),
                 >= 0x100000 => Unit(Strings.SizeMegabytes, value / 1048576d, "0.00"),
                 >= 0x400 => Unit(Strings.SizeKilobytes, value / 1024d, "0.00"),

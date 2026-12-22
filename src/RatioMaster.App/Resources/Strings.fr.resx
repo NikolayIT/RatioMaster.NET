@@ -846,6 +846,9 @@
   <data name="SizeGigabytes" xml:space="preserve">
     <value>{0} Go</value>
   </data>
+  <data name="SizeTerabytes" xml:space="preserve">
+    <value>{0} To</value>
+  </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} Ko/s</value>
   </data>

@@ -846,6 +846,9 @@
   <data name="SizeGigabytes" xml:space="preserve">
     <value>{0} ГБ</value>
   </data>
+  <data name="SizeTerabytes" xml:space="preserve">
+    <value>{0} ТБ</value>
+  </data>
   <data name="SpeedKilobytes" xml:space="preserve">
     <value>{0} КБ/с</value>
   </data>
