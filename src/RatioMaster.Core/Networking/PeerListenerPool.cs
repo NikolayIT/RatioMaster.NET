@@ -1,5 +1,6 @@
 namespace RatioMaster.Core.Networking
 {
+    using System.Diagnostics;
     using System.Globalization;
 
     using RatioMaster.Core.Resources;
@@ -12,8 +13,14 @@ namespace RatioMaster.Core.Networking
     /// </summary>
     public sealed class PeerListenerPool
     {
+        /// <summary>How long the system may take to free a port after it was closed. It is a few milliseconds, and rarely that.</summary>
+        private static readonly TimeSpan ReleaseTime = TimeSpan.FromSeconds(1);
+
         private readonly Lock gate = new();
         private readonly Dictionary<int, PeerListener> listeners = [];
+
+        /// <summary>When the ports that were open before were closed.</summary>
+        private readonly Dictionary<int, long> closed = [];
 
         /// <summary>Gets the pool the application's torrents share.</summary>
         public static PeerListenerPool Shared { get; } = new();
@@ -35,6 +42,13 @@ namespace RatioMaster.Core.Networking
                 {
                     listener = new PeerListener(port);
                     error = listener.Start();
+                    while (error is not null && this.closed.TryGetValue(port, out var closedAt) && Stopwatch.GetElapsedTime(closedAt) < ReleaseTime)
+                    {
+                        // It was this program's own a moment ago, and Windows has not quite freed it yet.
+                        Thread.Sleep(5);
+                        error = listener.Start();
+                    }
+
                     if (error is null)
                     {
                         this.listeners[port] = listener;
@@ -73,6 +87,7 @@ namespace RatioMaster.Core.Networking
 
                     // Closed here rather than after the lock, so a torrent that starts on this port next can open it.
                     listener.StopAccepting();
+                    this.closed[listener.Port] = Stopwatch.GetTimestamp();
                     closing = listener;
                 }
             }

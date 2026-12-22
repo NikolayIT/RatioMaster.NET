@@ -193,9 +193,8 @@ namespace RatioMaster.Core.Tests.Networking
             await AssertNoReplyAsync(port, first); // the torrent that left is not answered any more
 
             await b.DisposeAsync();
-            using var probe = new TcpListener(IPAddress.Any, port);
-            probe.Start(); // the port is free again
-            probe.Stop();
+            using var client = new TcpClient();
+            await Assert.ThrowsAsync<SocketException>(async () => await client.ConnectAsync(IPAddress.Loopback, port, Ct));
         }
 
         [Fact]
@@ -210,6 +209,32 @@ namespace RatioMaster.Core.Tests.Networking
 
             Assert.NotNull(again);
             Assert.Equal(OtherPeerId, Encoding.ASCII.GetString(await HandshakeAsync(port, infoHash), 48, 20));
+        }
+
+        /// <summary>
+        /// Windows takes a few milliseconds to free a port about once in 30,000 times: the torrent that started just then ran
+        /// without a listener.
+        /// </summary>
+        [Fact]
+        public async Task APortThatIsFreedALittleLaterIsWaitedFor()
+        {
+            var pool = new PeerListenerPool();
+            var port = GetFreePort();
+            await pool.Join(port, MakeInfoHash(30), PeerId)!.DisposeAsync();
+            using var blocker = new TcpListener(IPAddress.Any, port);
+            blocker.Start();
+            var freed = Task.Run(FreeItSoonAsync, Ct);
+
+            await using var again = pool.Join(port, MakeInfoHash(30), PeerId);
+
+            Assert.NotNull(again);
+            await freed;
+
+            async Task FreeItSoonAsync()
+            {
+                await Task.Delay(30, Ct);
+                blocker.Stop();
+            }
         }
 
         [Fact]
