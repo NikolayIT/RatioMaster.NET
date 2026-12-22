@@ -50,6 +50,9 @@ namespace RatioMaster.App.Views
         /// <summary>Set until a window that started minimized comes up, which the system does without maximizing it.</summary>
         private bool maximizeWhenShown;
 
+        /// <summary>Set while the window is in the tray because it was minimized.</summary>
+        private bool minimizedToTray;
+
         public MainWindow()
         {
             this.InitializeComponent();
@@ -387,9 +390,19 @@ namespace RatioMaster.App.Views
                     this.maximizeWhenShown = false;
                     this.shownState = this.WindowState;
                     this.OnPlacementChanged();
+
+                    // macOS leaves a picture of the window in the Dock. A click on that brings back the window without what is
+                    // in it, as for the program it is still in the tray.
+                    if (this.minimizedToTray && !this.IsVisible)
+                    {
+                        this.Show();
+                    }
+
+                    this.minimizedToTray = false;
                 }
                 else if (this.ViewModel is { Settings.MinimizeToTray: true })
                 {
+                    this.minimizedToTray = this.IsVisible;
                     this.Hide();
                 }
             }

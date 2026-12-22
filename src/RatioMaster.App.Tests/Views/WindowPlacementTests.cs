@@ -38,6 +38,29 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>A click on the picture of it that macOS leaves in the Dock.</summary>
+        [Theory]
+        [InlineData(WindowState.Normal)]
+        [InlineData(WindowState.Maximized)]
+        public Task AWindowThatTheSystemBringsBackFromTheTrayIsNotEmpty(WindowState state) => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { MinimizeToTray = true, Window = new WindowPlacement { IsMaximized = true } });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            Assert.False(window.IsVisible);
+            window.Show();
+            for (var time = 0; time < 2; time++)
+            {
+                window.WindowState = WindowState.Minimized;
+                Assert.False(window.IsVisible);
+
+                window.WindowState = state;
+                Assert.True(window.IsVisible);
+                Assert.Equal(state, window.WindowState);
+            }
+
+            window.Close();
+        });
+
         [Fact]
         public Task WhatIsSavedIsTheWindowBeforeItWasMaximized() => UiThread.Run(() =>
         {
