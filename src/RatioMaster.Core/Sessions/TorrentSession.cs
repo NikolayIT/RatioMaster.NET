@@ -706,8 +706,7 @@ namespace RatioMaster.Core.Sessions
         /// <summary>Gets the values to announce now, and the event that goes with them (<see cref="WithPendingEvent"/>).</summary>
         private (TrackerEvent Sending, AnnounceValues Values) BuildAnnounce(TrackerEvent requested)
         {
-            this.identity.RefreshKeyIfDue(this.profile, this.random, this.clock.Now);
-            var announcing = this.identity.Current;
+            var announcing = this.identity.ForAnnounce(this.profile, this.random, this.clock);
             bool keyChanged;
             TrackerEvent sending;
             AnnounceValues values;

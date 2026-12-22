@@ -32,31 +32,35 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Makes a new key when the emulated client would have. uTorrent and BitTorrent do every ten minutes, so a
-        /// session that announced the same key for hours would not look like them. Only a generated identity gets one:
-        /// a key read out of the real client's memory, or typed by the user, is theirs to keep.
+        /// Gets the identity for an announce, with a new key when the emulated client would have made one. uTorrent and
+        /// BitTorrent do every ten minutes, so a session that announced the same key for hours would not look like them. Only
+        /// a generated identity gets one: a key read out of the real client's memory, or typed by the user, is theirs to keep.
         /// </summary>
-        public void RefreshKeyIfDue(ClientProfile profile, IRandomSource random, DateTimeOffset now)
+        public ClientIdentity ForAnnounce(ClientProfile profile, IRandomSource random, ISystemClock clock)
         {
             ArgumentNullException.ThrowIfNull(profile);
             ArgumentNullException.ThrowIfNull(random);
+            ArgumentNullException.ThrowIfNull(clock);
             lock (this.gate)
             {
-                if (profile.KeyRefresh != KeyRefreshPolicy.Timed || this.current.Source != ClientIdentitySource.Generated)
+                // Read in here: two rows that announce at the same moment would otherwise see each other's time as a clock
+                // set back, and make a key each.
+                var now = clock.Now;
+                if (profile.KeyRefresh == KeyRefreshPolicy.Timed && this.current.Source == ClientIdentitySource.Generated && this.IsKeyOld(profile, now))
                 {
-                    return;
+                    this.keyMadeAt = now;
+                    this.current = this.current with { Key = new ClientIdentityGenerator(random).GenerateValue(profile.Key) };
                 }
 
-                // Measured both ways, so a clock set back does not keep a key for longer.
-                var age = now - this.keyMadeAt;
-                if (age >= TimeSpan.Zero && age < TimeSpan.FromMinutes(Math.Max(1, profile.KeyRefreshMinutes)))
-                {
-                    return;
-                }
-
-                this.keyMadeAt = now;
-                this.current = this.current with { Key = new ClientIdentityGenerator(random).GenerateValue(profile.Key) };
+                return this.current;
             }
+        }
+
+        /// <summary>Measured both ways, so a clock set back does not keep a key for longer.</summary>
+        private bool IsKeyOld(ClientProfile profile, DateTimeOffset now)
+        {
+            var age = now - this.keyMadeAt;
+            return age < TimeSpan.Zero || age >= TimeSpan.FromMinutes(Math.Max(1, profile.KeyRefreshMinutes));
         }
     }
 }
