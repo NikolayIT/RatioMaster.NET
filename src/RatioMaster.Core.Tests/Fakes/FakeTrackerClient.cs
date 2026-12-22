@@ -10,7 +10,19 @@ namespace RatioMaster.Core.Tests.Fakes
     /// <summary>A scripted <see cref="ITrackerClient"/> that records calls and answers from configurable fields.</summary>
     internal sealed class FakeTrackerClient : ITrackerClient
     {
-        public List<(TrackerEvent Event, AnnounceValues Values)> Announces { get; } = [];
+        private readonly List<(TrackerEvent Event, AnnounceValues Values)> announces = [];
+
+        /// <summary>Gets the announces so far. Several sessions announce at the same time, so this is a copy.</summary>
+        public IReadOnlyList<(TrackerEvent Event, AnnounceValues Values)> Announces
+        {
+            get
+            {
+                lock (this.announces)
+                {
+                    return [.. this.announces];
+                }
+            }
+        }
 
         public int ScrapeCount { get; private set; }
 
@@ -50,7 +62,11 @@ namespace RatioMaster.Core.Tests.Fakes
             bool ignoreCertificateErrors,
             CancellationToken cancellationToken)
         {
-            this.Announces.Add((trackerEvent, values));
+            lock (this.announces)
+            {
+                this.announces.Add((trackerEvent, values));
+            }
+
             if (this.BeforeAnswer is not null)
             {
                 await this.BeforeAnswer(trackerEvent, cancellationToken);
