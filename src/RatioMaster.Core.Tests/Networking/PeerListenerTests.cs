@@ -107,6 +107,41 @@ namespace RatioMaster.Core.Tests.Networking
             Assert.Equal(PeerId, Encoding.ASCII.GetString(response, 48, 20));
         }
 
+        [Fact]
+        public async Task HangsUpAtOnceOnPeersBeyondTheMostItListensTo()
+        {
+            var infoHash = MakeInfoHash(92);
+            var port = TestPorts.Next();
+            await using var listener = new PeerListener(port) { MaxPeers = 2, PeerTimeout = TimeSpan.FromMinutes(1) };
+            Assert.Null(listener.Start());
+            listener.Add(new PeerListenerRegistration(new PeerListenerPool(), listener, infoHash, PeerId, log: null));
+            using var first = new TcpClient();
+            using var second = new TcpClient();
+            await first.ConnectAsync(IPAddress.Loopback, port, Ct);
+            await second.ConnectAsync(IPAddress.Loopback, port, Ct);
+
+            await AssertNoReplyAsync(port, infoHash);
+
+            // The next one is listened to as soon as one of them has gone.
+            first.Close();
+            byte[]? answer = null;
+            for (var attempt = 0; answer is null; attempt++)
+            {
+                Assert.True(attempt < 1000, "The listener did not take another peer.");
+                await Task.Delay(10, Ct);
+                try
+                {
+                    answer = await HandshakeAsync(port, infoHash);
+                }
+                catch (IOException)
+                {
+                    // Not yet.
+                }
+            }
+
+            Assert.Equal(infoHash, answer[28..48]);
+        }
+
         /// <summary>
         /// What a peer sends after its info hash is left unread. Closing the connection with it there resets it, and the
         /// reset can reach the peer before it has read the answer.

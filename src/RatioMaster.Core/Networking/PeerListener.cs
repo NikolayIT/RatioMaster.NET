@@ -25,9 +25,6 @@ namespace RatioMaster.Core.Networking
 
         private static readonly byte[] Protocol = Encoding.ASCII.GetBytes(ProtocolIdentifier);
 
-        /// <summary>How long a peer may take to say which torrent it wants, and to hang up after the answer.</summary>
-        private static readonly TimeSpan PeerTimeout = TimeSpan.FromSeconds(5);
-
         /// <summary>The pause after a connection that failed as it was accepted, so that a lasting failure is not a busy loop.</summary>
         private static readonly TimeSpan AcceptRetryDelay = TimeSpan.FromMilliseconds(100);
 
@@ -37,6 +34,7 @@ namespace RatioMaster.Core.Networking
         private TcpListener? listener;
         private CancellationTokenSource? cts;
         private Task? acceptLoop;
+        private int peers;
 
         public PeerListener(int port)
         {
@@ -46,6 +44,15 @@ namespace RatioMaster.Core.Networking
         public int Port { get; }
 
         public bool IsListening => this.listener is not null;
+
+        /// <summary>Gets how long a peer may take to say which torrent it wants, and to hang up after the answer.</summary>
+        internal TimeSpan PeerTimeout { get; init; } = TimeSpan.FromSeconds(5);
+
+        /// <summary>
+        /// Gets how many peers are listened to at one time, about as many as a real client connects to. A flood of connections
+        /// would use up the ones the trackers are reached with.
+        /// </summary>
+        internal int MaxPeers { get; init; } = 500;
 
         /// <summary>Gets a value indicating whether no torrent is left on this port.</summary>
         internal bool IsEmpty
@@ -234,14 +241,19 @@ namespace RatioMaster.Core.Networking
                 using (socket)
                 await using (var stream = new NetworkStream(socket, ownsSocket: false))
                 {
+                    if (Interlocked.Increment(ref this.peers) > this.MaxPeers)
+                    {
+                        return;
+                    }
+
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                    timeout.CancelAfter(PeerTimeout);
+                    timeout.CancelAfter(this.PeerTimeout);
                     var handshake = new byte[HandshakeLengthToAnswer];
                     if (await ReadAsync(stream, handshake, timeout.Token).ConfigureAwait(false)
                         && this.FindTorrent(handshake) is { } torrent)
                     {
                         await stream.WriteAsync(BuildHandshakeResponse(torrent), timeout.Token).ConfigureAwait(false);
-                        timeout.CancelAfter(PeerTimeout);
+                        timeout.CancelAfter(this.PeerTimeout);
                         await HangUpAsync(socket, stream, timeout.Token).ConfigureAwait(false);
                     }
                 }
@@ -249,6 +261,10 @@ namespace RatioMaster.Core.Networking
             catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
             {
                 // A misbehaving or disconnecting peer must never take down the listener.
+            }
+            finally
+            {
+                Interlocked.Decrement(ref this.peers);
             }
         }
 
