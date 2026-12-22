@@ -52,6 +52,25 @@ namespace RatioMaster.App.Tests.Services
             window.Close();
         });
 
+        /// <summary>The settings and the session cannot be saved for the same reason, for example.</summary>
+        [Fact]
+        public Task TheSameTextIsThereOnce() => UiThread.Run(() =>
+        {
+            var window = new Window { Width = 800, Height = 600 };
+            var notifications = new NotificationService();
+            notifications.Attach(window);
+            notifications.ShowWarning("failed", "the reason");
+            notifications.ShowWarning("failed", "the reason");
+            notifications.ShowWarning("failed", "another reason");
+            Dispatcher.UIThread.RunJobs();
+            window.Show();
+            Assert.Equal(["failed", "failed"], Titles(window));
+
+            notifications.ShowWarning("failed", "the reason");
+            Assert.Equal(["failed", "failed"], Titles(window));
+            window.Close();
+        });
+
         /// <summary>The theme shows four lines of a text, cuts off the rest, and takes it away after five seconds.</summary>
         [Fact]
         public Task ALongTextIsShownInFullAndForLonger() => UiThread.Run(() =>

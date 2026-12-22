@@ -43,7 +43,12 @@ namespace RatioMaster.App.Services
         private void Show(string title, string message, NotificationType type) => Dispatcher.UIThread.Post(
             () =>
             {
-                this.waiting.Enqueue(new Toast(title, message, type));
+                var toast = new Toast(title, message, type);
+                if (!this.waiting.Contains(toast))
+                {
+                    this.waiting.Enqueue(toast);
+                }
+
                 while (this.waiting.Count > MaxShown)
                 {
                     this.waiting.Dequeue();
@@ -57,6 +62,8 @@ namespace RatioMaster.App.Services
         {
             while (this.IsWindowOnScreen && this.waiting.TryDequeue(out var toast))
             {
+                // One with the same text that is still there makes room for it.
+                this.manager?.Close(toast);
                 this.manager?.Show(toast, toast.Type, toast.Expiration);
             }
         }
