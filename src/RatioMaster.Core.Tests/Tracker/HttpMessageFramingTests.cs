@@ -28,6 +28,10 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.False(HttpMessageFraming.IsComplete(Bytes(head + "3\r\nabc\r\n0\r\n")));
             Assert.True(HttpMessageFraming.IsComplete(Bytes(head + "3\r\nabc\r\n0\r\n\r\n")));
             Assert.True(HttpMessageFraming.IsComplete(Bytes(head + "3;ext=1\r\nabc\r\n0\r\nX-Trailer: 1\r\n\r\n")));
+
+            // Sizes no body can have; adding to them must not come out negative.
+            Assert.False(HttpMessageFraming.IsComplete(Bytes(head + "7fffffff\r\nabc")));
+            Assert.False(HttpMessageFraming.IsComplete(Bytes(head + "7fffffffffffffff\r\nabc\r\n0\r\n\r\n")));
         }
 
         [Fact]

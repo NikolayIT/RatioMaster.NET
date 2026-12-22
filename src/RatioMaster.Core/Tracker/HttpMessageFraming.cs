@@ -125,11 +125,13 @@ namespace RatioMaster.Core.Tracker
                     return rest.StartsWith("\r\n"u8) || rest.IndexOf("\r\n\r\n"u8) >= 0;
                 }
 
-                position += (int)Math.Min(chunkSize, int.MaxValue) + 2;
-                if (position > body.Length)
+                // With the line break after it.
+                if (chunkSize > body.Length - position - 2)
                 {
                     return false;
                 }
+
+                position += (int)chunkSize + 2;
             }
         }
 
