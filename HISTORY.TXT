@@ -102,6 +102,7 @@
 - RM: A tracker address with a "#" and something after it works. All that an announce has to say was added behind it, where it is not sent
 - RM: A tracker that answers "denied" or "deleted" as a plain text is not taken for one that accepted the announce. The first two letters of these words are an answer too, one without anything in it
 - RM: What a tracker writes in another script than the Latin one is readable. A message in Cyrillic, for example, was shown as a row of accented letters
+- Global: A list of torrents that could not be saved is reported and saved again a minute later instead of being lost with the next start
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

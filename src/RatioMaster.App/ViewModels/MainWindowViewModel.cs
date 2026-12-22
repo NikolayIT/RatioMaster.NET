@@ -40,6 +40,9 @@ namespace RatioMaster.App.ViewModels
     /// <summary>The main window: the torrent list, all commands, the 1 Hz refresh and the status bar.</summary>
     public sealed partial class MainWindowViewModel : ViewModelBase
     {
+        /// <summary>How long a session that could not be saved waits for the next try, which can hold up the window for a second.</summary>
+        private const int SaveRetrySeconds = 60;
+
         private readonly TorrentSessionFactory factory;
         private readonly ISettingsStore settingsStore;
         private readonly IDialogService dialogs;
@@ -75,6 +78,8 @@ namespace RatioMaster.App.ViewModels
         /// thousand torrents completing, or stopping together, would otherwise each write the whole session.
         /// </summary>
         private bool sessionSaveDue;
+        private bool sessionSaveFailed;
+        private int secondsSinceSessionSave;
 
         /// <summary>The torrents the filter and the search let through when the list was last filtered.</summary>
         private HashSet<TorrentItemViewModel> listed = [];
@@ -428,7 +433,8 @@ namespace RatioMaster.App.ViewModels
                 this.WriteTimesAgain();
             }
 
-            if (this.sessionSaveDue)
+            this.secondsSinceSessionSave++;
+            if (this.sessionSaveDue && (!this.sessionSaveFailed || this.secondsSinceSessionSave >= SaveRetrySeconds))
             {
                 this.SaveLastSession();
             }
@@ -1143,13 +1149,20 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.sessionSaveDue = false;
+            this.secondsSinceSessionSave = 0;
             try
             {
                 this.settingsStore.SaveLastSession(new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry()), .. this.outOfReach] });
+                this.sessionSaveFailed = false;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Autosave is best effort.
+                this.sessionSaveDue = true;
+                if (!this.sessionSaveFailed)
+                {
+                    this.sessionSaveFailed = true;
+                    this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
+                }
             }
         }
 

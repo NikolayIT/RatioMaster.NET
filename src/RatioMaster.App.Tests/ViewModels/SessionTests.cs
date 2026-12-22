@@ -116,6 +116,31 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Empty(app.Notifications.Information);
         });
 
+        /// <summary>A virus scanner or a full disk; the torrents would be gone with the next start.</summary>
+        [Fact]
+        public Task AnAutosaveThatFailsIsReportedOnceAndTriedAgain() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            await app.AddAsync("one.iso");
+            var inTheWay = Directory.CreateDirectory(app.LastSessionFile + ".tmp");
+
+            await app.AddAsync("two.iso");
+            await app.AddAsync("three.iso");
+            app.ViewModel.Tick();
+            Assert.StartsWith("Could not save: ", Assert.Single(app.Notifications.Warnings), StringComparison.Ordinal);
+
+            inTheWay.Delete();
+            for (var second = 0; second < 58; second++)
+            {
+                app.ViewModel.Tick();
+            }
+
+            Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
+            app.ViewModel.Tick();
+            Assert.Equal(3, SessionFile.Load(app.LastSessionFile).Torrents.Count);
+            Assert.Single(app.Notifications.Warnings);
+        });
+
         [Fact]
         public Task CancellingStopAllAndSaveStopsNothing() => UiThread.Run(async () =>
         {
