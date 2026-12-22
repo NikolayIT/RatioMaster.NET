@@ -80,6 +80,13 @@ namespace RatioMaster.Core.Sessions
         private int? leechers;
 
         /// <summary>
+        /// Whether the tracker counts this torrent among the leechers it reports, as trackers do while it downloads. The
+        /// last announce it accepted says what it has the torrent down as (<see cref="knownAsLeecher"/>).
+        /// </summary>
+        private bool leechersIncludeUs;
+        private bool knownAsLeecher;
+
+        /// <summary>
         /// Whether the tracker accepted the started and the completed announce. Until it has, the next update carries
         /// the event again, as libtorrent does (start_sent, complete_sent): one that got no answer, or was refused, is
         /// otherwise lost, and with it the tracker's record that the torrent was started or completed.
@@ -174,11 +181,13 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Gets a value indicating whether the tracker's last swarm figures said nobody is downloading and the settings ask to
-        /// stop uploading then. Read under <see cref="gate"/>. This gates the upload counter itself, so no
+        /// Gets a value indicating whether the tracker's last swarm figures said nobody else is downloading and the settings
+        /// ask to stop uploading then. Read under <see cref="gate"/>. This gates the upload counter itself, so no
         /// other rule (a random speed on the next update, a live edit of the speed) can upload past it.
         /// </summary>
-        private bool UploadPaused => this.settings.StopUploadWhenNoLeechers && this.leechers == 0;
+        private bool UploadPaused => this.settings.StopUploadWhenNoLeechers
+            && this.leechers is { } reported
+            && reported <= (this.leechersIncludeUs ? 1 : 0);
 
         /// <summary>
         /// Gets a value indicating whether the counters grow each second: from the tracker's first answer until the session
@@ -237,12 +246,15 @@ namespace RatioMaster.Core.Sessions
             await loop.ConfigureAwait(false);
         }
 
-        /// <summary>Requests an immediate announce on the next tick (the old Manual Update button).</summary>
+        /// <summary>
+        /// Requests an immediate announce on the next tick (the old Manual Update button). Nothing to do while one is on
+        /// its way: a second one right after it is what trackers refuse as too early.
+        /// </summary>
         public void RequestUpdate()
         {
             lock (this.gate)
             {
-                this.forceUpdate = true;
+                this.forceUpdate = this.state is not (TorrentSessionState.Starting or TorrentSessionState.Updating);
             }
         }
 
@@ -287,6 +299,8 @@ namespace RatioMaster.Core.Sessions
                 this.forceUpdate = false;
                 this.seeders = null;
                 this.leechers = null;
+                this.leechersIncludeUs = false;
+                this.knownAsLeecher = false;
                 this.stopReason = null;
                 this.currentUploadRate = this.settings.UploadRateBytes;
                 this.currentDownloadRate = this.settings.DownloadRateBytes;
@@ -595,9 +609,11 @@ namespace RatioMaster.Core.Sessions
                 keyRolled = this.RefreshKeyIfDue();
 
                 this.uploaded = AnnounceMath.RoundDown(this.uploaded, AnnounceMath.UploadedDenominator);
-                this.downloaded = AnnounceMath.RoundDown(this.downloaded, AnnounceMath.DownloadedDenominator);
+
+                // A complete torrent has downloaded all of it, to the last byte.
                 if (this.left > 0)
                 {
+                    this.downloaded = AnnounceMath.RoundDown(this.downloaded, AnnounceMath.DownloadedDenominator);
                     this.left = this.totalSize - this.downloaded;
                 }
 
@@ -644,7 +660,7 @@ namespace RatioMaster.Core.Sessions
                 var outcome = await this.tracker.AnnounceAsync(
                     this.profile, this.descriptor.TrackerUrl, values, sending, this.settings.Proxy, this.settings.IgnoreCertificateErrors, cancellationToken).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
-                this.ApplyAnnounceResponse(outcome.Response);
+                this.ApplyAnnounceResponse(outcome.Response, values);
                 if (!outcome.Response.HasFailure)
                 {
                     this.MarkSent(sending);
@@ -704,7 +720,7 @@ namespace RatioMaster.Core.Sessions
             this.Log(LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogWillRetry, RetryDelaySeconds));
         }
 
-        private void ApplyAnnounceResponse(AnnounceResponse response)
+        private void ApplyAnnounceResponse(AnnounceResponse response, AnnounceValues announced)
         {
             if (response.HasFailure)
             {
@@ -727,16 +743,30 @@ namespace RatioMaster.Core.Sessions
             if (response.Interval is { } interval)
             {
                 var clamped = ClampInterval(interval);
-                if (clamped != this.currentInterval)
+                bool changed;
+                lock (this.gate)
                 {
+                    changed = clamped != this.currentInterval;
                     this.currentInterval = clamped;
+                }
+
+                if (changed)
+                {
                     this.Adjusted?.Invoke(this, new EngineAdjustment { IntervalSeconds = clamped, Reason = "Tracker set the announce interval." });
                 }
             }
 
+            lock (this.gate)
+            {
+                this.knownAsLeecher = announced.Left > 0;
+            }
+
             if (response.Complete is { } complete && response.Incomplete is { } incomplete)
             {
-                this.UpdateSwarmStats(complete, incomplete);
+                // Some trackers count before they add a torrent that has just started. They give themselves away by
+                // listing as many other peers as they count.
+                var others = response.Peers.Count(peer => peer.Port.ToString(CultureInfo.InvariantCulture) != announced.Port);
+                this.UpdateSwarmStats(complete, incomplete, announced.Left > 0 && others < (long)complete + incomplete);
             }
 
             this.haveInitialPeers = true;
@@ -762,7 +792,7 @@ namespace RatioMaster.Core.Sessions
                 if (outcome.Response is { HasFailure: false } scrape && scrape is { Complete: { } complete, Incomplete: { } incomplete })
                 {
                     this.Log(LogLevel.Info, $"scrape: complete={complete} incomplete={incomplete} downloaded={scrape.Downloaded}");
-                    this.UpdateSwarmStats(complete, incomplete);
+                    this.UpdateSwarmStats(complete, incomplete, this.knownAsLeecher);
                 }
             }
             catch (Exception ex) when (ex is TrackerException or IOException or ProxyException)
@@ -771,7 +801,7 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private void UpdateSwarmStats(int complete, int incomplete)
+        private void UpdateSwarmStats(int complete, int incomplete, bool includesUs)
         {
             bool pausedBefore, pausedNow;
             lock (this.gate)
@@ -779,6 +809,7 @@ namespace RatioMaster.Core.Sessions
                 pausedBefore = this.UploadPaused;
                 this.seeders = complete;
                 this.leechers = incomplete;
+                this.leechersIncludeUs = includesUs;
                 pausedNow = this.UploadPaused;
             }
 
@@ -789,7 +820,7 @@ namespace RatioMaster.Core.Sessions
         {
             if (pausedNow && !pausedBefore)
             {
-                this.Log(LogLevel.Info, Strings.LogUploadPausedNoLeechers);
+                this.Log(LogLevel.Info, this.leechers > 0 ? Strings.LogUploadPausedOnlyLeecher : Strings.LogUploadPausedNoLeechers);
             }
             else if (!pausedNow && pausedBefore)
             {

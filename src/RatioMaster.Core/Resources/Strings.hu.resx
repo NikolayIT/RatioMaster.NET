@@ -84,6 +84,9 @@
   <data name="LogUploadPausedNoLeechers" xml:space="preserve">
     <value>A tracker nem jelent leechert; a feltöltés szünetel, amíg nem jelent legalább egyet.</value>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Feltöltés folytatva: {0}.</value>
   </data>

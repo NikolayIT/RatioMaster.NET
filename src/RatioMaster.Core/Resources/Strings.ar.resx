@@ -85,6 +85,9 @@
   <data name="LogUploadPausedNoLeechers" xml:space="preserve">
     <value>لا يُبلغ المتتبع عن أي مُنزِّلين؛ تم إيقاف الرفع مؤقتًا إلى أن يُبلغ عن وجودهم.</value>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>تم استئناف الرفع: {0}.</value>
   </data>

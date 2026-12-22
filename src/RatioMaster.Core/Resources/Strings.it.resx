@@ -84,6 +84,9 @@
   <data name="LogUploadPausedNoLeechers" xml:space="preserve">
     <value>Il tracker non segnala alcun leecher; upload sospeso finché non ne segnala qualcuno.</value>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Upload ripreso: {0}.</value>
   </data>

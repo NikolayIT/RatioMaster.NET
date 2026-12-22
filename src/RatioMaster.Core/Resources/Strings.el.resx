@@ -84,6 +84,9 @@
   <data name="LogUploadPausedNoLeechers" xml:space="preserve">
     <value>Ο ιχνηλάτης δεν αναφέρει λήπτες. Η αποστολή τέθηκε σε παύση μέχρι να αναφέρει κάποιους.</value>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Η αποστολή συνεχίστηκε: {0}.</value>
   </data>

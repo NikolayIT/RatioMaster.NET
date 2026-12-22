@@ -84,6 +84,9 @@
   <data name="LogUploadPausedNoLeechers" xml:space="preserve">
     <value>追蹤器顯示沒有下載者；上傳已暫停，直到追蹤器顯示有下載者為止。</value>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>上傳已恢復：{0}。</value>
   </data>

@@ -294,6 +294,21 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(32_768, session.Snapshot.Uploaded); // the stored counter is floored too, as in 0.43
         }
 
+        /// <summary>Left is 0, so the bytes over a multiple of 16 have been downloaded as well.</summary>
+        [Fact]
+        public async Task ACompleteDownloadIsAnnouncedToTheLastByte()
+        {
+            var (session, tracker) = this.Create(QuietSettings() with { DownloadRateBytes = 200_000 }, totalLength: 100_003);
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 1);
+
+            var completed = tracker.Announces.Last();
+            Assert.Equal(TrackerEvent.Completed, completed.Event);
+            Assert.Equal(100_003, completed.Values.Downloaded);
+            Assert.Equal(0, completed.Values.Left);
+        }
+
         [Theory]
         [InlineData(120, 120)]
         [InlineData(10, 60)]
@@ -332,6 +347,76 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(4 * 30 * KiB, session.Snapshot.Downloaded); // the download is not affected
             Assert.Contains(logs, l => l.Text.Contains("upload paused", StringComparison.Ordinal));
             Assert.Equal(60 * KiB, session.Settings.UploadRateBytes); // the user's speed is not overwritten
+        }
+
+        /// <summary>
+        /// A tracker counts a torrent that downloads among the leechers. Alone with the seeders it was told "1 leecher",
+        /// itself, and uploaded to nobody, which is what the option is there to prevent.
+        /// </summary>
+        [Fact]
+        public async Task TheTorrentItselfIsNoLeecherToUploadTo()
+        {
+            var logs = new List<LogEntry>();
+            var (session, tracker) = this.Create(totalLength: 1_000_000_000, configureTracker: t => t.Incomplete = 1);
+            session.LogEmitted += (_, e) => logs.Add(e);
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 3);
+
+            Assert.Equal(1, session.Snapshot.Leechers); // shown as the tracker reports it
+            Assert.Equal(0, session.Snapshot.Uploaded);
+            Assert.Contains(logs, l => l.Text.StartsWith("The only leecher the tracker reports is this torrent", StringComparison.Ordinal));
+
+            tracker.Incomplete = 2;
+            session.RequestUpdate();
+            await this.TickAsync(session, 3);
+            Assert.Equal(2 * 60 * KiB, session.Snapshot.Uploaded);
+        }
+
+        [Fact]
+        public async Task TheOneLeecherASeedIsToldAboutIsSomebodyElse()
+        {
+            var (session, _) = this.Create(QuietSettings() with { FinishedPercent = 100 }, configureTracker: t => t.Incomplete = 1);
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(60 * KiB, session.Snapshot.Uploaded);
+        }
+
+        /// <summary>
+        /// Some trackers (NexusPHP) read the counts before they add a torrent that has just started. The peers they list
+        /// are all others, as many as they count, so the one leecher among them is not this torrent.
+        /// </summary>
+        [Fact]
+        public async Task ATrackerThatHasNotCountedTheTorrentYetDoesNotPauseIt()
+        {
+            var (session, _) = this.Create(totalLength: 1_000_000_000, configureTracker: t =>
+            {
+                t.Complete = 3;
+                t.Incomplete = 1;
+                t.PeerCount = 4;
+            });
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(60 * KiB, session.Snapshot.Uploaded);
+        }
+
+        /// <summary>The scrape comes after the announce, so its count has the torrent in it.</summary>
+        [Fact]
+        public async Task TheScrapeCountsTheTorrentItselfToo()
+        {
+            var (session, _) = this.Create(totalLength: 1_000_000_000, configureTracker: t =>
+            {
+                t.ScrapeComplete = 10;
+                t.ScrapeIncomplete = 1;
+            });
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(0, session.Snapshot.Uploaded);
         }
 
         [Fact]
@@ -438,6 +523,27 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
             Assert.Equal(2, tracker.ScrapeCount);
             Assert.Equal(TorrentSessionState.Downloading, session.State);
+        }
+
+        /// <summary>Update now while an announce is on its way sent a second one right after it.</summary>
+        [Fact]
+        public async Task AnUpdateRequestedWhileOneIsOnItsWayIsThatOne()
+        {
+            TorrentSession? running = null;
+            var (session, tracker) = this.Create(configureTracker: t => t.BeforeAnswer = (_, _) =>
+            {
+                running!.RequestUpdate();
+                return Task.CompletedTask;
+            });
+            running = session;
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 2);
+            Assert.Equal([TrackerEvent.Started], tracker.Announces.Select(a => a.Event));
+
+            session.RequestUpdate();
+            await this.TickAsync(session, 3);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
         }
 
         [Fact]

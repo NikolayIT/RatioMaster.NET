@@ -106,6 +106,10 @@
     <value>The tracker reports no leechers; upload paused until it reports some.</value>
     <comment>Log line.</comment>
   </data>
+  <data name="LogUploadPausedOnlyLeecher" xml:space="preserve">
+    <value>The only leecher the tracker reports is this torrent; upload paused until it reports others.</value>
+    <comment>Log line. A tracker counts the torrent itself among the leechers while it downloads, so a count of 1 means there is nobody to upload to.</comment>
+  </data>
   <data name="LogUploadResumed" xml:space="preserve">
     <value>Upload resumed: {0}.</value>
     <comment>Log line. {0} = one of the ResumeReason texts.</comment>
