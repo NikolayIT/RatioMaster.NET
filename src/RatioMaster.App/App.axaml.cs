@@ -3,12 +3,14 @@ namespace RatioMaster.App
     using System;
     using System.Collections.Generic;
     using System.Globalization;
+    using System.Linq;
     using System.Threading.Tasks;
 
     using Avalonia;
     using Avalonia.Controls;
     using Avalonia.Controls.ApplicationLifetimes;
     using Avalonia.Markup.Xaml;
+    using Avalonia.Platform.Storage;
     using Avalonia.Threading;
     using Microsoft.Extensions.DependencyInjection;
     using RatioMaster.App.Resources;
@@ -31,14 +33,25 @@ namespace RatioMaster.App
         /// </summary>
         private const int MaxRecentErrors = 50;
 
+        /// <summary>The files that wait for the window to be free for the dialog that adds them.</summary>
+        private readonly List<string> filesToOpen = [];
+
         /// <summary>When the last unexpected errors happened, in milliseconds.</summary>
         private readonly Queue<long> recentErrors = new();
 
         private ServiceProvider? services;
         private MainWindowViewModel? mainViewModel;
+        private DispatcherTimer? requestTimer;
         private string? lastError;
         private long lastErrorTime;
+        private bool takingRequests;
         private bool shuttingDown;
+
+        /// <summary>Gets what other starts of the program leave their requests with.</summary>
+        internal SingleInstance? Instance { get; init; }
+
+        /// <summary>Gets the files given on the command line.</summary>
+        internal IReadOnlyList<string> Files { get; init; } = [];
 
         public override void Initialize()
         {
@@ -82,12 +95,18 @@ namespace RatioMaster.App
                 viewModel.RestoreRequested += (_, _) => this.Restore(window);
                 desktop.ShutdownRequested += this.OnShutdownRequested;
 
-                // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back.
+                // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back, and files come
+                // this way instead of on the command line.
                 if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
                 {
                     activatable.Activated += (_, e) =>
                     {
-                        if (e.Kind == ActivationKind.Reopen)
+                        if (e is FileActivatedEventArgs opened)
+                        {
+                            this.filesToOpen.AddRange(opened.Files.Select(file => file.TryGetLocalPath()).OfType<string>());
+                            this.Restore(window);
+                        }
+                        else if (e.Kind == ActivationKind.Reopen)
                         {
                             this.Restore(window);
                         }
@@ -95,8 +114,8 @@ namespace RatioMaster.App
                 }
 
                 // Minimized means to the tray when that is where the window goes when it is minimized; there it is not even
-                // shown.
-                var startMinimized = viewModel.Settings.StartMinimized;
+                // shown. Files to open need it on the screen, though.
+                var startMinimized = viewModel.Settings.StartMinimized && this.Files.Count == 0;
                 if (!startMinimized || !viewModel.Settings.MinimizeToTray)
                 {
                     desktop.MainWindow = window;
@@ -106,9 +125,17 @@ namespace RatioMaster.App
                     }
                 }
 
-                // An error in it is reported like any other.
+                // The torrents of the last session are in the list when this returns, so that a file opened next is found
+                // there when it was already added. An error in the rest of it is reported like any other.
                 var initialized = viewModel.InitializeAsync();
                 Dispatcher.UIThread.Post(async () => await initialized);
+
+                this.filesToOpen.AddRange(this.Files);
+                this.requestTimer = new DispatcherTimer(
+                    TimeSpan.FromMilliseconds(500),
+                    DispatcherPriority.Background,
+                    async (_, _) => await this.ServeRequestsAsync(window, viewModel));
+                this.requestTimer.Start();
             }
 
             base.OnFrameworkInitializationCompleted();
@@ -184,6 +211,41 @@ namespace RatioMaster.App
             if (!this.shuttingDown)
             {
                 window.RestoreFromTray();
+            }
+        }
+
+        /// <summary>Brings up the window when the program is started again, and opens the files it was started with.</summary>
+        private async Task ServeRequestsAsync(MainWindow window, MainWindowViewModel viewModel)
+        {
+            // A program that is quitting takes no more requests: the other start waits for it to end and then goes on itself.
+            if (this.shuttingDown || this.takingRequests)
+            {
+                return;
+            }
+
+            if (this.Instance is { } instance)
+            {
+                this.takingRequests = true;
+                try
+                {
+                    // Not on this thread: the folder may be on a network drive, and that may not answer.
+                    if (await Task.Run(instance.TakeRequests) is { } files)
+                    {
+                        this.Restore(window);
+                        this.filesToOpen.AddRange(files);
+                    }
+                }
+                finally
+                {
+                    this.takingRequests = false;
+                }
+            }
+
+            if (this.filesToOpen.Count > 0 && this.services?.GetRequiredService<IDialogService>().CanInterrupt == true)
+            {
+                var paths = this.filesToOpen.ToArray();
+                this.filesToOpen.Clear();
+                await viewModel.OpenFilesAsync(paths);
             }
         }
 

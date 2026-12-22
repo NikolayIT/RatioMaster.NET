@@ -48,7 +48,8 @@ paru -S ratiomaster.net-bin
   `https` trackers.
 - Keeps a per-torrent log and a record of every tracker exchange.
 - Saves and loads sessions, and restores the last one on startup. Session files written by 0.43 still load.
-- Opens `.torrent` and `.session` files, and folders of torrents, that are dropped on its window.
+- Opens `.torrent` and `.session` files, and folders of torrents, that are dropped on its window or given on the
+  command line ("Open with" in a file manager). Starting it again brings up the window that is already running.
 - Speaks 38 languages. It starts in the display language of the system; Settings > General > Language
   picks another one.
 
@@ -134,6 +135,7 @@ on, a version check against ratiomaster.net that reports only the version, opera
 processor count.
 
 The environment variable `RATIOMASTER_CONFIG_DIR` names another folder, for example one on a USB stick.
+Only one RatioMaster.NET runs on a folder, so a folder of its own is also how to run a second one.
 
 Unexpected errors are written to `errors.log` in that folder. Please attach it when you report a problem.
 

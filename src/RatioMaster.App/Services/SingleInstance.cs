@@ -1,0 +1,164 @@
+namespace RatioMaster.App.Services
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.IO;
+    using System.Linq;
+    using System.Runtime.InteropServices;
+    using System.Runtime.Versioning;
+    using System.Threading;
+
+    /// <summary>
+    /// Lets one program run on a configuration folder, as two would write over each other's settings and session. Starting
+    /// it again, which is how many people look for a window that is in the tray, brings up the window of the one that runs
+    /// and hands it the files to open.
+    /// </summary>
+    internal sealed class SingleInstance : IDisposable
+    {
+        private const string RequestExtension = ".request";
+
+        private readonly string directory;
+        private readonly string name;
+        private FileStream? held;
+
+        private SingleInstance(string directory)
+        {
+            this.directory = directory;
+
+            // A folder can be shared by computers, and by the desktops of a Windows server: nobody would see a window that
+            // comes up on another one.
+            this.name = "instance-" + string.Concat(Environment.MachineName.Split(Path.GetInvalidFileNameChars()))
+                + (OperatingSystem.IsWindows() ? "-" + Process.GetCurrentProcess().SessionId : string.Empty);
+        }
+
+        /// <summary>
+        /// Gets the instance that may run, or null when another one runs and has taken over <paramref name="files"/>. One that
+        /// is just quitting is waited for. When the other one does not react within <paramref name="patience"/>, or the folder
+        /// cannot be written to, this one runs as well.
+        /// </summary>
+        public static SingleInstance? Start(string directory, IReadOnlyList<string> files, TimeSpan patience)
+        {
+            var instance = new SingleInstance(directory);
+            string request;
+            try
+            {
+                Directory.CreateDirectory(directory);
+                if (instance.TryHold())
+                {
+                    instance.ForgetRequests(olderThan: patience);
+                    return instance;
+                }
+
+                if (OperatingSystem.IsWindows())
+                {
+                    LetOthersComeToFront();
+                }
+
+                request = Path.Combine(directory, instance.name + "-" + Guid.NewGuid().ToString("N") + RequestExtension);
+                File.WriteAllLines(request + ".tmp", files);
+                File.Move(request + ".tmp", request);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return instance;
+            }
+
+            for (var waited = Stopwatch.StartNew(); waited.Elapsed < patience; Thread.Sleep(50))
+            {
+                if (!File.Exists(request))
+                {
+                    return null;
+                }
+
+                if (instance.TryHold())
+                {
+                    break;
+                }
+            }
+
+            TryDelete(request);
+            return instance;
+        }
+
+        /// <summary>
+        /// Gets the files another start of the program wants opened, none when it was started without any, or null when there
+        /// was no other start.
+        /// </summary>
+        public IReadOnlyList<string>? TakeRequests()
+        {
+            List<string>? files = null;
+            try
+            {
+                foreach (var request in this.Requests())
+                {
+                    files ??= [];
+                    files.AddRange(File.ReadAllLines(request).Where(line => line.Length > 0));
+                    File.Delete(request);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // It is still there the next time.
+            }
+
+            return files;
+        }
+
+        public void Dispose()
+        {
+            this.held?.Dispose();
+            this.held = null;
+        }
+
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The next start clears it.
+            }
+        }
+
+        /// <summary>Windows lets only the program the user just used bring a window to the front, unless it passes that on.</summary>
+        [SupportedOSPlatform("windows")]
+        private static void LetOthersComeToFront() => _ = AllowSetForegroundWindow(-1);
+
+        [DllImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool AllowSetForegroundWindow(int processId);
+
+        /// <summary>Gets the requests there are; the length of the id keeps out those of a computer whose name begins alike.</summary>
+        private string[] Requests() => Directory.GetFiles(this.directory, this.name + "-" + new string('?', 32) + RequestExtension);
+
+        /// <summary>Clears the requests that nobody waits for any more, left by a program that hung and never got to them.</summary>
+        private void ForgetRequests(TimeSpan olderThan)
+        {
+            foreach (var request in this.Requests().Where(r => DateTime.UtcNow - File.GetLastWriteTimeUtc(r) > olderThan))
+            {
+                TryDelete(request);
+            }
+        }
+
+        private bool TryHold()
+        {
+            try
+            {
+                // Elsewhere the file stays: deleting it could take the lock from a program that has just got it.
+                var options = OperatingSystem.IsWindows() ? FileOptions.DeleteOnClose : FileOptions.None;
+                this.held = new FileStream(Path.Combine(this.directory, this.name + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, options);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Windows says "access denied" for a file that is just being deleted. In a folder that cannot be written to,
+                // the request fails next, and the program runs without this.
+                return false;
+            }
+        }
+    }
+}
