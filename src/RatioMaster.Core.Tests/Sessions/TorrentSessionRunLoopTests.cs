@@ -317,6 +317,33 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
         }
 
+        /// <summary>What a torrent has is saved as soon as it is told to stop, and must be what the tracker gets to hear then.</summary>
+        [Fact]
+        public async Task ASecondThatIsNotCountedYetWhenTheTorrentIsStoppedIsLeftOut()
+        {
+            using var ticked = new ManualResetEventSlim();
+            using var stopped = new ManualResetEventSlim();
+            var session = await this.StartAsync(Settings());
+            await this.PassAsync(session, 3);
+            this.time.OnNextReading(() =>
+            {
+                ticked.Set();
+                stopped.Wait(TimeSpan.FromMinutes(1), Ct);
+            });
+
+            var passing = Task.Run(() => this.time.Advance(TimeSpan.FromSeconds(1)), Ct);
+            Assert.True(ticked.Wait(TimeSpan.FromMinutes(1), Ct));
+            var stopping = session.StopAsync();
+            var saved = session.Snapshot;
+            stopped.Set();
+            await passing;
+            await stopping;
+
+            Assert.Equal(3 * Up, saved.Uploaded);
+            Assert.Equal((saved.Uploaded, saved.Downloaded, saved.TotalRunningTime), (session.Snapshot.Uploaded, session.Snapshot.Downloaded, session.Snapshot.TotalRunningTime));
+            Assert.Equal(saved.Uploaded, this.tracker.Announces.Single(a => a.Event == TrackerEvent.Stopped).Values.Uploaded);
+        }
+
         [Fact]
         public async Task AStoppedAnnounceWithoutAnAnswerIsGivenUp()
         {

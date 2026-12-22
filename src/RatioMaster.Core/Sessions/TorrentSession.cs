@@ -584,13 +584,13 @@ namespace RatioMaster.Core.Sessions
 
         /// <summary>
         /// Counts seconds, also those in which the tracker is waited for. Returns the reason to stop when one of them meets
-        /// the stop condition, and does not count any further then.
+        /// the stop condition, and does not count any further then, nor once the user has stopped the torrent.
         /// </summary>
         private string? Count(int seconds)
         {
             lock (this.gate)
             {
-                for (var second = 0; second < seconds && this.IsUnderWay; second++)
+                for (var second = 0; second < seconds && this.IsUnderWay && this.loopCts is not { IsCancellationRequested: true }; second++)
                 {
                     this.totalRunningSeconds++;
 

@@ -5,16 +5,26 @@ namespace RatioMaster.Core.Tests.Fakes
     {
         private readonly Lock gate = new();
         private readonly List<FakeTimer> timers = [];
+        private Action? onNextReading;
         private long now;
 
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
+        private long Now
+        {
+            get
+            {
+                lock (this.gate)
+                {
+                    return this.now;
+                }
+            }
+        }
+
         public override long GetTimestamp()
         {
-            lock (this.gate)
-            {
-                return this.now;
-            }
+            Interlocked.Exchange(ref this.onNextReading, null)?.Invoke();
+            return this.Now;
         }
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -23,6 +33,9 @@ namespace RatioMaster.Core.Tests.Fakes
             timer.Change(dueTime, period);
             return timer;
         }
+
+        /// <summary>Does something when somebody looks at the clock the next time, who then waits for it.</summary>
+        public void OnNextReading(Action action) => this.onNextReading = action;
 
         /// <summary>Moves the clock on without a timer going off: they are held up, or the computer sleeps.</summary>
         public void Skip(TimeSpan by)
@@ -36,7 +49,7 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Moves the clock on, and sets off the timers that are due on the way, each at its time.</summary>
         public void Advance(TimeSpan by)
         {
-            var end = this.GetTimestamp() + by.Ticks;
+            var end = this.Now + by.Ticks;
             while (this.NextDue(end) is { } timer)
             {
                 timer.GoOff();
