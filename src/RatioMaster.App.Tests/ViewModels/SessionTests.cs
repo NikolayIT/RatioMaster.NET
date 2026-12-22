@@ -122,8 +122,9 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Single(next.Torrents);
         });
 
+        /// <summary>They can be two files; which drives tell them apart is not known while they are not there.</summary>
         [Fact]
-        public Task OnlyLinuxTellsPathsApartByTheirCase() => UiThread.Run(async () =>
+        public Task ATorrentOutOfReachIsKeptWhenOneWithAnotherSpellingIsAdded() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
             var path = Path.Combine(app.Folder, "drive", "Film.torrent");
@@ -136,7 +137,17 @@ namespace RatioMaster.App.Tests.ViewModels
             app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false });
             await app.ViewModel.AddTorrentsAsync([other], forceDialog: false);
 
-            Assert.Equal(OperatingSystem.IsLinux() ? [other, path] : [other], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TorrentPath));
+            Assert.Equal([other, path], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.TorrentPath));
+
+            // Where it is the same file after all, it does not come back twice.
+            if (!File.Exists(path))
+            {
+                File.Copy(other, path);
+            }
+
+            var next = app.Restart();
+            await next.InitializeAsync();
+            Assert.Single(next.Torrents);
         });
 
         [Fact]

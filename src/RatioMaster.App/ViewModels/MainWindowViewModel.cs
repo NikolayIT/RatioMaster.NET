@@ -644,10 +644,9 @@ namespace RatioMaster.App.ViewModels
                 this.Torrents[i].Index = i + 1;
             }
 
-            // One of those out of reach was added by hand: it would come back a second time with the next start.
-            // On Linux, a.torrent and A.torrent are two files.
-            var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => string.Equals(t.Descriptor.FilePath, entry.TorrentPath, comparison)));
+            // One of those out of reach was added by hand: it would come back a second time with the next start. A path in other
+            // letters can be another file, on macOS as well, and one torrent too many does less harm than a lost one.
+            this.outOfReach.RemoveAll(entry => this.Torrents.Any(t => t.Descriptor.FilePath == entry.TorrentPath));
 
             this.OnPropertyChanged(nameof(this.HasTorrents));
             this.SaveSessionCommand.NotifyCanExecuteChanged();
