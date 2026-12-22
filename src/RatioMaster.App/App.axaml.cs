@@ -42,6 +42,7 @@ namespace RatioMaster.App
         private ServiceProvider? services;
         private MainWindowViewModel? mainViewModel;
         private DispatcherTimer? requestTimer;
+        private EndSignals? endSignals;
         private string? lastError;
         private long lastErrorTime;
         private bool takingRequests;
@@ -95,6 +96,10 @@ namespace RatioMaster.App
                 viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop);
                 viewModel.RestoreRequested += (_, _) => this.Restore(window);
                 desktop.ShutdownRequested += this.OnShutdownRequested;
+                if (!OperatingSystem.IsWindows())
+                {
+                    this.endSignals = new EndSignals(() => Dispatcher.UIThread.Post(async () => await this.ShutdownAsync(desktop)));
+                }
 
                 // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back, and files come
                 // this way instead of on the command line.
@@ -317,6 +322,7 @@ namespace RatioMaster.App
                 }
             }
 
+            this.endSignals?.Dispose();
             desktop.Shutdown();
         }
     }
