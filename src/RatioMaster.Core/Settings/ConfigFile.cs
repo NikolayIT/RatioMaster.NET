@@ -5,6 +5,9 @@ namespace RatioMaster.Core.Settings
     {
         private const int Attempts = 10;
 
+        /// <summary>How many copies are kept of one file.</summary>
+        private const int Copies = 10;
+
         /// <summary>
         /// Reads a file, waiting up to a second for a backup, a virus scanner or a synchronization client to let go of it.
         /// Giving up at once would start the program with the defaults, which are then saved over what the file holds.
@@ -52,12 +55,22 @@ namespace RatioMaster.Core.Settings
             }
         }
 
-        /// <summary>Keeps a copy of a file before something is written over it that does not have what is in it. Returns the copy's path.</summary>
+        /// <summary>
+        /// Keeps a copy of a file before something is written over it that does not have what is in it. Returns the copy's path.
+        /// An earlier copy with something else in it stays, as that is nowhere else either.
+        /// </summary>
         public static string SetAside(string path, string extension = ".broken")
         {
             var copy = path + extension;
+            for (var number = 2; number <= Copies && File.Exists(copy) && !HaveSameContent(path, copy); number++)
+            {
+                copy = path + extension + number;
+            }
+
             File.Copy(path, copy, overwrite: true);
             return copy;
         }
+
+        private static bool HaveSameContent(string path, string other) => File.ReadAllBytes(path).AsSpan().SequenceEqual(File.ReadAllBytes(other));
     }
 }

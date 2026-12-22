@@ -177,6 +177,27 @@ namespace RatioMaster.Core.Tests.Settings
         }
 
         [Fact]
+        public void ACopyWithSomethingElseInItIsNotReplaced()
+        {
+            var path = this.Write("settings.json", "one");
+            Assert.Equal(path + ".broken", ConfigFile.SetAside(path));
+            Assert.Equal(path + ".broken", ConfigFile.SetAside(path));
+
+            this.Write("settings.json", "two");
+            Assert.Equal(path + ".broken2", ConfigFile.SetAside(path));
+            Assert.Equal(["one", "two"], new[] { ".broken", ".broken2" }.Select(extension => File.ReadAllText(path + extension)));
+
+            for (var i = 3; i < 20; i++)
+            {
+                this.Write("settings.json", $"{i}");
+                ConfigFile.SetAside(path);
+            }
+
+            Assert.Equal(10, Directory.GetFiles(this.directory, "settings.json.broken*").Length);
+            Assert.Equal("19", File.ReadAllText(path + ".broken10"));
+        }
+
+        [Fact]
         public async Task AFileAnotherProgramReadsForAMomentIsWaitedFor()
         {
             var store = new SettingsStore(this.Write("settings.json", """{ "theme": "Dark" }"""));
