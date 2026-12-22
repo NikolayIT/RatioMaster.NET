@@ -315,7 +315,10 @@ namespace RatioMaster.Core.Sessions
         /// Applies user edits that are allowed while running (speeds, random ranges, the no-leecher pause,
         /// log, scrape, ignore-failure, listening).
         /// </summary>
-        public void UpdateLiveSettings(TorrentSettings settings)
+        /// <param name="settings">The settings as they are now.</param>
+        /// <param name="setsUpload">Whether the user has just given the upload speed, though it may be the one from before.</param>
+        /// <param name="setsDownload">The same for the download speed.</param>
+        public void UpdateLiveSettings(TorrentSettings settings, bool setsUpload = false, bool setsDownload = false)
         {
             ArgumentNullException.ThrowIfNull(settings);
             bool pausedBefore, pausedNow, running;
@@ -325,12 +328,13 @@ namespace RatioMaster.Core.Sessions
                 pausedBefore = this.UploadPaused;
 
                 // A speed drawn at the last update stays when it was something else that changed.
-                if (settings.UploadRateBytes != this.settings.UploadRateBytes || settings.NextUpdateRandomUpload != this.settings.NextUpdateRandomUpload)
+                if (setsUpload || settings.UploadRateBytes != this.settings.UploadRateBytes || settings.NextUpdateRandomUpload != this.settings.NextUpdateRandomUpload)
                 {
                     this.currentUploadRate = settings.UploadRateBytes;
                 }
 
-                if (!this.seedMode && (settings.DownloadRateBytes != this.settings.DownloadRateBytes || settings.NextUpdateRandomDownload != this.settings.NextUpdateRandomDownload))
+                if (!this.seedMode
+                    && (setsDownload || settings.DownloadRateBytes != this.settings.DownloadRateBytes || settings.NextUpdateRandomDownload != this.settings.NextUpdateRandomDownload))
                 {
                     this.currentDownloadRate = settings.DownloadRateBytes;
                 }

@@ -323,7 +323,7 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.settings = settings;
-            this.session?.UpdateLiveSettings(settings);
+            this.session?.UpdateLiveSettings(settings, setsUpload: uploadKb is not null, setsDownload: downloadKb is not null);
         }
 
         /// <summary>Stops the torrent without the UI thread, which waits for this while the system ends the program.</summary>

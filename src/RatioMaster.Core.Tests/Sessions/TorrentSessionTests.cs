@@ -1330,6 +1330,33 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal((7 * KiB, settings.DownloadRateBytes), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
         }
 
+        /// <summary>"Set upload speed for all" with the speed that is in the settings already.</summary>
+        [Fact]
+        public async Task ASpeedTheUserSetsReplacesTheDrawnOneAlsoWhenItIsTheOneFromBefore()
+        {
+            var settings = QuietSettings() with
+            {
+                NextUpdateRandomUpload = true,
+                NextUpdateUploadMinKb = 200,
+                NextUpdateUploadMaxKb = 200,
+                NextUpdateRandomDownload = true,
+                NextUpdateDownloadMinKb = 300,
+                NextUpdateDownloadMaxKb = 300,
+            };
+            var (session, _) = this.Create(settings);
+            await session.StartAsync(Ct);
+            session.RequestUpdate();
+            await this.TickAsync(session, 2);
+
+            session.UpdateLiveSettings(settings, setsUpload: true);
+            await this.TickAsync(session, 1);
+            Assert.Equal((settings.UploadRateBytes, 300 * KiB), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+
+            session.UpdateLiveSettings(settings, setsDownload: true);
+            await this.TickAsync(session, 1);
+            Assert.Equal((settings.UploadRateBytes, settings.DownloadRateBytes), (session.Snapshot.UploadRateBytes, session.Snapshot.DownloadRateBytes));
+        }
+
         [Fact]
         public async Task ChangingTheSettingsOfAStoppedTorrentSaysNothingAboutItsUpload()
         {

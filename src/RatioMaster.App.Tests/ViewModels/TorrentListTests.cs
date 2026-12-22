@@ -382,6 +382,31 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("9999", app.ViewModel.Settings.SkippedVersion);
         });
 
+        [Fact]
+        public Task ASpeedForAllReplacesTheOnesDrawnAtRandom() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            torrent.Settings.UploadKb = 60;
+            torrent.Settings.UploadRandomEnabled = false;
+            torrent.Settings.NextUpdateRandomUpload = true;
+            torrent.Settings.NextUpdateUploadMinKb = torrent.Settings.NextUpdateUploadMaxKb = 200;
+            torrent.Start();
+            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
+            torrent.UpdateNow();
+            await WaitForSpeedAsync(200);
+
+            app.Dialogs.Number = 60;
+            await app.ViewModel.SetUploadSpeedForAllCommand.ExecuteAsync(null);
+            await WaitForSpeedAsync(60);
+
+            Task WaitForSpeedAsync(int kb) => TestApp.WaitUntilAsync(() =>
+            {
+                torrent.Refresh();
+                return torrent.UploadRate == kb * 1024;
+            });
+        });
+
         private static async Task<IReadOnlyList<TorrentItemViewModel>> StartAsync(TestApp app, params string[] names)
         {
             var torrents = await app.AddAsync(names);
