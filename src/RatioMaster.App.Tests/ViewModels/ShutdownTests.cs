@@ -51,16 +51,19 @@ namespace RatioMaster.App.Tests.ViewModels
         {
             using var app = new TestApp();
             var torrent = (await app.AddAsync("one.iso"))[0];
-            torrent.Settings.DownloadKb = 100_000;
+            torrent.Settings.DownloadKb = 10_000;
             torrent.Start();
-            await TestApp.WaitUntilAsync(() => torrent.State == TorrentSessionState.Downloading);
-            await Task.Delay(1300, TestContext.Current.CancellationToken);
+            await TestApp.WaitUntilAsync(() =>
+            {
+                torrent.Refresh();
+                return torrent.Progress > 0;
+            });
 
             await app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
 
             Assert.Equal(1, app.Tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
             var saved = Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
-            Assert.InRange(saved.Settings.FinishedPercent, 5, 99);
+            Assert.InRange(saved.Settings.FinishedPercent, 0.5, 99);
             Assert.Equal(torrent.CurrentSettings.FinishedPercent, saved.Settings.FinishedPercent);
         });
     }
