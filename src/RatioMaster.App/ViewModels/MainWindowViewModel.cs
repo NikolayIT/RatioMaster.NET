@@ -124,6 +124,10 @@ namespace RatioMaster.App.ViewModels
         [ObservableProperty]
         private string statusSummary = string.Empty;
 
+        /// <summary>What a screen reader calls the list: how many torrents are in it, which the filter and the search have a say in.</summary>
+        [ObservableProperty]
+        private string listSummary = string.Empty;
+
         [ObservableProperty]
         private string aggregateSpeeds = string.Empty;
 
@@ -164,6 +168,7 @@ namespace RatioMaster.App.ViewModels
 
             this.timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => this.Tick());
             this.UpdateStatusSummary();
+            this.UpdateListSummary();
         }
 
         /// <summary>Raised when the application should quit.</summary>
@@ -475,6 +480,7 @@ namespace RatioMaster.App.ViewModels
             this.StatusSummary = string.Format(CultureInfo.CurrentCulture, Strings.StatusTorrents, this.Torrents.Count, running);
             this.TrayToolTip = this.BuildTrayToolTip(running, up, down);
             this.FollowStateChanges();
+            this.UpdateListSummary();
 
             if (++this.secondsSinceLocalIp >= LocalIpSeconds)
             {
@@ -602,6 +608,9 @@ namespace RatioMaster.App.ViewModels
             this.AggregateSpeeds = $"↑ {Formatting.Speed(0)}   ↓ {Formatting.Speed(0)}";
         }
 
+        private void UpdateListSummary() =>
+            this.ListSummary = string.Format(CultureInfo.CurrentCulture, Strings.StatusTorrents, this.listed.Count, this.listed.Count(t => t.IsRunning));
+
         private void OnTorrentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (this.deferredListChanges == 0)
@@ -640,6 +649,7 @@ namespace RatioMaster.App.ViewModels
         {
             this.TorrentsView.Refresh();
             this.listed = this.Torrents.Where(this.FilterTorrent).ToHashSet();
+            this.UpdateListSummary();
         }
 
         /// <summary>

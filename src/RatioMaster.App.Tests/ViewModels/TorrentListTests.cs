@@ -114,11 +114,16 @@ namespace RatioMaster.App.Tests.ViewModels
             var torrents = await StartAsync(app, "one.iso", "two.iso");
             app.ViewModel.Filter = TorrentFilter.Running;
             Assert.Equal(2, app.ViewModel.TorrentsView.Count);
+            Assert.Equal("Torrents: 2 (2 running)", app.ViewModel.ListSummary);
 
             await torrents[0].StopAsync();
             await TestApp.WaitUntilAsync(() => app.ViewModel.TorrentsView.Count == 1);
+            Assert.Equal("Torrents: 1 (1 running)", app.ViewModel.ListSummary);
             app.ViewModel.Filter = TorrentFilter.Stopped;
             Assert.Same(torrents[0], Assert.Single(app.ViewModel.TorrentsView.Cast<object>()));
+            Assert.Equal("Torrents: 1 (0 running)", app.ViewModel.ListSummary);
+            app.ViewModel.Tick();
+            Assert.Equal("Torrents: 2 (1 running)", app.ViewModel.StatusSummary);
 
             // An announce does not take a torrent off the list of those downloading.
             app.ViewModel.Filter = TorrentFilter.Downloading;

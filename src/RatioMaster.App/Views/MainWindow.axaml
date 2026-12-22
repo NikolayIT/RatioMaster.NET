@@ -213,7 +213,7 @@
                   x:CompileBindings="False"
                   ItemsSource="{Binding TorrentsView}"
                   SelectedItem="{Binding SelectedTorrent}"
-                  AutomationProperties.Name="{Binding StatusSummary}">
+                  AutomationProperties.Name="{Binding ListSummary}">
           <!-- The least widths have room for the usual values: where the window is too narrow for them, the list scrolls.
                Those of the states, the sizes, the speeds and the ratio depend on the language (see WidthOfValues). -->
           <DataGrid.Columns>
