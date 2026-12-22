@@ -51,7 +51,6 @@ namespace RatioMaster.App.ViewModels
         private readonly ILocalIpProvider localIp;
         private readonly UpdateChecker updateChecker;
         private readonly DispatcherTimer timer;
-        private readonly string lastSessionFile;
 
         /// <summary>
         /// The torrents of the last session that cannot be shown now but may be next time, because the drive their .torrent
@@ -79,9 +78,6 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>The torrents the filter and the search let through when the list was last filtered.</summary>
         private HashSet<TorrentItemViewModel> listed = [];
-
-        /// <summary>Set when the last session could not be read: the file is copied before it is written over.</summary>
-        private bool lastSessionUnread;
 
         private bool settingsSaveFailed;
         private bool stateChangeQueued;
@@ -144,7 +140,6 @@ namespace RatioMaster.App.ViewModels
             this.localIp = localIp;
             this.updateChecker = updateChecker;
             this.settings = settingsStore.Load();
-            this.lastSessionFile = Path.Combine(Path.GetDirectoryName(settingsStore.FilePath) ?? string.Empty, AppPaths.LastSessionFileName);
             factory.Ports.Load(this.settings.ClientPorts);
             factory.Ports.Changed += (_, _) => dispatcher.Post(this.SaveClientPorts);
 
@@ -200,12 +195,19 @@ namespace RatioMaster.App.ViewModels
             // Before anything that waits: until the torrents are back, quitting would save a session without them.
             if (this.settingsStore.LoadError is { } error)
             {
-                this.notifications.ShowWarning(Strings.CouldNotReadSettings, KeptAside(error, this.settingsStore.FilePath));
+                this.notifications.ShowWarning(Strings.CouldNotReadSettings, Describe(error));
             }
 
-            if (this.settings.RestoreLastSessionOnStartup && File.Exists(this.lastSessionFile))
+            if (this.settings.RestoreLastSessionOnStartup)
             {
-                this.RestoreSession(this.lastSessionFile, startImmediately: false, isLastSession: true);
+                if (this.settingsStore.LoadLastSession(out var problem) is { } session)
+                {
+                    this.RestoreSession(session, startImmediately: false, isLastSession: true);
+                }
+                else if (problem is not null)
+                {
+                    this.notifications.ShowWarning(Strings.CouldNotLoadSession, Describe(problem));
+                }
             }
 
             this.timer.Start();
@@ -315,7 +317,7 @@ namespace RatioMaster.App.ViewModels
 
                 if (choice is "load" or "start")
                 {
-                    this.RestoreSession(session, startImmediately: choice == "start", isLastSession: false);
+                    this.LoadSession(session, startImmediately: choice == "start");
                 }
             }
         }
@@ -443,8 +445,10 @@ namespace RatioMaster.App.ViewModels
 
         private static bool CanBeStarted(TorrentItemViewModel torrent) => !torrent.IsRunning && torrent.State != TorrentSessionState.Stopping;
 
-        private static string KeptAside(string error, string path) =>
-            string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, error, Path.GetFileName(path) + ".broken");
+        /// <summary>Says what is wrong with a file, and where the copy of it is when there is one.</summary>
+        private static string Describe(FileProblem problem) => problem.Copy is { } copy
+            ? string.Format(CultureInfo.CurrentCulture, Strings.UnreadableFileKept, problem.Message, Path.GetFileName(copy))
+            : problem.Message;
 
         /// <summary>
         /// Gets the torrent of a session entry: from the entry itself, or from its .torrent file for a session saved before
@@ -1008,8 +1012,24 @@ namespace RatioMaster.App.ViewModels
             if (path is not null)
             {
                 this.RememberSessionDirectory(path);
-                this.RestoreSession(path, startImmediately, isLastSession: false);
+                this.LoadSession(path, startImmediately);
             }
+        }
+
+        private void LoadSession(string path, bool startImmediately)
+        {
+            SessionDocument document;
+            try
+            {
+                document = SessionFile.Load(path);
+            }
+            catch (Exception ex)
+            {
+                this.notifications.ShowWarning(Strings.CouldNotLoadSession, ex.Message);
+                return;
+            }
+
+            this.RestoreSession(document, startImmediately, isLastSession: false);
         }
 
         [RelayCommand(CanExecute = nameof(HasTorrents))]
@@ -1055,21 +1075,8 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        private void RestoreSession(string path, bool startImmediately, bool isLastSession)
+        private void RestoreSession(SessionDocument document, bool startImmediately, bool isLastSession)
         {
-            SessionDocument document;
-            try
-            {
-                document = SessionFile.Load(path);
-            }
-            catch (Exception ex)
-            {
-                // Whatever is wrong with it, the last session must not be written over without a copy.
-                this.lastSessionUnread |= isLastSession;
-                this.notifications.ShowWarning(Strings.CouldNotLoadSession, isLastSession ? KeptAside(ex.Message, path) : ex.Message);
-                return;
-            }
-
             var inList = this.ListKeys();
             var loaded = new List<TorrentItemViewModel>();
             var skipped = 0;
@@ -1136,16 +1143,9 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.sessionSaveDue = false;
-            if (this.lastSessionUnread && ConfigFile.SetAside(this.lastSessionFile) is null)
-            {
-                // Better no autosave than one over the only copy of a session that could not be read.
-                return;
-            }
-
-            this.lastSessionUnread = false;
             try
             {
-                SessionFile.Save(this.lastSessionFile, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry()), .. this.outOfReach] });
+                this.settingsStore.SaveLastSession(new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry()), .. this.outOfReach] });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

@@ -52,22 +52,12 @@ namespace RatioMaster.Core.Settings
             }
         }
 
-        /// <summary>
-        /// Keeps a copy of a file that could not be read, before something is written over it: one wrong character in a file
-        /// edited by hand must not cost everything else in it. Returns the copy's path, or null when it could not be made.
-        /// </summary>
-        public static string? SetAside(string path)
+        /// <summary>Keeps a copy of a file that could not be read, before something is written over it. Returns the copy's path.</summary>
+        public static string SetAside(string path)
         {
-            try
-            {
-                var copy = path + ".broken";
-                File.Copy(path, copy, overwrite: true);
-                return copy;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return null;
-            }
+            var copy = path + ".broken";
+            File.Copy(path, copy, overwrite: true);
+            return copy;
         }
     }
 }

@@ -2,40 +2,44 @@ namespace RatioMaster.Core.Settings
 {
     using System.Text.Json;
 
+    using RatioMaster.Core.Sessions;
+
     public sealed class SettingsStore : ISettingsStore
     {
+        private readonly KeptFile settingsFile;
+        private readonly KeptFile lastSessionFile;
+
         public SettingsStore(string? filePath = null)
         {
             this.FilePath = filePath ?? AppPaths.SettingsFile;
+            this.settingsFile = new KeptFile(this.FilePath);
+            this.lastSessionFile = new KeptFile(Path.Combine(Path.GetDirectoryName(this.FilePath) ?? string.Empty, AppPaths.LastSessionFileName));
         }
 
         public string FilePath { get; }
 
-        public string? LoadError { get; private set; }
+        public FileProblem? LoadError { get; private set; }
 
-        /// <summary>
-        /// Loads the settings, returning defaults when the file is missing or unreadable. An unreadable one is copied first
-        /// (see <see cref="ConfigFile.SetAside"/>), as the next change of a setting writes over it.
-        /// </summary>
+        /// <summary>Loads the settings, returning defaults when the file is missing or cannot be read.</summary>
         public AppSettings Load()
         {
-            this.LoadError = null;
-            try
-            {
-                return File.Exists(this.FilePath) ? CoreJson.ReadSettings(ConfigFile.Read(this.FilePath)) : new AppSettings();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                ConfigFile.SetAside(this.FilePath);
-                this.LoadError = ex.Message;
-                return new AppSettings();
-            }
+            var settings = this.settingsFile.Read(CoreJson.ReadSettings, out var problem);
+            this.LoadError = problem;
+            return settings ?? new AppSettings();
         }
 
         public void Save(AppSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
-            ConfigFile.Write(this.FilePath, JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings));
+            this.settingsFile.Write(JsonSerializer.Serialize(settings, CoreJsonContext.Default.AppSettings));
+        }
+
+        public SessionDocument? LoadLastSession(out FileProblem? problem) => this.lastSessionFile.Read(SessionFile.Parse, out problem);
+
+        public void SaveLastSession(SessionDocument session)
+        {
+            ArgumentNullException.ThrowIfNull(session);
+            this.lastSessionFile.Write(SessionFile.Serialize(session));
         }
     }
 }

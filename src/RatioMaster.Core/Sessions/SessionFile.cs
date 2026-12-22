@@ -37,8 +37,10 @@ namespace RatioMaster.Core.Sessions
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             ArgumentNullException.ThrowIfNull(document);
 
-            ConfigFile.Write(path, JsonSerializer.Serialize(document, CoreJsonContext.Default.SessionDocument));
+            ConfigFile.Write(path, Serialize(document));
         }
+
+        public static string Serialize(SessionDocument document) => JsonSerializer.Serialize(document, CoreJsonContext.Default.SessionDocument);
 
         /// <summary>Reads the 0.43 XML format: &lt;main&gt;&lt;RatioMaster&gt;...&lt;/RatioMaster&gt;&lt;/main&gt;.</summary>
         public static SessionDocument ParseLegacyXml(string xml)

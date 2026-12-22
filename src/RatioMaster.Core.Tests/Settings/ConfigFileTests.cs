@@ -51,12 +51,62 @@ namespace RatioMaster.Core.Tests.Settings
             var store = new SettingsStore(this.Write("settings.json", broken));
 
             Assert.Equal(AppTheme.System, store.Load().Theme);
-            Assert.NotNull(store.LoadError);
+            Assert.Equal(store.FilePath + ".broken", store.LoadError?.Copy);
 
             store.Save(new AppSettings());
             Assert.Equal(broken, File.ReadAllText(store.FilePath + ".broken"));
             store.Load();
             Assert.Null(store.LoadError);
+        }
+
+        /// <summary>The folder of the copy may be full, or a copy from earlier write-protected.</summary>
+        [Fact]
+        public void WhatCannotBeReadAndNotCopiedEitherIsNotWrittenOver()
+        {
+            const string broken = """{ "theme": "Dark", """;
+            var store = new SettingsStore(this.Write("settings.json", broken));
+            this.Write(AppPaths.LastSessionFileName, broken);
+            var inTheWay = Directory.CreateDirectory(store.FilePath + ".broken");
+            Directory.CreateDirectory(Path.Combine(this.directory, AppPaths.LastSessionFileName + ".broken"));
+
+            store.Load();
+            Assert.NotNull(store.LoadError);
+            Assert.Null(store.LoadError.Copy);
+            Assert.Null(store.LoadLastSession(out var problem));
+            Assert.Null(problem?.Copy);
+
+            // Which of the two it is depends on the system.
+            Assert.NotNull(Record.Exception(() => store.Save(new AppSettings())));
+            Assert.NotNull(Record.Exception(() => store.SaveLastSession(new SessionDocument())));
+            Assert.Equal(broken, File.ReadAllText(store.FilePath));
+
+            inTheWay.Delete();
+            store.Save(new AppSettings { Theme = AppTheme.Light });
+            Assert.Equal(broken, File.ReadAllText(store.FilePath + ".broken"));
+            Assert.Equal(AppTheme.Light, store.Load().Theme);
+        }
+
+        /// <summary>
+        /// The configuration can be on a USB stick. When the program starts without it, it has the default settings and no
+        /// torrents, which must not replace what is on the stick once it is there.
+        /// </summary>
+        [Fact]
+        public void FilesThatAppearWhileTheProgramRunsAreLeftAlone()
+        {
+            var store = new SettingsStore(Path.Combine(this.directory, "settings.json"));
+            store.Load();
+            Assert.Null(store.LoadLastSession(out _));
+            this.Write("settings.json", """{ "theme": "Dark" }""");
+            this.Write(AppPaths.LastSessionFileName, """{ "torrents": [{ "name": "a" }] }""");
+
+            Assert.Throws<IOException>(() => store.Save(new AppSettings()));
+            Assert.Throws<IOException>(() => store.SaveLastSession(new SessionDocument()));
+
+            Assert.Equal(AppTheme.Dark, store.Load().Theme);
+            Assert.Equal("a", Assert.Single(store.LoadLastSession(out _)!.Torrents).Name);
+            store.Save(new AppSettings());
+            store.SaveLastSession(new SessionDocument());
+            Assert.Equal(AppTheme.System, store.Load().Theme);
         }
 
         [Fact]

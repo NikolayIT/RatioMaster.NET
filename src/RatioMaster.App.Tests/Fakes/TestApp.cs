@@ -31,7 +31,7 @@ namespace RatioMaster.App.Tests.Fakes
 
         public string Folder { get; }
 
-        public SettingsStore Store { get; }
+        public SettingsStore Store { get; private set; }
 
         /// <summary>Gets or sets what happens before the settings are saved (a slow disk).</summary>
         public Action? BeforeSaving { get; set; }
@@ -66,7 +66,11 @@ namespace RatioMaster.App.Tests.Fakes
         }
 
         /// <summary>Starts the program again with the same settings and session files.</summary>
-        public MainWindowViewModel Restart() => this.ViewModel = this.CreateViewModel();
+        public MainWindowViewModel Restart()
+        {
+            this.Store = new SettingsStore(this.Store.FilePath);
+            return this.ViewModel = this.CreateViewModel();
+        }
 
         /// <summary>Writes a .torrent file; different names give different torrents.</summary>
         public string WriteTorrent(string name = "ubuntu.iso", long length = 1_000_000_000, string? announce = TorrentBuilder.DefaultAnnounce, params string[] trackers)
@@ -139,7 +143,7 @@ namespace RatioMaster.App.Tests.Fakes
         {
             public string FilePath => app.Store.FilePath;
 
-            public string? LoadError => app.Store.LoadError;
+            public FileProblem? LoadError => app.Store.LoadError;
 
             public AppSettings Load() => app.Store.Load();
 
@@ -148,6 +152,10 @@ namespace RatioMaster.App.Tests.Fakes
                 app.BeforeSaving?.Invoke();
                 app.Store.Save(settings);
             }
+
+            public SessionDocument? LoadLastSession(out FileProblem? problem) => app.Store.LoadLastSession(out problem);
+
+            public void SaveLastSession(SessionDocument session) => app.Store.SaveLastSession(session);
         }
     }
 }
