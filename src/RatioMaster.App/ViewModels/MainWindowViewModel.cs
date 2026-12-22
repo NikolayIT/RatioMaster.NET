@@ -644,6 +644,7 @@ namespace RatioMaster.App.ViewModels
         {
             var inList = this.ListKeys();
             var skipped = 0;
+            var problems = new List<string>();
             this.deferredListChanges++;
             try
             {
@@ -668,7 +669,7 @@ namespace RatioMaster.App.ViewModels
                     }
                     catch (TorrentFormatException ex)
                     {
-                        this.notifications.ShowWarning(Strings.CouldNotAddTorrent, $"{Path.GetFileName(path)}: {ex.Message}");
+                        problems.Add($"{Path.GetFileName(path)}: {ex.Message}");
                     }
                 }
             }
@@ -677,6 +678,7 @@ namespace RatioMaster.App.ViewModels
                 this.EndListChanges();
             }
 
+            this.ReportProblems(Strings.CouldNotAddTorrent, problems);
             this.ReportAlreadyInList(skipped);
             this.SelectedTorrent ??= this.Torrents.LastOrDefault();
         }
@@ -693,6 +695,15 @@ namespace RatioMaster.App.ViewModels
             if (skipped > 0)
             {
                 this.notifications.ShowInformation(Strings.PickAddTorrents, string.Format(CultureInfo.CurrentCulture, Strings.AlreadyInList, skipped));
+            }
+        }
+
+        /// <summary>Shows problems with several torrents in one toast, as only a few fit on the window.</summary>
+        private void ReportProblems(string title, List<string> problems)
+        {
+            if (problems.Count > 0)
+            {
+                this.notifications.ShowWarning(title, Formatting.FirstLines(problems));
             }
         }
 

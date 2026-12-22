@@ -1,7 +1,9 @@
 namespace RatioMaster.App.Converters
 {
     using System;
+    using System.Collections.Generic;
     using System.Globalization;
+    using System.Linq;
 
     using RatioMaster.App.Resources;
     using RatioMaster.App.Services;
@@ -96,6 +98,14 @@ namespace RatioMaster.App.Converters
             return Localization.IsRightToLeft
                 ? string.Format(CultureInfo.CurrentCulture, pattern, LeftToRightMark + number) + RightToLeftMark
                 : string.Format(CultureInfo.CurrentCulture, pattern, number);
+        }
+
+        /// <summary>Puts lines into one text, only counting the rest when there are more than fit in a toast or a dialog.</summary>
+        public static string FirstLines(IReadOnlyCollection<string> lines)
+        {
+            const int shown = 3;
+            var text = string.Join(Environment.NewLine, lines.Take(shown));
+            return lines.Count > shown ? $"{text}{Environment.NewLine}... (+{lines.Count - shown})" : text;
         }
 
         /// <summary>

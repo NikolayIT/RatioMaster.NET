@@ -141,6 +141,21 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task ManyFilesThatAreNoTorrentsGiveOneMessage() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with { AddTorrentsWithoutDialog = true });
+            var paths = Enumerable.Range(1, 6).Select(i => Path.Combine(app.Folder, $"{i}.torrent")).ToList();
+            paths.ForEach(path => File.WriteAllText(path, "no torrent"));
+
+            await app.ViewModel.AddTorrentsAsync(paths, forceDialog: false);
+
+            var lines = Assert.Single(app.Notifications.Warnings).Split(Environment.NewLine);
+            Assert.Equal(4, lines.Length);
+            Assert.Equal("... (+3)", lines[3]);
+        });
+
+        [Fact]
         public Task ATorrentWithAUdpTrackerFirstGetsItsHttpTracker() => UiThread.Run(async () =>
         {
             const string http = "https://tracker.example.org/announce";

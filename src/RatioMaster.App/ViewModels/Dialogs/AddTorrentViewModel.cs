@@ -125,7 +125,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
                 }
             }
 
-            this.Error = problems.Count > 0 ? string.Join(Environment.NewLine, problems) : null;
+            this.Error = problems.Count > 0 ? Formatting.FirstLines(problems) : null;
 
             this.Selected ??= this.Torrents.FirstOrDefault();
             if (this.Torrents.Count == 1 && this.Selected is not null)
