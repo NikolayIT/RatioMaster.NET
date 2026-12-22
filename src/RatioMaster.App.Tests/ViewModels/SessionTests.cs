@@ -2,6 +2,7 @@ namespace RatioMaster.App.Tests.ViewModels
 {
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Tracker;
 
     /// <summary>What happens to the torrents between two runs of the program, and in session files.</summary>
     public sealed class SessionTests
@@ -181,6 +182,36 @@ namespace RatioMaster.App.Tests.ViewModels
             await app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
             Assert.Equal(TorrentSessionState.Stopped, torrent.State);
             Assert.True(File.Exists(app.Files.SessionTarget));
+        });
+
+        /// <summary>A tracker that does not answer the goodbye holds it up for a minute.</summary>
+        [Fact]
+        public Task StopAllAndSaveKeepsTheTorrentsThatWereThereWhenItWasChosen() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var goodbye = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? goodbye.Task : Task.CompletedTask;
+            foreach (var torrent in await app.AddAsync("one.iso", "two.iso"))
+            {
+                torrent.Start();
+            }
+
+            await TestApp.WaitUntilAsync(() => app.ViewModel.Torrents.All(t => t.State == TorrentSessionState.Downloading));
+            var path = app.Files.SessionTarget = Path.Combine(app.Folder, "a.session");
+            var saving = app.ViewModel.StopAllAndSaveSessionCommand.ExecuteAsync(null);
+
+            // The program can be closed now without losing them.
+            Assert.False(saving.IsCompleted);
+            Assert.Equal(2, SessionFile.Load(path).Torrents.Count);
+            Assert.Empty(app.Notifications.Information);
+
+            app.ViewModel.SetSelection([.. app.ViewModel.Torrents]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+            Assert.Empty(app.ViewModel.Torrents);
+            goodbye.SetResult();
+            await saving;
+            Assert.Equal(2, SessionFile.Load(path).Torrents.Count);
+            Assert.Equal("Session saved: a.session", Assert.Single(app.Notifications.Information));
         });
 
         [Fact]

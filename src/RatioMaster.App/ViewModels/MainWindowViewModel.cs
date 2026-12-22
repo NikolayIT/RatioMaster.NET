@@ -456,6 +456,20 @@ namespace RatioMaster.App.ViewModels
 
         private static string ListKey(byte[] infoHash, string trackerUrl) => Convert.ToHexString(infoHash) + " " + trackerUrl;
 
+        /// <summary>Saves torrents as a session. Returns what is wrong when that fails.</summary>
+        private static string? Save(string path, IEnumerable<TorrentItemViewModel> torrents)
+        {
+            try
+            {
+                SessionFile.Save(path, new SessionDocument { Torrents = [.. torrents.Select(t => t.ToSessionEntry())] });
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return ex.Message;
+            }
+        }
+
         private static bool CanBeStarted(TorrentItemViewModel torrent) => !torrent.IsRunning && torrent.State != TorrentSessionState.Stopping;
 
         /// <summary>Says what is wrong with a file, and where the copy of it is when there is one.</summary>
@@ -1060,22 +1074,25 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.RememberSessionDirectory(path);
+
+            // The torrents that are in the list now. Saying goodbye to a tracker that does not answer takes a minute, in which
+            // the user can remove them or close the program; that is why they are saved before it, too.
+            var torrents = this.Torrents.ToList();
             if (stopFirst)
             {
-                await this.StopAllAsync();
+                var stops = StopAllOfAsync(torrents);
+                Save(path, torrents);
+                await stops;
             }
 
-            try
+            if (Save(path, torrents) is { } error)
             {
-                SessionFile.Save(path, new SessionDocument { Torrents = [.. this.Torrents.Select(t => t.ToSessionEntry())] });
+                this.notifications.ShowWarning(Strings.CouldNotSave, error);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            else
             {
-                this.notifications.ShowWarning(Strings.CouldNotSave, ex.Message);
-                return;
+                this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
             }
-
-            this.notifications.ShowInformation(Strings.SessionSaved, Path.GetFileName(path));
         }
 
         private void RememberSessionDirectory(string path)
