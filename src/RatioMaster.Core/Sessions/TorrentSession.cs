@@ -35,8 +35,8 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private const int MaxCatchUpSeconds = 30;
 
-        /// <summary>How far the clock may run past the interval before the update is overdue (<see cref="IsOverdue"/>).</summary>
-        private const int OverdueSeconds = 60;
+        /// <summary>How far past the time of the next update the clock has to be for it to be overdue: it and the seconds counted never quite agree.</summary>
+        private const int OverdueSeconds = 5;
         private const long RatioMinimumDownloadedBytes = 100 * 1024;
 
         private readonly TorrentDescriptor descriptor;
@@ -71,7 +71,9 @@ namespace RatioMaster.Core.Sessions
 
         private int currentInterval;
         private int elapsedInInterval;
-        private DateTimeOffset lastAnnounceEndedAt;
+
+        /// <summary>When the next update is due by the clock, which goes on while the computer sleeps (<see cref="IsOverdue"/>).</summary>
+        private DateTimeOffset updateDueAt;
 
         /// <summary>How many announces in a row something other than a tracker answered.</summary>
         private int wrongAnswers;
@@ -464,7 +466,7 @@ namespace RatioMaster.Core.Sessions
             this.uploadSpeed = 0;
             this.downloadSpeed = 0;
             this.currentInterval = ClampInterval(this.settings.IntervalSeconds);
-            this.lastAnnounceEndedAt = this.clock.Now;
+            this.updateDueAt = DateTimeOffset.MaxValue;
             this.InitializeSizeFromFinishedPercent();
 
             // A torrent that starts complete was completed before, so it never sends completed, as in libtorrent.
@@ -577,11 +579,11 @@ namespace RatioMaster.Core.Sessions
         }
 
         /// <summary>
-        /// Gets whether the clock is well past the time of the next update although the seconds counted are not: the
-        /// computer was asleep, and the tracker has probably dropped the torrent meanwhile. Real clients go by the
-        /// clock and announce as soon as they wake up. Call it inside the gate.
+        /// Gets whether the clock is past the time of the next update although the seconds counted are not: the computer was
+        /// asleep, and the tracker has probably dropped the torrent meanwhile. Real clients go by the clock and announce as
+        /// soon as they wake up. Call it inside the gate.
         /// </summary>
-        private bool IsOverdue() => this.clock.Now - this.lastAnnounceEndedAt >= TimeSpan.FromSeconds(this.currentInterval + OverdueSeconds);
+        private bool IsOverdue() => this.clock.Now - this.updateDueAt >= TimeSpan.FromSeconds(OverdueSeconds);
 
         /// <summary>Grows the counters for one second. Returns true when the download has just completed.</summary>
         private bool ApplyCounterGrowth()
@@ -752,7 +754,7 @@ namespace RatioMaster.Core.Sessions
             {
                 lock (this.gate)
                 {
-                    this.lastAnnounceEndedAt = this.clock.Now;
+                    this.updateDueAt = this.clock.Now.AddSeconds(this.currentInterval - this.elapsedInInterval);
                 }
             }
         }

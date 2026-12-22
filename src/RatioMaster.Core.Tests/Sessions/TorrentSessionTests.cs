@@ -624,6 +624,38 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(2, tracker.Announces.Count);
         }
 
+        [Fact]
+        public async Task AnUpdateThatHasJustFallenDueWhenTheComputerWakesUpIsAnnouncedAtOnce()
+        {
+            var (session, tracker) = this.Create(totalLength: 1_000_000_000);
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 100);
+
+            this.clock.Advance(TimeSpan.FromSeconds(1800 - 100 + 10));
+            await this.TickAsync(session, 1);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None], tracker.Announces.Select(a => a.Event));
+        }
+
+        /// <summary>A failed announce is tried again within a minute, and that time can pass in a short sleep.</summary>
+        [Fact]
+        public async Task ARetryThatFellDueWhileTheComputerSleptIsSentAtOnce()
+        {
+            var (session, tracker) = this.Create(totalLength: 1_000_000_000);
+            await session.StartAsync(Ct);
+            tracker.AnnounceError = new TrackerException("no route");
+            session.RequestUpdate();
+            await this.TickAsync(session, 1);
+            tracker.AnnounceError = null;
+            await this.TickAsync(session, 10);
+            Assert.Equal(2, tracker.Announces.Count);
+
+            this.clock.Advance(TimeSpan.FromMinutes(5));
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(3, tracker.Announces.Count);
+        }
+
         [Theory]
         [InlineData(20)] // a short sleep: the update is not due yet
         [InlineData(-300)] // the clock set back
