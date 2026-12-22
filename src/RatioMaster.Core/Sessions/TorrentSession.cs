@@ -892,10 +892,10 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        /// <summary>Scrapes after an announce, unless that failed: the tracker would only fail once more.</summary>
+        /// <summary>Scrapes after an announce, unless that failed or was refused: so would the scrape be.</summary>
         private async Task DoScrapeAsync(AnnounceResponse? announced, CancellationToken cancellationToken)
         {
-            if (!this.settings.RequestScrape || announced is null || this.shouldStop)
+            if (!this.settings.RequestScrape || announced is not { HasFailure: false } || this.shouldStop)
             {
                 return;
             }

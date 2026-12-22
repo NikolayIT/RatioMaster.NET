@@ -946,6 +946,19 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Fact]
+        public async Task NoScrapeFollowsAnAnnounceTheTrackerRefused()
+        {
+            var (session, tracker) = this.Create(QuietSettings() with { IgnoreFailureReason = true }, configureTracker: t => t.FailureReason = "torrent not registered");
+            await session.StartAsync(Ct);
+
+            session.RequestUpdate();
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(2, tracker.Announces.Count);
+            Assert.Equal(0, tracker.ScrapeCount);
+        }
+
+        [Fact]
         public async Task ATrackerWarningIsLoggedAndTheTorrentKeepsRunning()
         {
             var logs = new List<LogEntry>();
