@@ -14,6 +14,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:DialogButton">
           <Button Content="{Binding Label}"
+                  Classes.accent="{Binding IsDefault}"
                   IsDefault="{Binding IsDefault}"
                   IsCancel="{Binding IsCancel}"
                   Command="{Binding $parent[ItemsControl].((vm:MessageDialogViewModel)DataContext).ChooseCommand}"

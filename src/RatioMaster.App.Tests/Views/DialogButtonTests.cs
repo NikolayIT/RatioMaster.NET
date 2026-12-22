@@ -12,6 +12,17 @@ namespace RatioMaster.App.Tests.Views
     public sealed class DialogButtonTests
     {
         [Fact]
+        public Task TheOneThatEnterPressesStandsOut() => UiThread.Run(() =>
+        {
+            var window = new DialogWindow { DataContext = new MessageDialogViewModel("Load session", "Load it?", [new DialogButton("Load", "load", IsDefault: true), new DialogButton("Cancel", "cancel", IsCancel: true)]) };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(["Load"], window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("accent")).Select(button => button.Content));
+            window.Close();
+        });
+
+        [Fact]
         public Task TheirTextsAreInTheMiddle() => UiThread.Run(() =>
         {
             Check(new InputDialogViewModel("Rename torrent", "Name shown in the list:", "ubuntu.iso"));
