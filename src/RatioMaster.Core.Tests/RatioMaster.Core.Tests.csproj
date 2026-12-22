@@ -5,6 +5,10 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
+
+    <!-- Some tests block a thread or keep it busy. The pool starts with one per processor and adds one or two a second,
+         so on the four of a CI machine the answer another test waited for came seconds late. -->
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
     <!-- xunit.v3 runs on Microsoft.Testing.Platform; `dotnet test` is switched to it in global.json (required on the .NET 10 SDK). -->
     <UseVSTest>false</UseVSTest>
   </PropertyGroup>
