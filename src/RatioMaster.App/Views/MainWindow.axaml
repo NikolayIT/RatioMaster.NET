@@ -12,13 +12,13 @@
         WindowStartupLocation="CenterScreen"
         Icon="avares://RatioMaster.NET/Assets/app.ico">
 
+  <!-- A key binding gets the key before the text box that has the focus, so Delete is not among them: see OnKeyDown. -->
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+O" Command="{Binding AddTorrentCommand}" />
     <KeyBinding Gesture="Ctrl+T" Command="{Binding AddTorrentCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding AddFolderCommand}" />
     <KeyBinding Gesture="F5" Command="{Binding UpdateSelectedCommand}" />
     <KeyBinding Gesture="F2" Command="{Binding RenameSelectedCommand}" />
-    <KeyBinding Gesture="Delete" Command="{Binding RemoveSelectedCommand}" />
     <KeyBinding Gesture="Ctrl+W" Command="{Binding RemoveSelectedCommand}" />
     <KeyBinding Gesture="Ctrl+Enter" Command="{Binding StartSelectedCommand}" />
     <KeyBinding Gesture="Ctrl+OemPeriod" Command="{Binding StopSelectedCommand}" />

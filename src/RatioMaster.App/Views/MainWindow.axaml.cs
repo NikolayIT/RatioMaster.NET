@@ -119,6 +119,15 @@ namespace RatioMaster.App.Views
                 return;
             }
 
+            // The keys that edit text come here only when no text box took them.
+            if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && !e.Handled && e.Source is not TextBox
+                && this.ViewModel?.RemoveSelectedCommand is { } remove && remove.CanExecute(null))
+            {
+                remove.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
             base.OnKeyDown(e);
         }
 
