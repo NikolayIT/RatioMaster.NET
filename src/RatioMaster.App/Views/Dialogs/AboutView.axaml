@@ -55,9 +55,9 @@
 
     <TextBlock Text="{Binding Copyright}" Classes="subtle" TextWrapping="Wrap" />
 
-    <StackPanel Classes="dialog-buttons" Margin="0,4,0,0">
+    <WrapPanel Classes="dialog-buttons" Margin="0,4,0,0">
       <Button Content="{x:Static res:Strings.Donate}" Command="{Binding DonateCommand}" />
       <Button Content="{x:Static res:Strings.ButtonClose}" IsDefault="True" IsCancel="True" Command="{Binding CloseDialogCommand}" />
-    </StackPanel>
+    </WrapPanel>
   </StackPanel>
 </UserControl>

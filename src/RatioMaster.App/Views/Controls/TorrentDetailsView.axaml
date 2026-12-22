@@ -39,10 +39,10 @@
                 </TextBlock>
                 <TextBlock Grid.Column="0" Foreground="{DynamicResource LogErrorBrush}" VerticalAlignment="Center" Margin="0,0,12,0"
                            Text="{Binding Settings.ValidationMessage}" TextWrapping="Wrap" IsVisible="{Binding !Settings.IsValid}" />
-                <StackPanel Grid.Column="1" Classes="dialog-buttons">
+                <WrapPanel Grid.Column="1" Classes="dialog-buttons">
                   <Button Content="{x:Static res:Strings.ButtonRevert}" Command="{Binding RevertSettingsCommand}" />
                   <Button Content="{x:Static res:Strings.ButtonApply}" Classes="accent" Command="{Binding ApplySettingsCommand}" />
-                </StackPanel>
+                </WrapPanel>
               </Grid>
             </Border>
             <controls:TorrentSettingsView DataContext="{Binding Settings}" />

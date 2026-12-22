@@ -277,13 +277,15 @@
   </Style>
 
   <!-- Dialog button rows -->
-  <Style Selector="StackPanel.dialog-buttons">
-    <Setter Property="Orientation" Value="Horizontal" />
-    <Setter Property="Spacing" Value="8" />
+  <!-- The buttons that do not fit next to the others go below them: translations run longer. -->
+  <Style Selector="WrapPanel.dialog-buttons">
+    <Setter Property="ItemSpacing" Value="8" />
+    <Setter Property="LineSpacing" Value="8" />
+    <Setter Property="ItemsAlignment" Value="End" />
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
 
-  <Style Selector="StackPanel.dialog-buttons > Button">
+  <Style Selector="WrapPanel.dialog-buttons > Button">
     <Setter Property="MinWidth" Value="96" />
   </Style>
 

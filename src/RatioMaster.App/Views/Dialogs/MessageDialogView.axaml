@@ -8,7 +8,7 @@
     <ItemsControl ItemsSource="{Binding Buttons}" HorizontalAlignment="Right">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
-          <StackPanel Classes="dialog-buttons" />
+          <WrapPanel Classes="dialog-buttons" />
         </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>

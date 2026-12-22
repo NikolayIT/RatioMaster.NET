@@ -15,10 +15,10 @@
         <Run Text="–" />
         <Run Text="{Binding Defaults.ValidationMessage, Mode=OneWay}" />
       </TextBlock>
-      <StackPanel Classes="dialog-buttons">
+      <WrapPanel Classes="dialog-buttons">
         <Button Content="{x:Static res:Strings.ButtonSave}" IsDefault="True" Classes="accent" Command="{Binding SaveCommand}" />
         <Button Content="{x:Static res:Strings.ButtonCancel}" IsCancel="True" Command="{Binding CancelCommand}" />
-      </StackPanel>
+      </WrapPanel>
     </StackPanel>
 
     <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="4">
