@@ -38,6 +38,7 @@
 - Global: The environment variable RATIOMASTER_CONFIG_DIR puts the settings, the last session and clients.json into another folder, on a USB stick for example
 - Global: Settings and a last session that cannot be read are kept. A damaged file was replaced with the default settings, or with a session without the torrents, the next time anything was saved. It is now copied first, to settings.json.broken or last-session.json.broken, and a notice says what is wrong with it. A file another program is just using (a backup, for one) is waited for
 - RM: The torrents of a session come back also when their .torrent files were moved or deleted, or are on a drive that is not connected. A session now has all an announce needs of them; it had only the path of the file, and a torrent whose file was not there disappeared from the list for good
+- RM: A torrent whose first tracker is a udp one, as in many public torrents, is added with its first http or https tracker. It was added with the udp one, which is not supported, although it had others
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

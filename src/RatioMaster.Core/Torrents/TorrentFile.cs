@@ -5,6 +5,7 @@ namespace RatioMaster.Core.Torrents
 
     using RatioMaster.Core.Bencode;
     using RatioMaster.Core.Resources;
+    using RatioMaster.Core.Tracker;
 
     /// <summary>The parsed content of a .torrent file (metainfo).</summary>
     public sealed class TorrentFile
@@ -62,6 +63,12 @@ namespace RatioMaster.Core.Torrents
 
         /// <summary>Gets the "announce" URL, or the first "announce-list" entry, or an empty string.</summary>
         public string Announce { get; }
+
+        /// <summary>
+        /// Gets the tracker to announce to unless the user picks another one: the first http or https one, as only those
+        /// are supported. Many torrents put a udp tracker first. Without any it is <see cref="Announce"/>, whatever it is.
+        /// </summary>
+        public string PreferredAnnounce => this.AnnounceList.FirstOrDefault(TrackerUrl.IsValid) ?? this.Announce;
 
         /// <summary>Gets all tracker URLs: "announce" first, then every "announce-list" entry, without duplicates.</summary>
         public IReadOnlyList<string> AnnounceList { get; }

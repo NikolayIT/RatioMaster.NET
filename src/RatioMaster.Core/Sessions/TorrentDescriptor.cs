@@ -45,7 +45,7 @@ namespace RatioMaster.Core.Sessions
             {
                 InfoHash = file.GetInfoHashBytes(),
                 TotalLength = file.TotalLength,
-                TrackerUrl = trackerUrl ?? file.Announce,
+                TrackerUrl = trackerUrl ?? file.PreferredAnnounce,
                 Name = file.Name,
                 FilePath = file.Path,
             };

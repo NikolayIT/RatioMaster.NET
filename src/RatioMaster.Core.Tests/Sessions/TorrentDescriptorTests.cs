@@ -32,5 +32,22 @@ namespace RatioMaster.Core.Tests.Sessions
         [InlineData("0123456789ABCDEF0123456789ABCDEF0123456X", 1234L)]
         public void ASessionWithoutThemNeedsTheFile(string? hash, long? length) =>
             Assert.Null(TorrentDescriptor.FromSession(new SessionEntry { TorrentPath = "a.torrent", InfoHash = hash, TotalLength = length }));
+
+        [Theory]
+        [InlineData("udp://a.example:80/announce", "udp://b.example:80 https://c.example/announce http://d.example/announce", "https://c.example/announce")]
+        [InlineData("https://a.example/announce", "http://b.example/announce", "https://a.example/announce")]
+        [InlineData("udp://a.example:80/announce", "udp://b.example:80", "udp://a.example:80/announce")]
+        [InlineData(null, "udp://b.example:80 http://c.example/announce", "http://c.example/announce")]
+        [InlineData(null, "", "")]
+        public void TheFirstTrackerThatCanBeAnnouncedToIsPicked(string? announce, string others, string expected)
+        {
+            var root = TorrentBuilder.Root(TorrentBuilder.SingleFileInfo(), announce);
+            root.Set("announce-list", new BencodeList(others.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(url => new BencodeList([new BencodeString(url)]))));
+            var file = TorrentFile.Parse(root.ToBytes());
+
+            Assert.Equal(expected, file.PreferredAnnounce);
+            Assert.Equal(expected, TorrentDescriptor.FromFile(file).TrackerUrl);
+            Assert.Equal("https://other.example/announce", TorrentDescriptor.FromFile(file, "https://other.example/announce").TrackerUrl);
+        }
     }
 }

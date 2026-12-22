@@ -93,7 +93,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
                     return Core.Tracker.TrackerUrl.Validate(this.TrackerUrl);
                 }
 
-                var unsupported = this.Torrents.Count(t => !Core.Tracker.TrackerUrl.IsValid(t.File.Announce));
+                var unsupported = this.Torrents.Count(t => !Core.Tracker.TrackerUrl.IsValid(t.File.PreferredAnnounce));
                 return unsupported switch
                 {
                     0 => null,
@@ -137,7 +137,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
                     this.TrackerUrls.Add(url);
                 }
 
-                this.TrackerUrl = this.Selected.File.Announce;
+                this.TrackerUrl = this.Selected.File.PreferredAnnounce;
             }
 
             this.OnPropertyChanged(nameof(this.HasTorrents));
@@ -164,7 +164,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             var requests = new List<AddTorrentRequest>(this.Torrents.Count);
             foreach (var torrent in this.Torrents)
             {
-                var trackerUrl = this.IsSingle && !string.IsNullOrWhiteSpace(this.TrackerUrl) ? this.TrackerUrl.Trim() : torrent.File.Announce;
+                var trackerUrl = this.IsSingle && !string.IsNullOrWhiteSpace(this.TrackerUrl) ? this.TrackerUrl.Trim() : torrent.File.PreferredAnnounce;
                 var name = this.IsSingle && !string.IsNullOrWhiteSpace(this.DisplayName) ? this.DisplayName : torrent.Name;
                 requests.Add(new AddTorrentRequest(
                     TorrentDescriptor.FromFile(torrent.File, trackerUrl),
