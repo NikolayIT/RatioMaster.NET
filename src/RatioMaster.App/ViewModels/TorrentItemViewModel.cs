@@ -236,7 +236,6 @@ namespace RatioMaster.App.ViewModels
             this.StopAfterRemaining = stats.StopAfterRemaining;
             this.TotalRunningTime = stats.TotalRunningTime;
             this.KeyInUse = stats.Key;
-            this.Settings.IsRunning = this.IsRunning;
             this.KeepResumePoint(stats);
         }
 
@@ -428,6 +427,8 @@ namespace RatioMaster.App.ViewModels
 
             this.SettingsChanged?.Invoke(this, EventArgs.Empty);
         }
+
+        partial void OnStateChanged(TorrentSessionState value) => Settings.IsRunning = IsRunning;
 
         partial void OnDisplayNameChanged(string value) => Log.TorrentName = value;
 

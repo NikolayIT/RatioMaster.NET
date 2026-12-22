@@ -165,6 +165,20 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheSettingsAreLockedAsSoonAsTheTorrentStarts() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrent = (await app.AddAsync("one.iso"))[0];
+            Assert.False(torrent.Settings.IsLocked);
+
+            torrent.Start();
+            Assert.True(torrent.Settings.IsLocked);
+
+            await torrent.StopAsync();
+            Assert.False(torrent.Settings.IsLocked);
+        });
+
+        [Fact]
         public Task StartingNamesTheTorrentsThatCannotStart() => UiThread.Run(async () =>
         {
             using var app = new TestApp();
