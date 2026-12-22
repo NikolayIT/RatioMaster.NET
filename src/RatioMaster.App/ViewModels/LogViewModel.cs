@@ -78,15 +78,14 @@ namespace RatioMaster.App.ViewModels
                 }
             }
 
-            if (this.all.Count > MaxLines)
-            {
-                this.all.RemoveRange(0, this.all.Count - MaxLines);
-            }
-
-            while (this.Entries.Count > MaxLines)
+            // The lines shown are some of all of them in the same order, so those that go are the first ones there as well.
+            var expired = Math.Max(0, this.all.Count - MaxLines);
+            for (var shown = this.all.Take(expired).Count(this.Matches); shown > 0; shown--)
             {
                 this.Entries.RemoveAt(0);
             }
+
+            this.all.RemoveRange(0, expired);
 
             if (appended)
             {

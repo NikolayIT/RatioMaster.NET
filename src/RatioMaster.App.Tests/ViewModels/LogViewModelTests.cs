@@ -67,6 +67,29 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("line 2500", this.log.Entries[^1].Text);
         }
 
+        /// <summary>They stayed on the screen, but Copy and Save left them out.</summary>
+        [Fact]
+        public void ALineThatIsTooOldLeavesAFilteredLogToo()
+        {
+            this.log.FilterText = "line 2";
+            this.Add(20);
+            Assert.Equal(["line 2", "line 20"], this.log.Entries.Select(e => e.Text));
+
+            this.log.FilterText = "line 20";
+            this.Add(1_985);
+            Assert.Equal("line 20", this.log.Entries[0].Text);
+            this.log.Enqueue(new LogEntry(DateTimeOffset.UnixEpoch, LogLevel.Info, "line 20"));
+            this.Add(18);
+
+            Assert.Equal(this.log.Entries.Count, this.CountAgain());
+        }
+
+        private int CountAgain()
+        {
+            this.log.Rebuild();
+            return this.log.Entries.Count;
+        }
+
         private void Add(int count)
         {
             for (var i = 1; i <= count; i++)
