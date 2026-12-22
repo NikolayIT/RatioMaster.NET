@@ -288,9 +288,10 @@ namespace RatioMaster.Core.Sessions
         public void UpdateLiveSettings(TorrentSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
-            bool pausedBefore, pausedNow;
+            bool pausedBefore, pausedNow, running;
             lock (this.gate)
             {
+                running = this.state is not (TorrentSessionState.Idle or TorrentSessionState.Stopped or TorrentSessionState.Error);
                 pausedBefore = this.UploadPaused;
 
                 // A speed drawn at the last update stays when it was something else that changed.
@@ -308,7 +309,10 @@ namespace RatioMaster.Core.Sessions
                 pausedNow = this.UploadPaused;
             }
 
-            this.LogPauseChange(pausedBefore, pausedNow, Strings.ResumeReasonPauseSwitchedOff);
+            if (running)
+            {
+                this.LogPauseChange(pausedBefore, pausedNow, Strings.ResumeReasonPauseSwitchedOff);
+            }
         }
 
         public async ValueTask DisposeAsync()

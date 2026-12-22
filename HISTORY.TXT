@@ -75,6 +75,7 @@
 - Global: Amounts from 1,024 GB on are shown in TB
 - Global: The details pane stays hidden after a restart when it was hidden with View > Details pane (Ctrl+D)
 - RM: A random speed drawn on the last tracker update stays when another setting of a running torrent is changed. Any change put the speeds back to the ones typed in until the next update
+- RM: Changing "Pause the upload while the tracker reports no leechers" of a stopped torrent no longer logs that its upload is paused or resumed
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

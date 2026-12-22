@@ -1154,6 +1154,24 @@ namespace RatioMaster.Core.Tests.Sessions
         }
 
         [Fact]
+        public async Task ChangingTheSettingsOfAStoppedTorrentSaysNothingAboutItsUpload()
+        {
+            var settings = QuietSettings() with { StopUploadWhenNoLeechers = true };
+            var (session, _) = this.Create(settings, configureTracker: t => t.Incomplete = 0);
+            var logs = new List<LogEntry>();
+            session.LogEmitted += (_, e) => logs.Add(e);
+            await session.StartAsync(Ct);
+            Assert.Contains(logs, l => l.Text.Contains("upload paused", StringComparison.Ordinal));
+            await session.StopAsync();
+            logs.Clear();
+
+            session.UpdateLiveSettings(settings with { StopUploadWhenNoLeechers = false });
+            session.UpdateLiveSettings(settings);
+
+            Assert.Empty(logs);
+        }
+
+        [Fact]
         public async Task UpdateLiveSettingsChangesTheRatesImmediately()
         {
             var (session, _) = this.Create();
