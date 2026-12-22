@@ -94,6 +94,18 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.NotNull(response.Dictionary);
         }
 
+        [Theory]
+        [InlineData("de", true)]
+        [InlineData("de\r\n", true)]
+        [InlineData("d8:intervali60ee<!-- 5 ms -->", true)]
+        [InlineData("denied", false)]
+        public void AnEmptyDictionaryHasToBeTheWholeAnswer(string body, bool isAnswer)
+        {
+            var response = TrackerResponse.Parse(Http(string.Empty, Encoding.ASCII.GetBytes(body)));
+
+            Assert.Equal(isAnswer, response.Dictionary is not null);
+        }
+
         [Fact]
         public void TakesTheAnswerAfterInterimResponses()
         {

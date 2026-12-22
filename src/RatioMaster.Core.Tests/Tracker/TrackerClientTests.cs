@@ -55,6 +55,8 @@ namespace RatioMaster.Core.Tests.Tracker
         [InlineData("HTTP/1.1 200 OK", "<html>This domain is for sale</html>", "HTTP/1.1 200 OK")]
         [InlineData("HTTP/1.1 400 Bad Request", "Unknown\tpasskey\n", "HTTP/1.1 400 Bad Request: Unknown passkey")]
         [InlineData("HTTP/1.1 200 OK", "", "HTTP/1.1 200 OK")]
+        [InlineData("HTTP/1.1 403 Forbidden", "denied\r\n", "HTTP/1.1 403 Forbidden: denied")]
+        [InlineData("HTTP/1.1 200 OK", "deleted torrent", "HTTP/1.1 200 OK: deleted torrent")]
         [InlineData("HTTP/1.1 302 Found\r\nLocation: ftp://x/", "", "HTTP/1.1 302 Found")]
         public async Task AnAnswerThatIsNotATrackersIsAFailure(string head, string body, string expected)
         {

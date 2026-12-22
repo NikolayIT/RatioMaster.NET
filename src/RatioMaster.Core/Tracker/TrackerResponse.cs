@@ -84,14 +84,28 @@ namespace RatioMaster.Core.Tracker
                 bodyBytes = Decompress(bodyBytes, ce);
             }
 
-            BencodeDictionary? dictionary = null;
-            if (statusCode is < 300 or >= 400)
-            {
-                BencodeParser.TryParse(SkipBlank(bodyBytes), out var parsed);
-                dictionary = parsed as BencodeDictionary;
-            }
-
+            var dictionary = statusCode is < 300 or >= 400 ? ReadDictionary(bodyBytes) : null;
             return new TrackerResponse(statusCode, statusLine, rawHeaders, headers, bodyBytes, dictionary);
+        }
+
+        /// <summary>
+        /// Reads the tracker's answer, or returns null when it is none. What follows it is ignored, as the clients do, but not
+        /// after an empty one: a plain "denied" or "deleted" begins like that.
+        /// </summary>
+        private static BencodeDictionary? ReadDictionary(ReadOnlySpan<byte> body)
+        {
+            body = SkipBlank(body);
+            try
+            {
+                return BencodeParser.Parse(body, out var length) is BencodeDictionary dictionary
+                    && (dictionary.Count > 0 || SkipBlank(body[length..]).IsEmpty)
+                    ? dictionary
+                    : null;
+            }
+            catch (BencodeException)
+            {
+                return null;
+            }
         }
 
         /// <summary>Skips the line breaks or byte order mark a tracker's script can leave in front of its answer.</summary>
