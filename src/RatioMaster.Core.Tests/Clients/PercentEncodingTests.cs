@@ -60,6 +60,7 @@ namespace RatioMaster.Core.Tests.Clients
         [InlineData("100%", "100%25")]
         [InlineData("%zz%4", "%25zz%254")]
         [InlineData("{port}\t\"", "%7Bport%7D%09%22")]
+        [InlineData("\u00e9\u0416%7e\ud83d\ude00", "%E9%D0%96%7e%F0%9F%98%80")]
         public void ATypedValueIsEscapedWithoutChangingItsBytes(string typed, string expected)
         {
             var escaped = PercentEncoding.EscapeTyped(typed);

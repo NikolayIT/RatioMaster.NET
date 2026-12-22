@@ -46,7 +46,7 @@ namespace RatioMaster.Core.Clients
         /// </summary>
         public static string EscapeTyped(string value)
         {
-            ArgumentNullException.ThrowIfNull(value);
+            value = ToLatin1(value);
             var builder = new StringBuilder(value.Length + 8);
             for (var i = 0; i < value.Length; i++)
             {
@@ -68,10 +68,13 @@ namespace RatioMaster.Core.Clients
             return builder.ToString();
         }
 
-        /// <summary>Turns a percent-encoded value back into its bytes; anything that is not a %xx escape is one Latin-1 byte.</summary>
+        /// <summary>
+        /// Turns a percent-encoded value back into its bytes; anything that is not a %xx escape is one Latin-1 byte, or the
+        /// bytes of its UTF-8 when it is not in Latin-1.
+        /// </summary>
         public static byte[] Decode(string value)
         {
-            ArgumentNullException.ThrowIfNull(value);
+            value = ToLatin1(value);
             var bytes = new List<byte>(value.Length);
             for (var i = 0; i < value.Length; i++)
             {
@@ -87,6 +90,15 @@ namespace RatioMaster.Core.Clients
             }
 
             return [.. bytes];
+        }
+
+        /// <summary>Puts the bytes of its UTF-8, as Latin-1 characters, in the place of every character that is not in Latin-1.</summary>
+        private static string ToLatin1(string value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            return value.All(c => c <= byte.MaxValue)
+                ? value
+                : string.Concat(value.EnumerateRunes().Select(r => r.Value <= byte.MaxValue ? r.ToString() : Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(r.ToString()))));
         }
 
         private static bool TryReadEscape(string value, int at, out byte escaped)
