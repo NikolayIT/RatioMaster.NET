@@ -105,9 +105,9 @@ namespace RatioMaster.App.Converters
         }
 
         /// <summary>
-        /// Puts lines into one text, only counting the rest when there are more than fit in a toast or a dialog. A long one
-        /// must not take the room of the others: it loses its middle, as it begins with the name of a torrent and ends with
-        /// what is wrong with it.
+        /// Puts lines into one text, only counting the rest when there are more than fit in a toast or a dialog. One must not
+        /// take the room of the others. A long one loses its middle, as it begins with the name of a torrent and ends with
+        /// what is wrong with it, and line breaks, which a name can have in it on Linux, become spaces.
         /// </summary>
         public static string FirstLines(IReadOnlyCollection<string> lines)
         {
@@ -118,7 +118,7 @@ namespace RatioMaster.App.Converters
                 return lines.First();
             }
 
-            var text = string.Join(Environment.NewLine, lines.Take(shown).Select(line => WithoutMiddle(line, length)));
+            var text = string.Join(Environment.NewLine, lines.Take(shown).Select(line => WithoutMiddle(line.ReplaceLineEndings(" "), length)));
             return lines.Count > shown ? $"{text}{Environment.NewLine}... (+{lines.Count - shown})" : text;
         }
 

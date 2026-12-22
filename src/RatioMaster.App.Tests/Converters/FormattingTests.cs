@@ -37,6 +37,8 @@ namespace RatioMaster.App.Tests.Converters
 
             Assert.Equal([$"{name[..80]}…{name[..74]}: bad", "short: bad", $"A{name[..79]}…{name[..69]}: also bad", "... (+2)"], lines);
             Assert.Equal((160, 160), (lines[0].Length, lines[2].Length));
+
+            Assert.Equal($"one two: bad{Environment.NewLine}2", Formatting.FirstLines(["one\ntwo: bad", "2"]));
         }
 
         /// <summary>A symbol of two parts stays whole or goes.</summary>
