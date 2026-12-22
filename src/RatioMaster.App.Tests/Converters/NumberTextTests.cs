@@ -53,6 +53,14 @@ namespace RatioMaster.App.Tests.Converters
             Assert.Equal(1.5m, NumberText.Fraction.Convert(text, typeof(decimal?), null, regional));
         }
 
+        [Theory]
+        [InlineData("99.9999999", "99.999999")]
+        [InlineData("100", "100")]
+        [InlineData("0.29", "0.29")]
+        [InlineData("-0.0000009", "0")]
+        public void ATorrentThatIsNotCompleteDoesNotShowAsComplete(string value, string expected) =>
+            Assert.Equal(expected, NumberText.Fraction.ConvertBack(decimal.Parse(value, CultureInfo.InvariantCulture), typeof(string), null, CultureInfo.InvariantCulture));
+
         [Fact]
         public void AnEmptyBoxHasNoText() => Assert.Null(NumberText.Fraction.ConvertBack(null, typeof(string), null, CultureInfo.InvariantCulture));
     }
