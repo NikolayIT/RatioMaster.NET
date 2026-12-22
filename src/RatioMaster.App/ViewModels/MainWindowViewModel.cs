@@ -306,6 +306,32 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
+        /// <summary>
+        /// The same as <see cref="ShutdownAsync"/> for when the system ends the program: holds up the calling (UI) thread
+        /// until every torrent has said goodbye to its tracker, or the time is up.
+        /// </summary>
+        public void ShutdownNow(TimeSpan timeout)
+        {
+            this.timer.Stop();
+            this.SaveLastSession();
+            this.settingsStore.Save(this.settings);
+            try
+            {
+                Task.WaitAll([.. this.Torrents.Select(t => t.StopInBackgroundAsync())], timeout);
+            }
+            catch (AggregateException)
+            {
+                // A stop that failed is as good as one that worked: the program ends either way.
+            }
+
+            foreach (var torrent in this.Torrents)
+            {
+                torrent.Refresh();
+            }
+
+            this.SaveLastSession();
+        }
+
         /// <summary>Replaces the settings (used after the settings dialog and by the window for placement).</summary>
         public void ApplySettings(AppSettings settings)
         {

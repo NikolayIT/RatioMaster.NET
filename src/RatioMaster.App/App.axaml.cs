@@ -65,11 +65,7 @@ namespace RatioMaster.App
 
                 viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop);
                 viewModel.RestoreRequested += (_, _) => window.RestoreFromTray();
-                desktop.ShutdownRequested += async (_, e) =>
-                {
-                    e.Cancel = true;
-                    await this.ShutdownAsync(desktop);
-                };
+                desktop.ShutdownRequested += this.OnShutdownRequested;
 
                 // macOS: clicking the Dock icon while the window is hidden in the menu bar brings it back.
                 if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
@@ -149,10 +145,21 @@ namespace RatioMaster.App
             return services.BuildServiceProvider();
         }
 
+        /// <summary>
+        /// The computer shuts down or the user signs out (or picks Quit on macOS, which looks the same). The system waits
+        /// a few seconds for the answer to this, and ends the program right after it, so there is no time to answer first
+        /// and stop the torrents after. Refusing, as the program used to, kept the computer on (issue #58).
+        /// </summary>
+        private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)
+        {
+            this.shuttingDown = true;
+            this.mainViewModel?.ShutdownNow(TimeSpan.FromSeconds(3));
+        }
+
         private async Task ShutdownAsync(IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // The window's close button, File > Exit, the tray menu and the system can all ask, also while the torrents
-            // are still stopping.
+            // The window's close button, File > Exit and the tray menu can all ask, also while the torrents are still
+            // stopping.
             if (this.shuttingDown)
             {
                 return;

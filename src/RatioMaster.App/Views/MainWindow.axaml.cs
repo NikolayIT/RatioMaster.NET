@@ -85,7 +85,10 @@ namespace RatioMaster.App.Views
         {
             this.SavePlacement();
 
-            if (!e.IsProgrammatic && this.ViewModel is { } viewModel)
+            // The end of the session of the user (and Quit on macOS) is not the user closing the window: hiding it in
+            // the tray instead would keep the computer from shutting down (issue #58). See App.OnShutdownRequested.
+            var isEnding = e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown;
+            if (!e.IsProgrammatic && !isEnding && this.ViewModel is { } viewModel)
             {
                 // Close to tray keeps the torrents announcing; quitting happens through File > Exit or the tray menu.
                 // Otherwise closing the window quits as File > Exit does, which stops the torrents and then closes it:
