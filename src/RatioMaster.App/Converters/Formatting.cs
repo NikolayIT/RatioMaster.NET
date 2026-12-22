@@ -117,5 +117,9 @@ namespace RatioMaster.App.Converters
         /// </summary>
         public static string Time(DateTimeOffset value, bool force24Hour) =>
             value.ToString(force24Hour ? "HH:mm:ss" : CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern, CultureInfo.CurrentCulture);
+
+        /// <summary>The time something happened, after its date unless that was today: a log can go back for weeks.</summary>
+        public static string Moment(DateTimeOffset value, bool force24Hour) =>
+            value.Date == DateTime.Today ? Time(value, force24Hour) : $"{value.ToString("d", CultureInfo.CurrentCulture)} {Time(value, force24Hour)}";
     }
 }

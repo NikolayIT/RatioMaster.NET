@@ -25,7 +25,7 @@ namespace RatioMaster.App.Tests.ViewModels
 
             this.files.LogTarget = Path.Combine(this.directory, "one.log");
             await this.log.SaveCommand.ExecuteAsync(null);
-            Assert.EndsWith("line 1", File.ReadAllText(this.files.LogTarget).TrimEnd(), StringComparison.Ordinal);
+            Assert.Equal("[1970-01-01 00:00:00] line 1", File.ReadAllText(this.files.LogTarget).TrimEnd());
             Assert.Single(this.notifications.Warnings);
         }
 

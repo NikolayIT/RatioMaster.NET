@@ -16,5 +16,13 @@ namespace RatioMaster.App.Tests.Converters
         [InlineData(100, 100)]
         public void OnlyWhatIsCompleteHasAHundredPercent(double value, double shown) =>
             Assert.Equal((shown / 100).ToString("P1", CultureInfo.CurrentCulture), Formatting.Percent(value));
+
+        [Fact]
+        public void WhatWasNotTodayHasItsDate()
+        {
+            var noon = new DateTimeOffset(DateTime.Today.AddHours(12));
+            Assert.Equal("12:00:00", Formatting.Moment(noon, force24Hour: true));
+            Assert.Equal(noon.AddDays(-1).ToString("d", CultureInfo.CurrentCulture) + " 12:00:00", Formatting.Moment(noon.AddDays(-1), force24Hour: true));
+        }
     }
 }

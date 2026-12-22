@@ -85,6 +85,9 @@ namespace RatioMaster.App.ViewModels
         private bool settingsSaveFailed;
         private bool stateChangeQueued;
 
+        /// <summary>The day the times in the Log and Tracker tabs were written on; those of other days have their date.</summary>
+        private DateTime today = DateTime.Today;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSelection))]
         [NotifyCanExecuteChangedFor(nameof(RemoveSelectedCommand))]
@@ -408,6 +411,12 @@ namespace RatioMaster.App.ViewModels
             this.TrayToolTip = this.BuildTrayToolTip(running, up, down);
             this.FollowStateChanges();
 
+            if (this.today != DateTime.Today)
+            {
+                this.today = DateTime.Today;
+                this.WriteTimesAgain();
+            }
+
             if (this.sessionSaveDue)
             {
                 this.SaveLastSession();
@@ -521,6 +530,13 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.UpdateCommands();
+        }
+
+        /// <summary>Writes the times in the open Log and Tracker tabs again; the others get theirs when they are shown.</summary>
+        private void WriteTimesAgain()
+        {
+            this.SelectedTorrent?.Log.Rebuild();
+            this.SelectedTorrent?.Tracker.Rebuild();
         }
 
         /// <summary>Follows a change of state once for all the torrents that change together.</summary>
@@ -1141,10 +1157,8 @@ namespace RatioMaster.App.ViewModels
                 ThemeApplier.Apply(this.settings.Theme);
                 if (LogTimeConverter.Use24HourTime != this.settings.Use24HourTime)
                 {
-                    // The other logs get the new times when they are shown.
                     LogTimeConverter.Use24HourTime = this.settings.Use24HourTime;
-                    this.SelectedTorrent?.Log.Rebuild();
-                    this.SelectedTorrent?.Tracker.Rebuild();
+                    this.WriteTimesAgain();
                 }
             }
         }

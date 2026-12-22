@@ -4,6 +4,7 @@ namespace RatioMaster.App.ViewModels
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Text;
@@ -93,7 +94,7 @@ namespace RatioMaster.App.ViewModels
             }
         }
 
-        /// <summary>Shows the lines again, for a change in how their time is written.</summary>
+        /// <summary>Shows the lines again, for a change in how their time is written: another format, or a new day.</summary>
         public void Rebuild()
         {
             this.Entries.Clear();
@@ -164,8 +165,7 @@ namespace RatioMaster.App.ViewModels
             var builder = new StringBuilder(this.all.Count * 64);
             foreach (var entry in this.all)
             {
-                builder.Append('[').Append(Formatting.Time(entry.Time, LogTimeConverter.Use24HourTime)).Append("] ")
-                    .AppendLine(entry.Text);
+                builder.Append(CultureInfo.InvariantCulture, $"[{entry.Time:yyyy-MM-dd HH:mm:ss}] ").AppendLine(entry.Text);
             }
 
             return builder.ToString();

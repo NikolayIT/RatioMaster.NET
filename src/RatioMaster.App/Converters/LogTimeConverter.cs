@@ -17,7 +17,7 @@ namespace RatioMaster.App.Converters
         public static LogTimeConverter Instance { get; } = new();
 
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            value is DateTimeOffset time ? Formatting.Time(time, Use24HourTime) : null;
+            value is DateTimeOffset time ? Formatting.Moment(time, Use24HourTime) : null;
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
             throw new NotSupportedException();
