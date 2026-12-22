@@ -59,8 +59,8 @@ namespace RatioMaster.App
                 notifications.Attach(window);
                 if (catalogWarning is not null)
                 {
-                    // A broken user clients.json must not stop the app; say so once the window can show it.
-                    window.Opened += (_, _) => notifications.ShowWarning(Strings.CustomClientsIgnored, catalogWarning);
+                    // A broken user clients.json must not stop the app.
+                    notifications.ShowWarning(Strings.CustomClientsIgnored, catalogWarning);
                 }
 
                 viewModel.ExitRequested += async (_, _) => await this.ShutdownAsync(desktop);
