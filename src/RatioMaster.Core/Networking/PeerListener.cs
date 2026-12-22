@@ -133,11 +133,17 @@ namespace RatioMaster.Core.Networking
                         listener.Server.DualMode = true;
                     }
 
+                    // Windows and macOS let a dual-stack listener onto a port that another program has for IPv4, and that
+                    // program goes on getting the connections. Windows can be told not to; macOS refuses only a listener
+                    // for IPv4 alone, so that is tried first.
                     if (OperatingSystem.IsWindows())
                     {
-                        // Otherwise Windows lets a dual-stack listener onto a port that another program has for IPv4,
-                        // and that program goes on getting the connections.
                         listener.ExclusiveAddressUse = true;
+                    }
+                    else if (OperatingSystem.IsMacOS() && address.AddressFamily == AddressFamily.InterNetworkV6)
+                    {
+                        using var probe = new TcpListener(IPAddress.Any, port);
+                        probe.Start();
                     }
 
                     listener.Start();
