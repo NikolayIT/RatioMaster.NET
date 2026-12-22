@@ -32,6 +32,8 @@ namespace RatioMaster.Core.MemoryScan
         /// <summary>How much of a block is searched again together with the next one: more than the longest announce.</summary>
         private const int OverlapSize = 4 * 1024;
 
+        private const string PeerIdParameter = "&peer_id=";
+
         private readonly IProcessMemoryScanner scanner;
         private readonly ISystemClock clock;
         private readonly Lock gate = new();
@@ -174,7 +176,7 @@ namespace RatioMaster.Core.MemoryScan
                 at >= 0 && best is not { Worth: Announce.Whole };
                 at = text.IndexOf(marker, at + marker.Length, StringComparison.Ordinal))
             {
-                var announce = AnnounceFrom(at, text, keyLength);
+                var announce = AnnounceAt(at, text, keyLength);
                 if (best is null || announce.Worth > best.Worth)
                 {
                     best = announce;
@@ -190,20 +192,39 @@ namespace RatioMaster.Core.MemoryScan
         /// of an old announce can be in use again for something else, which cuts it off at any place, so one whose key is
         /// shorter than the client's is not a whole one.
         /// </summary>
-        private static Announce AnnounceFrom(int start, string text, int keyLength)
+        private static Announce AnnounceAt(int marker, string text, int keyLength)
         {
-            var end = start;
-            while (end < text.Length && text[end] is > ' ' and <= '~')
+            var end = marker;
+            while (end < text.Length && IsPartOfAnnounce(text[end]))
             {
                 end++;
             }
 
-            var announce = text[start..end] + " ";
-            var worth = PortRegex().IsMatch(announce) && Match(KeyRegex(), announce) is { } key
+            var announce = text[FindPeerId(marker, end, text)..end] + " ";
+            var worth = PeerIdRegex().IsMatch(announce) && PortRegex().IsMatch(announce) && Match(KeyRegex(), announce) is { } key
                 ? key.Length == keyLength ? Announce.Whole : Announce.WithKey
                 : 0;
             return new Announce(announce, worth, end == text.Length);
         }
+
+        /// <summary>
+        /// Gets where the peer ID of an announce begins. Mostly it is what is searched for, but the one of an own client in
+        /// clients.json can be any part of the announce: only the ID itself, or what stands before or after it.
+        /// </summary>
+        private static int FindPeerId(int marker, int end, string text)
+        {
+            var start = marker;
+            while (start > 0 && marker - start < OverlapSize && IsPartOfAnnounce(text[start - 1]))
+            {
+                start--;
+            }
+
+            var before = text.AsSpan(start, Math.Min(end, marker + PeerIdParameter.Length) - start).LastIndexOf(PeerIdParameter, StringComparison.Ordinal);
+            var after = text.AsSpan(marker, end - marker).IndexOf(PeerIdParameter, StringComparison.Ordinal);
+            return before >= 0 ? start + before : marker + Math.Max(after, 0);
+        }
+
+        private static bool IsPartOfAnnounce(char character) => character is > ' ' and <= '~';
 
         private static ScanValues Extract(string text, ClientProfile profile, Action<string>? log)
         {

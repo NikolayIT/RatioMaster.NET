@@ -106,6 +106,26 @@ namespace RatioMaster.Core.Tests.MemoryScan
             Assert.Equal("200", identity.NumWant);
         }
 
+        /// <summary>What a client is recognized by is up to the user in an own clients.json.</summary>
+        [Theory]
+        [InlineData("-UT360S-", 10)]
+        [InlineData("&key=", 10)]
+        [InlineData("&compact=1", 10)]
+        [InlineData("info_hash=", 10)]
+        [InlineData("-UT360S-", (64 * 1024) - 100)]
+        [InlineData("&compact=1", (64 * 1024) - 100)]
+        public void FindsAnAnnounceByAnyPartOfIt(string marker, int padding)
+        {
+            var client = Catalog.GetByName("uTorrent 3.6.0");
+            client = client with { MemoryScan = client.MemoryScan! with { SearchString = marker } };
+            var memory = MemoryWith(" -UT360S-\0GET /announce?uid=7&key=PRIVATE1&port=1&numwant=3&info_hash=%aa&peer_id=-UT360S-abc123&port=54321&key=DEADBEEF&numwant=175&compact=1 HTTP/1.1", padding);
+
+            var identity = new ClientValueScanner(new FakeProcessMemoryScanner(memory)).TryScan(client, Fallback);
+
+            Assert.NotNull(identity);
+            Assert.Equal(("-UT360S-abc123", "DEADBEEF", "54321", "175"), (identity.PeerId, identity.Key, identity.Port, identity.NumWant));
+        }
+
         /// <summary>A block that is only partly mapped cannot be read in one go, which used to skip what is there.</summary>
         [Fact]
         public void ReadsABlockThatIsOnlyPartlyMapped()
