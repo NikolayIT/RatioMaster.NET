@@ -144,7 +144,7 @@ namespace RatioMaster.Core.Tests.Tracker
         public async Task ThrowsAfterExhaustingConnectAttempts()
         {
             // Nothing is listening on this port.
-            var deadPort = GetClosedPort();
+            var deadPort = TestPorts.Next();
             var client = new TrackerHttpClient(options: new TrackerHttpClientOptions { ConnectAttempts = 2 });
 
             await Assert.ThrowsAsync<TrackerException>(async () =>
@@ -302,14 +302,5 @@ namespace RatioMaster.Core.Tests.Tracker
 
         private static byte[] AnnounceBody() =>
             new BencodeDictionary().Set("interval", 1800).Set("complete", 5).Set("incomplete", 2).ToBytes();
-
-        private static int GetClosedPort()
-        {
-            var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
-            return port;
-        }
     }
 }

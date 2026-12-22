@@ -1,8 +1,5 @@
 namespace RatioMaster.Core.Tests.Sessions
 {
-    using System.Net;
-    using System.Net.Sockets;
-
     using RatioMaster.Core.Abstractions;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Logging;
@@ -1068,7 +1065,7 @@ namespace RatioMaster.Core.Tests.Sessions
         [Fact]
         public async Task ListenerIsOpenedForDirectConnectionsAndClosedOnStop()
         {
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             var settings = QuietSettings() with { UseTcpListener = true };
             var (session, _) = this.Create(settings, identity: Identity(port.ToString()));
 
@@ -1087,7 +1084,7 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task TorrentsAnnouncedWithTheSamePortAllListenOnIt()
         {
             var pool = new PeerListenerPool();
-            var port = GetFreePort().ToString();
+            var port = TestPorts.Next().ToString();
             var settings = QuietSettings() with { UseTcpListener = true };
             var (first, _) = this.Create(settings, identity: Identity(port), listeners: pool);
             var (second, _) = this.Create(settings, identity: Identity(port), listeners: pool, infoHash: [.. Enumerable.Range(100, 20).Select(i => (byte)i)]);
@@ -1497,15 +1494,6 @@ namespace RatioMaster.Core.Tests.Sessions
 
                 await Task.Delay(50, Ct);
             }
-        }
-
-        private static int GetFreePort()
-        {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
-            return port;
         }
 
         private (TorrentSession Session, FakeTrackerClient Tracker) Create(

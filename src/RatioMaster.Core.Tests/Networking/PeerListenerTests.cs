@@ -5,6 +5,7 @@ namespace RatioMaster.Core.Tests.Networking
     using System.Text;
 
     using RatioMaster.Core.Networking;
+    using RatioMaster.Core.Tests.Fakes;
 
     public class PeerListenerTests
     {
@@ -17,7 +18,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task RepliesToAMatchingHandshake()
         {
             var infoHash = MakeInfoHash(1);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
             Assert.NotNull(registration);
 
@@ -38,7 +39,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task EveryTorrentOnAPortIsAnsweredWithItsOwnPeerId()
         {
             var pool = new PeerListenerPool();
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             var first = MakeInfoHash(10);
             var second = MakeInfoHash(50);
             await using var a = pool.Join(port, first, PeerId);
@@ -63,7 +64,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task AnswersWithThePeerIdBytesRatherThanTheirEscapedForm()
         {
             var infoHash = MakeInfoHash(70);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, "-UT360S-%96%b8R%7fn%f6%94q!%c9m%3f");
             Assert.NotNull(registration);
 
@@ -76,7 +77,7 @@ namespace RatioMaster.Core.Tests.Networking
         [Fact]
         public async Task IgnoresAHandshakeForAnotherTorrent()
         {
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, MakeInfoHash(2), PeerId);
             Assert.NotNull(registration);
 
@@ -91,7 +92,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task AnswersAsSoonAsItKnowsTheTorrent()
         {
             var infoHash = MakeInfoHash(90);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
             using var client = new TcpClient();
             await client.ConnectAsync(IPAddress.Loopback, port, Ct);
@@ -114,7 +115,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task HangsUpWithoutAResetWhenThePeerSendsMore()
         {
             var infoHash = MakeInfoHash(91);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
             using var client = new TcpClient();
             await client.ConnectAsync(IPAddress.Loopback, port, Ct);
@@ -138,7 +139,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task DoesNotTakeOtherProtocolsForAHandshake()
         {
             var infoHash = MakeInfoHash(92);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
             using var client = new TcpClient();
             await client.ConnectAsync(IPAddress.Loopback, port, Ct);
@@ -165,7 +166,7 @@ namespace RatioMaster.Core.Tests.Networking
         {
             Assert.SkipUnless(Socket.OSSupportsIPv6, "No IPv6 here.");
             var infoHash = MakeInfoHash(93);
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await using var registration = new PeerListenerPool().Join(port, infoHash, PeerId);
 
             using var client = new TcpClient(AddressFamily.InterNetworkV6);
@@ -182,7 +183,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task ThePortStaysOpenUntilTheLastTorrentOnItLeaves()
         {
             var pool = new PeerListenerPool();
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             var first = MakeInfoHash(20);
             var second = MakeInfoHash(60);
             var a = pool.Join(port, first, PeerId)!;
@@ -201,7 +202,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task APortIsOpenedAgainAfterTheLastTorrentLeftIt()
         {
             var pool = new PeerListenerPool();
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             var infoHash = MakeInfoHash(30);
             await pool.Join(port, infoHash, PeerId)!.DisposeAsync();
 
@@ -219,7 +220,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task APortThatIsFreedALittleLaterIsWaitedFor()
         {
             var pool = new PeerListenerPool();
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             await pool.Join(port, MakeInfoHash(30), PeerId)!.DisposeAsync();
             using var blocker = new TcpListener(IPAddress.Any, port);
             blocker.Start();
@@ -240,7 +241,7 @@ namespace RatioMaster.Core.Tests.Networking
         [Fact]
         public void JoinReturnsNullAndSaysWhyWhenThePortIsInUse()
         {
-            var port = GetFreePort();
+            var port = TestPorts.Next();
             using var blocker = new TcpListener(IPAddress.Any, port);
             blocker.Start();
             try
@@ -259,7 +260,7 @@ namespace RatioMaster.Core.Tests.Networking
         public async Task LogsWhenATorrentStartsAndStopsListening()
         {
             var messages = new List<string>();
-            var registration = new PeerListenerPool().Join(GetFreePort(), MakeInfoHash(4), PeerId, messages.Add)!;
+            var registration = new PeerListenerPool().Join(TestPorts.Next(), MakeInfoHash(4), PeerId, messages.Add)!;
 
             await registration.DisposeAsync();
             await registration.DisposeAsync(); // leaving twice is harmless
@@ -323,15 +324,6 @@ namespace RatioMaster.Core.Tests.Networking
             handshake.AddRange(infoHash);
             handshake.AddRange(Encoding.ASCII.GetBytes(peerId));
             return handshake.ToArray();
-        }
-
-        private static int GetFreePort()
-        {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
-            return port;
         }
     }
 }
