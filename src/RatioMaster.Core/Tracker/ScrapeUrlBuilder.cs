@@ -9,7 +9,9 @@ namespace RatioMaster.Core.Tracker
             ArgumentNullException.ThrowIfNull(trackerUrl);
             ArgumentNullException.ThrowIfNull(infoHashEncoded);
 
-            var slash = trackerUrl.LastIndexOf('/');
+            trackerUrl = trackerUrl.Trim();
+            var query = trackerUrl.IndexOf('?', StringComparison.Ordinal);
+            var slash = (query < 0 ? trackerUrl : trackerUrl[..query]).LastIndexOf('/');
             if (slash < 0 || slash + 1 + 8 > trackerUrl.Length)
             {
                 return null;

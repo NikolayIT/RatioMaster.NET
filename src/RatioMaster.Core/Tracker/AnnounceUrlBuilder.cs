@@ -13,7 +13,8 @@ namespace RatioMaster.Core.Tracker
             ArgumentNullException.ThrowIfNull(profile);
             ArgumentNullException.ThrowIfNull(values);
 
-            var url = trackerUrl + (trackerUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?");
+            var url = trackerUrl.Trim();
+            url += url.Contains('?', StringComparison.Ordinal) ? "&" : "?";
 
             var query = profile.Query;
             if (trackerEvent == TrackerEvent.Started && !profile.LocalIpOnStart)

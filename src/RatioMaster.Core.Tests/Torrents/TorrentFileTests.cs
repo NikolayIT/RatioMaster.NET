@@ -46,6 +46,19 @@ namespace RatioMaster.Core.Tests.Torrents
             Assert.Equal([3_000L, 5_000L], torrent.Files.Select(f => f.Length));
         }
 
+        [Theory]
+        [InlineData(-1, 5)]
+        [InlineData(long.MaxValue, 1)] // more than fits in the total
+        public void RejectsImpossibleFileLengths(long first, long second)
+        {
+            var info = TorrentBuilder.MultiFileInfo("Album", (["01.mp3"], 1), (["02.mp3"], 1));
+            var files = info.GetList("files")!;
+            ((BencodeDictionary)files[0]).Set("length", first);
+            ((BencodeDictionary)files[1]).Set("length", second);
+
+            Assert.Throws<TorrentFormatException>(() => TorrentFile.Parse(TorrentBuilder.Build(info)));
+        }
+
         [Fact]
         public void InfoHashIsComputedOverRawBytesEvenWhenKeysAreUnsorted()
         {

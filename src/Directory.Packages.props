@@ -4,6 +4,8 @@
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Engine: zstd answers of trackers; .NET itself gets zstd in version 11 -->
+    <PackageVersion Include="ZstdSharp.Port" Version="0.9.1" />
     <!-- UI -->
     <PackageVersion Include="Avalonia" Version="12.1.4" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />

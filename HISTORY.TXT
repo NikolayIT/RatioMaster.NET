@@ -19,6 +19,11 @@
 - RM: The TCP listener hangs up only after the peer has read its answer. It closed the connection with the rest of the peer's data unread, which resets it, and the peer could get the reset instead of the answer
 - RM: The TCP listener goes on after a connection that fails while it is accepted. It stopped answering for good, with its port still open
 - RM: A custom port that is no port number (70000, for example) no longer ends the torrent with "unexpected error"; it is announced as typed, and not listened on
+- RM: Tracker answers packed with zstd are read, and deflate in the zlib format. BitComet 2.22 and rTorrent 0.16.25 say they accept zstd and Cloudflare then sends it, so the interval, seeds and leechers of the trackers behind it were lost
+- RM: Numbers from a tracker that make no sense are cut to the possible range (an interval of 4294967295 seconds became the shortest one), or taken as unknown when negative
+- RM: Tracker addresses with international letters are sent in their ASCII form, as every client does, and blanks around a tracker address no longer end up in the request
+- RM: The scrape address is found when the part after the question mark has a slash in it
+- Global: A .torrent file with impossible file lengths is refused with an explanation instead of an unexpected error
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -36,6 +36,104 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Equal(12, response.Dictionary!.GetInteger("complete"));
         }
 
+        /// <summary>The compressions the emulated clients say they accept. Cloudflare answers with zstd to the ones that list it.</summary>
+        [Theory]
+        [InlineData("gzip")]
+        [InlineData("deflate")]
+        [InlineData("deflate", "raw")]
+        [InlineData("br")]
+        [InlineData("zstd")]
+        public void ParsesEveryCompressionTheClientsAccept(string encoding, string? variant = null)
+        {
+            var response = TrackerResponse.Parse(Http($"Content-Encoding: {encoding}\r\n", Compress(SampleAnnounceBody(), variant ?? encoding)));
+
+            Assert.NotNull(response.Dictionary);
+            Assert.Equal(12, response.Dictionary.GetInteger("complete"));
+        }
+
+        /// <summary>Some servers announce a compression and send the body as it is, or forget the end of the stream.</summary>
+        [Theory]
+        [InlineData("gzip")]
+        [InlineData("deflate")]
+        [InlineData("br")]
+        [InlineData("zstd")]
+        public void ReadsABodyThatIsNotCompressedAfterAll(string encoding)
+        {
+            var response = TrackerResponse.Parse(Http($"Content-Encoding: {encoding}\r\n", SampleAnnounceBody()));
+
+            Assert.NotNull(response.Dictionary);
+            Assert.Equal(12, response.Dictionary.GetInteger("complete"));
+        }
+
+        [Fact]
+        public void ReadsAGzipBodyWithoutItsChecksum()
+        {
+            var response = TrackerResponse.Parse(Http("Content-Encoding: gzip\r\n", Compress(SampleAnnounceBody(), "gzip")[..^8]));
+
+            Assert.NotNull(response.Dictionary);
+        }
+
+        [Theory]
+        [InlineData("gzip")]
+        [InlineData("zstd")]
+        public void DoesNotUnpackMoreThanAnAnswerCanBe(string encoding)
+        {
+            var response = TrackerResponse.Parse(Http($"Content-Encoding: {encoding}\r\n", Compress(new byte[50_000_000], encoding)));
+
+            Assert.InRange(response.Body.Length, TrackerResponse.MaxLength, TrackerResponse.MaxLength + 100_000);
+            Assert.Null(response.Dictionary);
+        }
+
+        [Theory]
+        [InlineData("\r\n\n ")]
+        [InlineData("\u00EF\u00BB\u00BF")] // a byte order mark
+        public void SkipsBlanksBeforeTheDictionary(string blanks)
+        {
+            var response = TrackerResponse.Parse(Http(string.Empty, [.. Encoding.Latin1.GetBytes(blanks), .. SampleAnnounceBody()]));
+
+            Assert.NotNull(response.Dictionary);
+        }
+
+        [Fact]
+        public void TakesTheAnswerAfterInterimResponses()
+        {
+            byte[] data = [.. "HTTP/1.1 103 Early Hints\r\nLink: </x>\r\n\r\n"u8, .. Http("X-Tracker: demo\r\n", SampleAnnounceBody())];
+
+            var response = TrackerResponse.Parse(data);
+
+            Assert.Equal(200, response.StatusCode);
+            Assert.Equal("demo", response.Headers["X-Tracker"]);
+            Assert.NotNull(response.Dictionary);
+        }
+
+        [Fact]
+        public void ChunkSizesBeyondTheBodyAreCutToIt()
+        {
+            byte[] body = [.. "7fffffff\r\n"u8, .. SampleAnnounceBody()];
+
+            var response = TrackerResponse.Parse(Http("Transfer-Encoding: chunked\r\n", body));
+
+            Assert.NotNull(response.Dictionary);
+        }
+
+        /// <summary>Casting them to int made an interval of 4294967295 seconds -1, and so the shortest one allowed.</summary>
+        [Theory]
+        [InlineData(4294967295, int.MaxValue)]
+        [InlineData(5000000000, int.MaxValue)]
+        [InlineData(-1, null)]
+        [InlineData(0, 0)]
+        public void KeepsNumbersInRange(long sent, int? expected)
+        {
+            var dictionary = new BencodeDictionary().Set("interval", sent).Set("complete", sent).Set("incomplete", sent);
+            var announce = AnnounceResponse.Parse(dictionary);
+            var hash = new byte[20];
+            var files = new BencodeDictionary().Set(Encoding.Latin1.GetString(hash), dictionary);
+            var scrape = ScrapeResponse.Parse(new BencodeDictionary().Set("files", files), hash);
+
+            Assert.Equal((expected, expected, expected), (announce.Interval, announce.Complete, announce.Incomplete));
+            Assert.Equal((expected, expected), (scrape.Complete, scrape.Incomplete));
+        }
+
         [Fact]
         public void ParsesChunkedBody()
         {
@@ -137,6 +235,24 @@ namespace RatioMaster.Core.Tests.Tracker
 
         private static byte[] Http(string headers, byte[] body) =>
             [.. Encoding.Latin1.GetBytes("HTTP/1.1 200 OK\r\n" + headers + "\r\n"), .. body];
+
+        private static byte[] Compress(byte[] body, string format)
+        {
+            using var output = new MemoryStream();
+            using (Stream compressor = format switch
+            {
+                "gzip" => new GZipStream(output, CompressionMode.Compress, leaveOpen: true),
+                "deflate" => new ZLibStream(output, CompressionMode.Compress, leaveOpen: true),
+                "raw" => new DeflateStream(output, CompressionMode.Compress, leaveOpen: true),
+                "br" => new BrotliStream(output, CompressionMode.Compress, leaveOpen: true),
+                _ => new ZstdSharp.CompressionStream(output),
+            })
+            {
+                compressor.Write(body);
+            }
+
+            return output.ToArray();
+        }
 
         private static byte[] SampleAnnounceBody()
         {

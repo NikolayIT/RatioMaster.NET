@@ -168,7 +168,7 @@ namespace RatioMaster.Core.Bencode
             }
 
             position += colon + 1;
-            if (position + length > data.Length)
+            if (length > data.Length - position)
             {
                 throw new BencodeException(string.Format(CultureInfo.CurrentCulture, Strings.BencodeStringTooLong, start, length, data.Length - position));
             }

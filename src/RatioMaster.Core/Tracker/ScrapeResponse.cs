@@ -46,9 +46,9 @@ namespace RatioMaster.Core.Tracker
 
             return new ScrapeResponse(
                 null,
-                (int?)stats.GetInteger("complete"),
-                (int?)stats.GetInteger("downloaded"),
-                (int?)stats.GetInteger("incomplete"));
+                stats.GetCount("complete"),
+                stats.GetCount("downloaded"),
+                stats.GetCount("incomplete"));
         }
     }
 }

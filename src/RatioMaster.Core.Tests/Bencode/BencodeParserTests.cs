@@ -88,6 +88,7 @@ namespace RatioMaster.Core.Tests.Bencode
         [InlineData("5:abc")]
         [InlineData("x")]
         [InlineData("-1:a")]
+        [InlineData("2147483647:abc")] // its end does not fit in an int
         [InlineData("l")]
         [InlineData("d")]
         [InlineData("d3:key")]

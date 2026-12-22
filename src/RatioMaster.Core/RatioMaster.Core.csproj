@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ZstdSharp.Port" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="RatioMaster.Core.Tests" />
   </ItemGroup>
 

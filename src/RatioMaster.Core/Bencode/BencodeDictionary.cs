@@ -55,6 +55,9 @@ namespace RatioMaster.Core.Bencode
 
         public long? GetInteger(string key) => this.TryGetValue(key, out var v) && v is BencodeInteger i ? i.Value : null;
 
+        /// <summary>A number that cannot be negative, cut to what an int holds, or null when missing or negative.</summary>
+        public int? GetCount(string key) => this.GetInteger(key) is { } value and >= 0 ? (int)Math.Min(value, int.MaxValue) : null;
+
         public BencodeList? GetList(string key) => this.TryGetValue(key, out var v) ? v as BencodeList : null;
 
         public BencodeDictionary? GetDictionary(string key) => this.TryGetValue(key, out var v) ? v as BencodeDictionary : null;

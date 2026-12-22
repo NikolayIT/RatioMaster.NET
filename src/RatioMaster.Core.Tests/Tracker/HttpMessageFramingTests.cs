@@ -44,6 +44,16 @@ namespace RatioMaster.Core.Tests.Tracker
         }
 
         [Fact]
+        public void InterimResponsesAreNotTheAnswer()
+        {
+            const string hints = "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 103 Early Hints\r\nLink: </x>\r\n\r\n";
+            Assert.False(HttpMessageFraming.IsComplete(Bytes(hints)));
+            Assert.False(HttpMessageFraming.IsComplete(Bytes(hints + "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n")));
+            Assert.True(HttpMessageFraming.IsComplete(Bytes(hints + "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nde")));
+            Assert.Equal(hints.Length, HttpMessageFraming.FinalResponseStart(Bytes(hints + "HTTP/1.1 200 OK\r\n\r\n")));
+        }
+
+        [Fact]
         public void BareLineFeedsAreAcceptedAsHeaderTerminator()
         {
             Assert.True(HttpMessageFraming.IsComplete(Bytes("HTTP/1.1 200 OK\nContent-Length: 2\n\nok")));

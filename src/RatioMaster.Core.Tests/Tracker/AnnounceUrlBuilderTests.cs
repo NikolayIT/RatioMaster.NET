@@ -93,6 +93,17 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.EndsWith("&key=ABCD1234&event=stopped", stopped, StringComparison.Ordinal);
         }
 
+        /// <summary>A blank after the address used to end up in the middle of the URL, which then named another page.</summary>
+        [Fact]
+        public void LeavesOutBlanksAroundTheTrackerAddress()
+        {
+            var profile = ClientProfileCatalog.Load().GetByName("uTorrent 3.6.0");
+
+            var url = AnnounceUrlBuilder.Build(" http://tracker.test/announce \n", profile, Values(), TrackerEvent.None);
+
+            Assert.StartsWith("http://tracker.test/announce?info_hash=", url, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void UsesAmpersandWhenTheTrackerAlreadyHasAQuery()
         {

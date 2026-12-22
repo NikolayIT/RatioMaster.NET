@@ -6,9 +6,18 @@ namespace RatioMaster.Core.Tracker
 
     using RatioMaster.Core.Bencode;
 
+    using ZstdSharp;
+    using ZstdSharp.Unsafe;
+
     /// <summary>A parsed raw HTTP tracker response: status, headers, decoded body and its bencode dictionary.</summary>
     public sealed class TrackerResponse
     {
+        /// <summary>The largest answer read, packed or not; libtorrent stops at 1 MB. Nothing larger is a tracker's.</summary>
+        internal const int MaxLength = 4 * 1024 * 1024;
+
+        /// <summary>The largest window (8 MB) a zstd answer may ask for, as in browsers (RFC 9659); zstd itself allows 128 MB.</summary>
+        private const int MaxZstdWindowLog = 23;
+
         private TrackerResponse(
             int statusCode,
             string statusLine,
@@ -46,6 +55,7 @@ namespace RatioMaster.Core.Tracker
         public static TrackerResponse Parse(byte[] data)
         {
             ArgumentNullException.ThrowIfNull(data);
+            data = data[HttpMessageFraming.FinalResponseStart(data)..];
 
             var (headerLength, bodyStart) = FindHeaderBoundary(data);
             var rawHeaders = Encoding.Latin1.GetString(data, 0, headerLength);
@@ -77,11 +87,22 @@ namespace RatioMaster.Core.Tracker
             BencodeDictionary? dictionary = null;
             if (statusCode is < 300 or >= 400)
             {
-                BencodeParser.TryParse(bodyBytes, out var parsed);
+                BencodeParser.TryParse(SkipBlank(bodyBytes), out var parsed);
                 dictionary = parsed as BencodeDictionary;
             }
 
             return new TrackerResponse(statusCode, statusLine, rawHeaders, headers, bodyBytes, dictionary);
+        }
+
+        /// <summary>Skips the line breaks or byte order mark a tracker's script can leave in front of its answer.</summary>
+        private static ReadOnlySpan<byte> SkipBlank(ReadOnlySpan<byte> body)
+        {
+            if (body.StartsWith("\uFEFF"u8))
+            {
+                body = body[3..];
+            }
+
+            return body.TrimStart(" \t\r\n"u8);
         }
 
         private static (int HeaderLength, int BodyStart) FindHeaderBoundary(byte[] data)
@@ -132,11 +153,7 @@ namespace RatioMaster.Core.Tracker
                 }
 
                 position = lineEnd + 2;
-                if (position + chunkSize > body.Length)
-                {
-                    chunkSize = body.Length - position;
-                }
-
+                chunkSize = Math.Min(chunkSize, body.Length - position);
                 output.Write(body, position, chunkSize);
                 position += chunkSize + 2; // skip the chunk data and its trailing CRLF
             }
@@ -157,33 +174,58 @@ namespace RatioMaster.Core.Tracker
             return -1;
         }
 
+        /// <summary>Unpacks a body in any of the ways the clients say they accept, up to <see cref="MaxLength"/> bytes.</summary>
         private static byte[] Decompress(byte[] body, string contentEncoding)
         {
-            var encoding = contentEncoding.Trim().ToLowerInvariant();
+            using var input = new MemoryStream(body);
+            using var decompressor = Decompressor(contentEncoding.Trim().ToLowerInvariant(), body, input);
+            if (decompressor is null)
+            {
+                return body;
+            }
+
+            using var output = new MemoryStream();
             try
             {
-                Stream Wrap(Stream source) => encoding switch
+                var buffer = new byte[16 * 1024];
+                while (output.Length < MaxLength && decompressor.Read(buffer) is > 0 and var read)
                 {
-                    "gzip" or "x-gzip" => new GZipStream(source, CompressionMode.Decompress),
-                    "deflate" => new DeflateStream(source, CompressionMode.Decompress),
-                    "br" => new BrotliStream(source, CompressionMode.Decompress),
-                    _ => source,
-                };
-
-                if (encoding is not ("gzip" or "x-gzip" or "deflate" or "br"))
+                    output.Write(buffer, 0, read);
+                }
+            }
+            catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or EndOfStreamException or ZstdException)
+            {
+                // Cut off or damaged, or not packed at all, whatever the header says: go on with what came out of it, or
+                // with the body as it is.
+                if (output.Length == 0)
                 {
                     return body;
                 }
-
-                using var input = new MemoryStream(body);
-                using var decompressor = Wrap(input);
-                using var output = new MemoryStream();
-                decompressor.CopyTo(output);
-                return output.ToArray();
             }
-            catch (InvalidDataException)
+
+            return output.ToArray();
+        }
+
+        private static Stream? Decompressor(string encoding, byte[] body, Stream input)
+        {
+            switch (encoding)
             {
-                return body;
+                case "gzip" or "x-gzip":
+                    return new GZipStream(input, CompressionMode.Decompress);
+
+                // The name stands for the zlib format, but some servers send the deflate data alone.
+                case "deflate" or "x-deflate":
+                    return body.Length > 1 && (body[0] & 0x0F) == 8 && ((body[0] << 8) | body[1]) % 31 == 0
+                        ? new ZLibStream(input, CompressionMode.Decompress)
+                        : new DeflateStream(input, CompressionMode.Decompress);
+                case "br":
+                    return new BrotliStream(input, CompressionMode.Decompress);
+                case "zstd":
+                    var zstd = new DecompressionStream(input);
+                    zstd.SetParameter(ZSTD_dParameter.ZSTD_d_windowLogMax, MaxZstdWindowLog);
+                    return zstd;
+                default:
+                    return null;
             }
         }
     }

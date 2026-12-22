@@ -20,6 +20,7 @@ namespace RatioMaster.Core.Torrents
             IReadOnlyList<string> announceList,
             string name,
             IReadOnlyList<TorrentFileEntry> files,
+            long totalLength,
             long pieceLength,
             int pieceCount)
         {
@@ -32,7 +33,7 @@ namespace RatioMaster.Core.Torrents
             this.AnnounceList = announceList;
             this.Name = name;
             this.Files = files;
-            this.TotalLength = files.Sum(f => f.Length);
+            this.TotalLength = totalLength;
             this.PieceLength = pieceLength;
             this.PieceCount = pieceCount;
             this.IsSingleFile = info.ContainsKey("length");
@@ -125,6 +126,16 @@ namespace RatioMaster.Core.Torrents
 
             var name = info.GetUtf8Text("name.utf-8") ?? info.GetUtf8Text("name") ?? string.Empty;
             var files = ReadFiles(info, name);
+            var totalLength = 0L;
+            foreach (var file in files)
+            {
+                if (file.Length < 0 || file.Length > long.MaxValue - totalLength)
+                {
+                    throw new TorrentFormatException(Strings.TorrentInvalidFileEntry);
+                }
+
+                totalLength += file.Length;
+            }
 
             var announce = root.GetUtf8Text("announce")?.Trim() ?? string.Empty;
             var announceList = new List<string>();
@@ -161,7 +172,7 @@ namespace RatioMaster.Core.Torrents
                 announce = announceList[0];
             }
 
-            return new TorrentFile(path, root, info, infoHash, announce, announceList, name, files, pieceLength, pieces.Length / 20);
+            return new TorrentFile(path, root, info, infoHash, announce, announceList, name, files, totalLength, pieceLength, pieces.Length / 20);
         }
 
         public byte[] GetInfoHashBytes() => (byte[])this.infoHash.Clone();

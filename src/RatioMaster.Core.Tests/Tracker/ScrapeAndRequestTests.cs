@@ -13,6 +13,8 @@ namespace RatioMaster.Core.Tests.Tracker
         [InlineData("http://t/announce", "http://t/scrape?info_hash=%aa")]
         [InlineData("http://t/announce?passkey=x", "http://t/scrape?passkey=x&info_hash=%aa")]
         [InlineData("http://t.org/tracker/announce.php", "http://t.org/tracker/scrape.php?info_hash=%aa")]
+        [InlineData("http://t.test/announce?key=ab/cd", "http://t.test/scrape?key=ab/cd&info_hash=%aa")]
+        [InlineData(" http://t.test/announce\n", "http://t.test/scrape?info_hash=%aa")]
         public void DerivesScrapeUrlFromAnnounce(string announce, string expected)
         {
             Assert.Equal(expected, ScrapeUrlBuilder.TryBuild(announce, "%aa"));

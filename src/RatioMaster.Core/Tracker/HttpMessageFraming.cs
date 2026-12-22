@@ -17,6 +17,7 @@ namespace RatioMaster.Core.Tracker
         /// </summary>
         public static bool IsComplete(ReadOnlySpan<byte> data)
         {
+            data = data[FinalResponseStart(data)..];
             var bodyStart = FindBodyStart(data);
             if (bodyStart < 0)
             {
@@ -25,8 +26,7 @@ namespace RatioMaster.Core.Tracker
 
             var headerText = Encoding.Latin1.GetString(data[..bodyStart]);
             var lines = headerText.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
-            var statusCode = ParseStatusCode(lines.Length > 0 ? lines[0] : string.Empty);
-            if (statusCode is (>= 100 and < 200) or 204 or 304)
+            if (ParseStatusCode(lines.Length > 0 ? lines[0] : string.Empty) is 204 or 304)
             {
                 return true;
             }
@@ -65,6 +65,25 @@ namespace RatioMaster.Core.Tracker
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Gets where the answer itself starts. A server may send interim responses before it (103 Early Hints, for
+        /// example), each a status line and headers without a body.
+        /// </summary>
+        public static int FinalResponseStart(ReadOnlySpan<byte> data)
+        {
+            var start = 0;
+            while (true)
+            {
+                var length = FindBodyStart(data[start..]);
+                if (length < 0 || ParseStatusCode(Encoding.Latin1.GetString(data.Slice(start, length)).Split('\r', '\n')[0]) is < 100 or >= 200)
+                {
+                    return start;
+                }
+
+                start += length;
+            }
         }
 
         /// <summary>The index of the first body byte, or -1 while the header block is still incomplete.</summary>

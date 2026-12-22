@@ -12,11 +12,11 @@ namespace RatioMaster.Core.Tracker
         {
             this.FailureReason = dictionary.GetDisplayText("failure reason");
             this.WarningMessage = dictionary.GetDisplayText("warning message");
-            this.Interval = ToInt(dictionary, "interval");
-            this.MinInterval = ToInt(dictionary, "min interval") ?? ToInt(dictionary, "min_interval");
-            this.Complete = ToInt(dictionary, "complete");
-            this.Incomplete = ToInt(dictionary, "incomplete");
-            this.Downloaded = ToInt(dictionary, "downloaded");
+            this.Interval = dictionary.GetCount("interval");
+            this.MinInterval = dictionary.GetCount("min interval") ?? dictionary.GetCount("min_interval");
+            this.Complete = dictionary.GetCount("complete");
+            this.Incomplete = dictionary.GetCount("incomplete");
+            this.Downloaded = dictionary.GetCount("downloaded");
             this.TrackerId = dictionary.GetLatin1Text("tracker id");
             this.Peers = ParsePeers(dictionary);
             this.ExtraKeys = dictionary.Keys
@@ -53,9 +53,6 @@ namespace RatioMaster.Core.Tracker
             ArgumentNullException.ThrowIfNull(dictionary);
             return new AnnounceResponse(dictionary);
         }
-
-        private static int? ToInt(BencodeDictionary dictionary, string key) =>
-            dictionary.GetInteger(key) is { } value ? (int)value : null;
 
         private static List<TrackerPeer> ParsePeers(BencodeDictionary dictionary)
         {
@@ -104,7 +101,7 @@ namespace RatioMaster.Core.Tracker
 
                 var ip = peer.GetLatin1Text("ip");
                 var port = peer.GetInteger("port") ?? (int.TryParse(peer.GetLatin1Text("port"), out var p) ? p : (long?)null);
-                if (ip is not null && port is not null)
+                if (ip is not null && port is >= 0 and <= IPEndPoint.MaxPort)
                 {
                     peers.Add(new TrackerPeer(ip, (int)port.Value, peer.GetLatin1Text("peer id")));
                 }
