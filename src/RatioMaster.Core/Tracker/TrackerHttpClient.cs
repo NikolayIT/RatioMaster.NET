@@ -151,8 +151,9 @@ namespace RatioMaster.Core.Tracker
                     throw new TrackerException(error?.Message ?? Strings.TrackerEmptyResponse);
                 }
 
+                // An error page is an answer as well, and says more than the reset after it.
                 var response = TrackerResponse.Parse(data);
-                return error is null || response.Dictionary is not null || response.IsRedirect
+                return error is null || response.Dictionary is not null || response.IsRedirect || response.StatusCode >= 400
                     ? response
                     : throw new TrackerException(error.Message, error);
             }

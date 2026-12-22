@@ -213,11 +213,15 @@ namespace RatioMaster.Core.Tests.Tracker
         public async Task KeepsAnAnswerThatEndsWithAReset()
         {
             byte[] answer = [.. "HTTP/1.0 200 OK\r\n\r\n"u8, .. AnnounceBody()];
-            var transport = new ScriptedTransport(answer, answer[..^3]) { ErrorAfterAnswer = new IOException("reset") };
+            var page = "HTTP/1.0 502 Bad Gateway\r\n\r\n<html>"u8.ToArray();
+            var transport = new ScriptedTransport(answer, page, answer[..^3]) { ErrorAfterAnswer = new IOException("reset") };
             var client = new TrackerHttpClient(transport);
 
             var response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
             Assert.NotNull(response.Dictionary);
+
+            response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
+            Assert.Equal(502, response.StatusCode);
 
             var error = await Assert.ThrowsAsync<TrackerException>(async () =>
                 await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
