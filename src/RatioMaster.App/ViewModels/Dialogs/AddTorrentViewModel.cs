@@ -93,7 +93,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
                     return Core.Tracker.TrackerUrl.Validate(this.TrackerUrl);
                 }
 
-                var unsupported = this.Torrents.Count(t => !Core.Tracker.TrackerUrl.IsValid(t.File.PreferredAnnounce));
+                var unsupported = this.Torrents.Count(t => !Core.Tracker.TrackerUrl.IsValid(t.TrackerUrl));
                 return unsupported switch
                 {
                     0 => null,
@@ -106,6 +106,9 @@ namespace RatioMaster.App.ViewModels.Dialogs
         /// <summary>Parses the given .torrent paths and adds them to the dialog.</summary>
         public void AddFiles(IEnumerable<string> paths)
         {
+            // With a second one, the boxes for the name and the tracker of the first are gone.
+            this.KeepEdits();
+            var isFirst = !this.HasTorrents;
             var problems = new List<string>();
             foreach (var path in paths)
             {
@@ -130,7 +133,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.Error = problems.Count > 0 ? Formatting.FirstLines(problems) : null;
 
             this.Selected ??= this.Torrents.FirstOrDefault();
-            if (this.Torrents.Count == 1 && this.Selected is not null)
+            if (isFirst && this.IsSingle && this.Selected is not null)
             {
                 this.DisplayName = this.Selected.Name;
                 this.TrackerUrls.Clear();
@@ -149,6 +152,17 @@ namespace RatioMaster.App.ViewModels.Dialogs
             this.AddCommand.NotifyCanExecuteChanged();
         }
 
+        /// <summary>Gives the only torrent the name and the tracker in the boxes; one that was emptied means the torrent's own.</summary>
+        private void KeepEdits()
+        {
+            if (this.IsSingle)
+            {
+                var torrent = this.Torrents[0];
+                torrent.Name = string.IsNullOrWhiteSpace(this.DisplayName) ? torrent.File.Name : this.DisplayName;
+                torrent.TrackerUrl = string.IsNullOrWhiteSpace(this.TrackerUrl) ? torrent.File.PreferredAnnounce : this.TrackerUrl.Trim();
+            }
+        }
+
         [RelayCommand]
         private async Task BrowseAsync()
         {
@@ -162,20 +176,9 @@ namespace RatioMaster.App.ViewModels.Dialogs
         [RelayCommand(CanExecute = nameof(CanAdd))]
         private void Add()
         {
+            this.KeepEdits();
             var settings = this.Settings.ToSettings();
-            var requests = new List<AddTorrentRequest>(this.Torrents.Count);
-            foreach (var torrent in this.Torrents)
-            {
-                var trackerUrl = this.IsSingle && !string.IsNullOrWhiteSpace(this.TrackerUrl) ? this.TrackerUrl.Trim() : torrent.File.PreferredAnnounce;
-                var name = this.IsSingle && !string.IsNullOrWhiteSpace(this.DisplayName) ? this.DisplayName : torrent.Name;
-                requests.Add(new AddTorrentRequest(
-                    TorrentDescriptor.FromFile(torrent.File, trackerUrl),
-                    name,
-                    settings,
-                    this.StartImmediately));
-            }
-
-            this.Close(requests);
+            this.Close([.. this.Torrents.Select(t => new AddTorrentRequest(TorrentDescriptor.FromFile(t.File, t.TrackerUrl), t.Name, settings, this.StartImmediately))]);
         }
 
         [RelayCommand]

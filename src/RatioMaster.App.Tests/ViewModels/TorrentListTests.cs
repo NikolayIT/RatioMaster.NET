@@ -310,6 +310,26 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task WhatIsTypedInForATorrentStaysWhenMoreAreAdded() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var one = app.WriteTorrent("one.iso");
+            var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
+            dialog.AddFiles([one]);
+            dialog.DisplayName = "mine";
+            dialog.TrackerUrl = " http://mine.test/announce ";
+
+            // Nothing new in these.
+            dialog.AddFiles([one, Path.Combine(app.Folder, "missing.torrent")]);
+            Assert.Equal(("mine", " http://mine.test/announce "), (dialog.DisplayName, dialog.TrackerUrl));
+
+            dialog.AddFiles([app.WriteTorrent("two.iso", announce: "http://two.test/announce")]);
+            Assert.Equal(["mine", "two.iso"], dialog.Torrents.Select(t => t.Name));
+            dialog.AddCommand.Execute(null);
+            Assert.Equal(["mine http://mine.test/announce", "two.iso http://two.test/announce"], (await dialog.Result)!.Select(r => $"{r.DisplayName} {r.Descriptor.TrackerUrl}"));
+        });
+
+        [Fact]
         public Task TheAddDialogLooksForMoreTorrentsWhereTheLastOnesWere() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

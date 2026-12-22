@@ -20,7 +20,11 @@ namespace RatioMaster.App.ViewModels.Dialogs
     {
         public TorrentFile File { get; } = file;
 
-        public string Name => this.File.Name;
+        /// <summary>Gets or sets its name in the list: the one in the file, unless the user types in another one.</summary>
+        public string Name { get; set; } = file.Name;
+
+        /// <summary>Gets or sets the tracker to announce to: the one in the file, unless the user picks another one.</summary>
+        public string TrackerUrl { get; set; } = file.PreferredAnnounce;
 
         public string InfoHash => this.File.InfoHashHex;
 
