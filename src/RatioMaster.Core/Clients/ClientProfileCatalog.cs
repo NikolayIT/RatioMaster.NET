@@ -166,20 +166,20 @@ namespace RatioMaster.Core.Clients
         /// </summary>
         private static int PlaceOf(ClientProfileEntry? entry, List<ClientProfileEntry?> clients)
         {
-            var number = NumberOf(entry?.Version);
-            var older = number is null ? -1 : clients.FindIndex(client => client?.Family == entry?.Family && NumberOf(client?.Version) < number);
+            var numbers = NumbersOf(entry?.Version);
+            var older = clients.FindIndex(client => client?.Family == entry?.Family && NumbersOf(client?.Version).AsSpan().SequenceCompareTo(numbers) < 0);
             return older >= 0 ? older : clients.Count;
         }
 
-        /// <summary>Reads the number a version begins with, which is all that can be compared of "7.11.0 (47255)" or "3.1.0b".</summary>
-        private static Version? NumberOf(string? version)
-        {
-            var match = VersionNumberRegex().Match(version ?? string.Empty);
-            return match.Success && Version.TryParse(match.Groups[1].Value + (match.Groups[2].Success ? string.Empty : ".0"), out var number) ? number : null;
-        }
+        /// <summary>
+        /// Reads the numbers of a version that are compared one after another: 7, 11, 0 and 47255 of "7.11.0 (47255)". The one of
+        /// "5.2.4 beta 2" is not among them, as that is no newer than 5.2.4.
+        /// </summary>
+        private static int[] NumbersOf(string? version) =>
+            [.. NumberRegex().Matches(version ?? string.Empty).Select(number => int.Parse(number.Value, CultureInfo.InvariantCulture))];
 
-        [GeneratedRegex(@"^([0-9]+(\.[0-9]+){0,3})")]
-        private static partial Regex VersionNumberRegex();
+        [GeneratedRegex(@"(?<=^[^0-9]*[0-9.]*)[0-9]{1,9}|(?<=\()[0-9]{1,9}(?=\))")]
+        private static partial Regex NumberRegex();
 
         private static ClientCatalogDocument ReadEmbedded()
         {

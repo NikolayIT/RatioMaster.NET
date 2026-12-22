@@ -459,6 +459,11 @@ namespace RatioMaster.Core.Tests.Clients
         [InlineData("Transmission", "nightly", new[] { "3.00", "2.94", "nightly" })]
         [InlineData("BitTorrent", "7.12 (48000)", new[] { "7.12 (48000)", "7.11.0 (47255)" })]
         [InlineData("BitTorrent", "8", new[] { "8", "7.11.0 (47255)" })]
+        [InlineData("BitTorrent", "7.11.0 (47256)", new[] { "7.11.0 (47256)", "7.11.0 (47255)" })]
+        [InlineData("BitTorrent", "7.11.0 (46000)", new[] { "7.11.0 (47255)", "7.11.0 (46000)" })]
+        [InlineData("BitTorrent", "7.11.0-rc1", new[] { "7.11.0 (47255)", "7.11.0-rc1" })]
+        [InlineData("Transmission", "3.00 beta 2", new[] { "3.00", "3.00 beta 2", "2.94" })]
+        [InlineData("Transmission", "v2.95", new[] { "3.00", "v2.95", "2.94" })]
         [InlineData("MyClient", "1.0", new[] { "1.0" })]
         public void AVersionFromTheUserFileStandsBeforeTheOlderOnes(string family, string version, string[] expected)
         {
