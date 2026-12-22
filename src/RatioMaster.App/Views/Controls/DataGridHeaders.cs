@@ -1,6 +1,7 @@
 namespace RatioMaster.App.Views.Controls
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
 
     using Avalonia;
@@ -18,11 +19,12 @@ namespace RatioMaster.App.Views.Controls
         /// Measures every header the grid has created and widens its column to fit it. Columns for which
         /// <paramref name="mayWiden"/> returns false keep their width, and a column is never made narrower.
         /// </summary>
-        public static void Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden)
+        /// <returns>The columns that are wider now.</returns>
+        public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden)
         {
             ArgumentNullException.ThrowIfNull(grid);
             ArgumentNullException.ThrowIfNull(mayWiden);
-            var isAnyWider = false;
+            var wider = new List<DataGridColumn>();
             foreach (var header in grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
@@ -37,14 +39,16 @@ namespace RatioMaster.App.Views.Controls
                 if (needed > column.Width.Value)
                 {
                     column.Width = new DataGridLength(needed);
-                    isAnyWider = true;
+                    wider.Add(column);
                 }
             }
 
-            if (isAnyWider)
+            if (wider.Count > 0)
             {
                 ShareWidthAgain(grid);
             }
+
+            return wider;
         }
 
         /// <summary>

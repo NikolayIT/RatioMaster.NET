@@ -63,6 +63,23 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        [Fact]
+        public Task OnlyWidthsTheUserChoseAreRemembered() => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            var window = Show(app.ViewModel, width: 2400);
+            var declared = new MainWindow().TorrentGrid.Columns.ToDictionary(column => (string)column.Tag!, column => column.Width.Value);
+            var columns = window.TorrentGrid.Columns.ToDictionary(column => (string)column.Tag!);
+            Assert.True(columns["Downloaded"].Width.Value > declared["Downloaded"]);
+            Assert.True(columns["Update in"].Width.Value > declared["Update in"]);
+            columns["Update in"].Width = new DataGridLength(222);
+            window.Close();
+
+            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => column.Width);
+            Assert.Equal(declared["Downloaded"], saved["Downloaded"]);
+            Assert.Equal(222, saved["Update in"]);
+        });
+
         private static IEnumerable<object?> HeadersCutShort(MainWindow window) =>
             window.GetVisualDescendants().OfType<DataGridColumnHeader>()
                 .Where(header => header.IsVisible && header.GetVisualDescendants().OfType<TextBlock>().Any(t => t.TextLayout.TextLines.Any(line => line.HasCollapsed)))

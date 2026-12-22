@@ -28,6 +28,9 @@ namespace RatioMaster.App.Views
         /// <summary>The column widths the view declares, before any saved layout is applied.</summary>
         private readonly Dictionary<DataGridColumn, DataGridLength> defaultColumnWidths = [];
 
+        /// <summary>The widths of the columns that were only widened for the headers of this language.</summary>
+        private readonly Dictionary<DataGridColumn, double> fittedColumnWidths = [];
+
         private MainWindowViewModel? viewModel;
         private double detailsPaneHeight = 300;
 
@@ -429,8 +432,15 @@ namespace RatioMaster.App.Views
         /// Translated headers can be longer than the English defaults allow for; widths the user set are kept. The header of
         /// a column that was hidden can be measured after the next layout only.
         /// </summary>
-        private void FitColumns() =>
-            Dispatcher.UIThread.Post(() => DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth), DispatcherPriority.Loaded);
+        private void FitColumns() => Dispatcher.UIThread.Post(
+            () =>
+            {
+                foreach (var column in DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth))
+                {
+                    this.fittedColumnWidths[column] = column.Width.Value;
+                }
+            },
+            DispatcherPriority.Loaded);
 
         /// <summary>Goes by the width a column wants, and not by the one it has where the window is too narrow for all of them.</summary>
         private bool HasDefaultWidth(DataGridColumn column) => column.Width.Value.Equals(this.defaultColumnWidths[column].Value);
@@ -483,9 +493,28 @@ namespace RatioMaster.App.Views
             {
                 Name = ColumnName(column),
                 IsVisible = column.IsVisible,
-                Width = column.Width.IsStar ? 0 : column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth,
+                Width = this.WidthToSave(column),
                 DisplayIndex = column.DisplayIndex,
             }).ToList();
+
+        /// <summary>
+        /// Gets the width to remember. For a column that was only widened for its header that is the default one: the next
+        /// start can be in another language, where the header needs another width.
+        /// </summary>
+        private double WidthToSave(DataGridColumn column)
+        {
+            if (column.Width.IsStar)
+            {
+                return 0;
+            }
+
+            if (this.fittedColumnWidths.TryGetValue(column, out var fitted) && column.Width.Value.Equals(fitted))
+            {
+                return this.defaultColumnWidths[column].Value;
+            }
+
+            return column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth;
+        }
 
         private void OnSearchBoxKeyDown(object? sender, KeyEventArgs e)
         {
