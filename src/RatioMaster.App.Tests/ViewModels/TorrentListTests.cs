@@ -298,16 +298,26 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal("slow.iso", Assert.Single(app.ViewModel.Torrents).DisplayName);
         });
 
-        [Fact]
-        public Task TorrentsGetTheDefaultsOfWhenTheyWereAdded() => UiThread.Run(async () =>
+        [Theory]
+        [InlineData("a file")]
+        [InlineData("a folder")]
+        [InlineData("a dropped folder")]
+        public Task TorrentsGetTheDefaultsOfWhenTheyWereAdded(string what) => UiThread.Run(async () =>
         {
             using var app = new TestApp();
             var before = app.ViewModel.Settings with { AddTorrentsWithoutDialog = true, StartTorrentsImmediately = false };
             app.ViewModel.ApplySettings(before);
-            var adding = app.ViewModel.AddTorrentsAsync([app.WriteTorrent("one.iso")], forceDialog: false);
+            var path = app.WriteTorrent("one.iso");
+            app.Files.Folder = Path.GetDirectoryName(path)!;
+            var adding = what switch
+            {
+                "a file" => app.ViewModel.AddTorrentsAsync([path], forceDialog: false),
+                "a folder" => app.ViewModel.AddFolderCommand.ExecuteAsync(null),
+                _ => app.ViewModel.OpenFilesAsync([app.Files.Folder]),
+            };
 
-            // The file is read in the background, and what comes after that waits for this thread.
-            app.ViewModel.ApplySettings(before with { StartTorrentsImmediately = true, DefaultTorrentSettings = before.DefaultTorrentSettings with { UploadRateBytes = 1 } });
+            // The files are found and read in the background, and what comes after that waits for this thread.
+            app.ViewModel.ApplySettings(before with { AddTorrentsWithoutDialog = false, StartTorrentsImmediately = true, DefaultTorrentSettings = before.DefaultTorrentSettings with { UploadRateBytes = 1 } });
             await adding;
 
             var torrent = Assert.Single(app.ViewModel.Torrents);

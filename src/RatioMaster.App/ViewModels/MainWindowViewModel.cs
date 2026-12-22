@@ -254,7 +254,13 @@ namespace RatioMaster.App.ViewModels
         }
 
         /// <summary>Adds torrents from paths, showing the Add dialog unless the user turned it off.</summary>
-        public async Task AddTorrentsAsync(IReadOnlyList<string> paths, bool forceDialog)
+        public Task AddTorrentsAsync(IReadOnlyList<string> paths, bool forceDialog) => this.AddTorrentsAsync(paths, forceDialog, this.settings);
+
+        /// <summary>
+        /// Adds torrents with the settings from when the user chose them. Looking through a folder and reading the files can take
+        /// a while, and what is changed meanwhile is meant for the next ones.
+        /// </summary>
+        public async Task AddTorrentsAsync(IReadOnlyList<string> paths, bool forceDialog, AppSettings chosenWith)
         {
             if (paths.Count == 0)
             {
@@ -263,10 +269,9 @@ namespace RatioMaster.App.ViewModels
 
             this.RememberTorrentDirectory(paths[0]);
 
-            // As they are now. Reading the files can take a while, and what is changed meanwhile is meant for the next ones.
-            var defaults = this.settings.DefaultTorrentSettings;
-            var startImmediately = this.settings.StartTorrentsImmediately;
-            if (this.settings.AddTorrentsWithoutDialog && !forceDialog)
+            var defaults = chosenWith.DefaultTorrentSettings;
+            var startImmediately = chosenWith.StartTorrentsImmediately;
+            if (chosenWith.AddTorrentsWithoutDialog && !forceDialog)
             {
                 await this.AddDirectlyAsync(paths, defaults, startImmediately);
                 return;
@@ -326,6 +331,7 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         public async Task OpenFilesAsync(IReadOnlyList<string> paths)
         {
+            var chosenWith = this.settings;
             var folders = await Task.Run(() => paths.Where(Directory.Exists).ToList());
             var torrents = paths.Where(p => p.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
             var sessions = paths.Where(p => p.EndsWith(".session", StringComparison.OrdinalIgnoreCase)).Except(folders).ToList();
@@ -342,7 +348,7 @@ namespace RatioMaster.App.ViewModels
 
             if (torrents.Count > 0)
             {
-                await this.AddTorrentsAsync(torrents, forceDialog: false);
+                await this.AddTorrentsAsync(torrents, forceDialog: false, chosenWith);
             }
 
             foreach (var session in sessions)
@@ -803,7 +809,8 @@ namespace RatioMaster.App.ViewModels
                 return;
             }
 
-            await this.AddTorrentsAsync(await this.FindTorrentsAsync(folder), forceDialog: false);
+            var chosenWith = this.settings;
+            await this.AddTorrentsAsync(await this.FindTorrentsAsync(folder), forceDialog: false, chosenWith);
         }
 
         /// <summary>Finds the torrents in a folder, and says so when there are none or it cannot be read.</summary>
