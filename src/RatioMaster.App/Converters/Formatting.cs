@@ -68,9 +68,12 @@ namespace RatioMaster.App.Converters
         public static string Ratio(double? value) =>
             value is { } v && double.IsFinite(v) ? v.ToString("0.00", CultureInfo.CurrentCulture) : Unknown;
 
-        /// <summary>A percentage with one decimal, the sign placed as the regional format places it (12.5%, 12,5 %, %12,5).</summary>
+        /// <summary>
+        /// A percentage with one decimal, the sign placed as the regional format places it (12.5%, 12,5 %, %12,5). Only what
+        /// is complete has 100%: 99.99 is shown as 99.9%.
+        /// </summary>
         public static string Percent(double value) =>
-            (value / 100).ToString("P1", CultureInfo.CurrentCulture);
+            ((value is > 99.9 and < 100 ? 99.9 : value) / 100).ToString("P1", CultureInfo.CurrentCulture);
 
         public static string Count(int? value) =>
             value is { } v ? v.ToString(CultureInfo.CurrentCulture) : Unknown;

@@ -66,6 +66,7 @@
 - Global: Torrents, sessions and folders of torrents can be given on the command line, which is what "Open with" in a file manager does
 - Global: Browse in the Add dialog opens the folder the last torrents came from
 - RM: A torrent that starts right after the last one on its port has stopped always gets the port. Windows can take a few milliseconds to free one, and the torrent then ran without answering incoming peers
+- Global: A torrent shows 100% only when it is complete. 99.95% was rounded up, so a large torrent stood at 100% for a while and was still downloading
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---
