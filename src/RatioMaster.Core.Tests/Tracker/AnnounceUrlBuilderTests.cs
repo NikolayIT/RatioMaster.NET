@@ -68,6 +68,21 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Equal(expected, string.Concat(url.Split('&').Where(p => p.StartsWith("numwant=", StringComparison.Ordinal)).Select(p => p["numwant=".Length..])));
         }
 
+        /// <summary>The places in the query of an own client can have any order.</summary>
+        [Theory]
+        [InlineData("numwant={numwant}{event}", "50")]
+        [InlineData("numwant=30{event}", "30")]
+        [InlineData("numwant=30", "30")]
+        public void TheEventCanFollowTheNumberOfPeers(string query, string expected)
+        {
+            var profile = Catalog.GetByName("uTorrent 3.6.0") with { Query = "info_hash={infohash}&" + query };
+
+            var url = AnnounceUrlBuilder.Build("http://t/announce", profile, Values("50"), TrackerEvent.Started);
+
+            Assert.Equal(expected, AnnounceUrlBuilder.NumWantOf(profile, "50"));
+            Assert.EndsWith("&" + query.Replace("{numwant}", "50", StringComparison.Ordinal).Replace("{event}", "&event=started", StringComparison.Ordinal), url, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void ZeroNumWantBecomes200ExceptWhenStopping()
         {

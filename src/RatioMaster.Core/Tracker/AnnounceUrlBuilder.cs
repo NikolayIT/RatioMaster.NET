@@ -8,6 +8,7 @@ namespace RatioMaster.Core.Tracker
     public static class AnnounceUrlBuilder
     {
         private const string NumWantParameter = "numwant=";
+        private const string NumWantPlaceholder = "{numwant}";
 
         /// <summary>
         /// Gets the number of peers a client asks for when it wants <paramref name="wanted"/>: 0 means "as many as usual",
@@ -23,8 +24,9 @@ namespace RatioMaster.Core.Tracker
                 return string.Empty;
             }
 
-            var value = profile.Query[(at + NumWantParameter.Length)..].Split('&')[0];
-            return value != "{numwant}" ? value : wanted == "0" ? "200" : wanted;
+            // The event can stand right behind it, and begins with a & of its own.
+            var value = profile.Query[(at + NumWantParameter.Length)..];
+            return value.StartsWith(NumWantPlaceholder, StringComparison.Ordinal) ? Usual(wanted) : value.Split('&', '{')[0];
         }
 
         public static string Build(string trackerUrl, ClientProfile profile, AnnounceValues values, TrackerEvent trackerEvent)
@@ -53,7 +55,7 @@ namespace RatioMaster.Core.Tracker
             // announce (BitComet does not).
             var numWant = trackerEvent == TrackerEvent.Stopped && !profile.KeepNumWantOnStop
                 ? "0"
-                : NumWantOf(profile, values.NumWant);
+                : Usual(values.NumWant);
 
             return url
                 .Replace("{infohash}", values.InfoHashEncoded, StringComparison.Ordinal)
@@ -63,9 +65,11 @@ namespace RatioMaster.Core.Tracker
                 .Replace("{downloaded}", values.Downloaded.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
                 .Replace("{left}", values.Left.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
                 .Replace("{event}", trackerEvent.ToQueryValue(), StringComparison.Ordinal)
-                .Replace("{numwant}", numWant, StringComparison.Ordinal)
+                .Replace(NumWantPlaceholder, numWant, StringComparison.Ordinal)
                 .Replace("{key}", values.Key, StringComparison.Ordinal)
                 .Replace("{localip}", values.LocalIp, StringComparison.Ordinal);
         }
+
+        private static string Usual(string wanted) => wanted == "0" ? "200" : wanted;
     }
 }
