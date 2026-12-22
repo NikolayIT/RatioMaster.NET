@@ -114,6 +114,7 @@
 
   <Style Selector="Button.toolbar:disabled">
     <Setter Property="Opacity" Value="0.45" />
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
   </Style>
 
   <Style Selector="Button.toolbar > StackPanel">
