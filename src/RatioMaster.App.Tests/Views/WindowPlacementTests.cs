@@ -82,6 +82,28 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(new WindowPlacement { X = 60, Y = 40, Width = 960, Height = 620, IsMaximized = true }, app.ViewModel.Settings.Window);
         });
 
+        /// <summary>On macOS a window that goes to the full screen has grown to it before it says that it is there.</summary>
+        [Theory]
+        [InlineData(WindowState.FullScreen, 60, 40, 960, 620)]
+        [InlineData(WindowState.Normal, 0, 0, 1900, 1200)]
+        public Task WhatIsSavedIsTheWindowBeforeItWasFullScreen(WindowState state, int x, int y, int width, int height) => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { Window = new WindowPlacement { X = 60, Y = 40, Width = 960, Height = 620 } });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            window.Position = new PixelPoint(0, 0);
+            window.Width = 1900;
+            window.Height = 1200;
+            Dispatcher.UIThread.RunJobs();
+            window.WindowState = state;
+            Dispatcher.UIThread.RunJobs();
+            window.Close();
+
+            Assert.Equal(new WindowPlacement { X = x, Y = y, Width = width, Height = height }, app.ViewModel.Settings.Window);
+        });
+
         [Fact]
         public Task AWindowThatStartsMinimizedComesUpMaximizedWhenItWas() => UiThread.Run(() =>
         {

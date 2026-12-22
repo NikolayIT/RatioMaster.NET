@@ -33,6 +33,9 @@ namespace RatioMaster.App.Views
         /// <summary>The widths of the columns that were only widened for the texts of this language.</summary>
         private readonly Dictionary<DataGridColumn, double> fittedColumnWidths = [];
 
+        /// <summary>Runs until the window has been where it is for a moment.</summary>
+        private readonly DispatcherTimer settleTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+
         private MainWindowViewModel? viewModel;
         private double detailsPaneHeight = 300;
 
@@ -43,6 +46,10 @@ namespace RatioMaster.App.Views
         private PixelPoint? normalPosition;
         private Size? normalSize;
         private bool placementChangeQueued;
+
+        /// <summary>The same before the last moments. On macOS a window has the size of the full screen a while before it says so.</summary>
+        private PixelPoint? settledPosition;
+        private Size? settledSize;
 
         /// <summary>What a minimized window goes back to: normal or maximized.</summary>
         private WindowState shownState = WindowState.Normal;
@@ -82,6 +89,7 @@ namespace RatioMaster.App.Views
             this.DataContextChanged += this.OnDataContextChanged;
             this.PropertyChanged += this.OnWindowPropertyChanged;
             this.PositionChanged += (_, _) => this.OnPlacementChanged();
+            this.settleTimer.Tick += (_, _) => this.SettlePlacement();
 
             this.Opened += (_, _) => this.FitColumns();
             this.BuildColumnsMenu();
@@ -349,6 +357,7 @@ namespace RatioMaster.App.Views
             // Until the window is moved or resized, what is saved is what was restored.
             this.normalPosition = position;
             this.normalSize = new Size(this.Width, this.Height);
+            this.SettlePlacement();
             if (placement.IsMaximized)
             {
                 this.shownState = WindowState.Maximized;
@@ -389,9 +398,18 @@ namespace RatioMaster.App.Views
                     {
                         this.normalPosition = this.Position;
                         this.normalSize = this.ClientSize;
+                        this.settleTimer.Stop();
+                        this.settleTimer.Start();
                     }
                 },
                 DispatcherPriority.Background);
+        }
+
+        private void SettlePlacement()
+        {
+            this.settleTimer.Stop();
+            this.settledPosition = this.normalPosition;
+            this.settledSize = this.normalSize;
         }
 
         private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -411,6 +429,13 @@ namespace RatioMaster.App.Views
 
                     this.maximizeWhenShown = false;
                     this.shownState = this.WindowState;
+                    if (this.WindowState == WindowState.FullScreen)
+                    {
+                        this.settleTimer.Stop();
+                        this.normalPosition = this.settledPosition;
+                        this.normalSize = this.settledSize;
+                    }
+
                     this.OnPlacementChanged();
 
                     // macOS leaves a picture of the window in the Dock. A click on that brings back the window without what is
