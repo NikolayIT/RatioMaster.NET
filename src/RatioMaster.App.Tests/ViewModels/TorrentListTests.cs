@@ -227,6 +227,22 @@ namespace RatioMaster.App.Tests.ViewModels
         });
 
         [Fact]
+        public Task TheAddDialogLooksForMoreTorrentsWhereTheLastOnesWere() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var dialog = new AddTorrentViewModel(new TorrentSettingsViewModel(ClientProfileCatalog.Load()), app.Files, new TorrentSettings(), startImmediately: false);
+            dialog.AddFiles([app.WriteTorrent("one.iso")]);
+            app.Files.TorrentFiles = [app.WriteTorrent("two.iso"), .. Enumerable.Range(1, 9).Select(i => Path.Combine(app.Folder, $"missing{i}.torrent"))];
+
+            await dialog.BrowseCommand.ExecuteAsync(null);
+
+            Assert.Equal(app.Folder, app.Files.StartDirectory);
+            Assert.Equal(["one.iso", "two.iso"], dialog.Torrents.Select(t => t.Name));
+            Assert.Equal(4, dialog.Error!.Split(Environment.NewLine).Length);
+            Assert.EndsWith("... (+6)", dialog.Error, StringComparison.Ordinal);
+        });
+
+        [Fact]
         public Task TheSettingsDialogLeavesAloneWhatChangedMeanwhile() => UiThread.Run(async () =>
         {
             using var app = new TestApp();

@@ -150,7 +150,7 @@ namespace RatioMaster.App.ViewModels.Dialogs
         [RelayCommand]
         private async Task BrowseAsync()
         {
-            var paths = await this.files.PickTorrentFilesAsync();
+            var paths = await this.files.PickTorrentFilesAsync(System.IO.Path.GetDirectoryName(this.Torrents.LastOrDefault()?.File.Path));
             if (paths.Count > 0)
             {
                 this.AddFiles(paths);
