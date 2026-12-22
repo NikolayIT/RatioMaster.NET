@@ -94,7 +94,7 @@
 - RM: The leechers a tracker reports count also when it does not say how many seeds there are. "Pause the upload while the tracker reports no leechers" and the stop conditions ignored the one number without the other
 - RM: "Answer incoming peer handshakes" works at once when it is switched on or off while the torrent runs. Peers were still answered until the torrent stopped
 - RM: A small torrent that is started at 99.99% no longer announces that it is complete without having downloaded anything. What was left of it was rounded down to nothing
-- RM: The General tab shows the number of peers Vuze asks for while it seeds, which is 37. It showed the 75 of a download
+- RM: The General tab shows the number of peers that is really asked for: 37 for Vuze while it seeds, where it showed the 75 of a download, and none for the clients that do not say one, such as rTorrent
 - RM: A key that is left blank in a custom identity is the client's own, which makes a new one every ten minutes when it is uTorrent or BitTorrent. The first one was announced for as long as the torrent ran
 - RM: A custom peer ID or key can have any character in it. "&", "#" and "+" broke the request or were read as something else, and an accented letter reached the tracker as two bytes, while the listener answered with one
 - RM: A clients.json with an empty entry (null) in it kept the program from starting. It is reported now, and the built-in clients are used

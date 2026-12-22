@@ -14,6 +14,7 @@ namespace RatioMaster.App.ViewModels
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
+    using RatioMaster.Core.Tracker;
 
     /// <summary>
     /// The single settings editor, reused by the Add dialog, the details Settings tab and the defaults page.
@@ -214,10 +215,10 @@ namespace RatioMaster.App.ViewModels
 
         /// <summary>
         /// Gets the number of peers the client asks for by itself, shown in the box while it is empty. Some ask for fewer once
-        /// they seed.
+        /// they seed, and some do not say one.
         /// </summary>
         public string DefaultNumWant => this.catalog.TryGet(this.ClientName, out var profile)
-            ? (this.FinishedPercent >= 100 && profile.SeedingNumWant is { } seeding ? seeding : profile.DefaultNumWant).ToString(CultureInfo.CurrentCulture)
+            ? AnnounceUrlBuilder.NumWantOf(profile, (this.FinishedPercent >= 100 && profile.SeedingNumWant is { } seeding ? seeding : profile.DefaultNumWant).ToString(CultureInfo.InvariantCulture))
             : string.Empty;
 
         /// <summary>

@@ -51,6 +51,23 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.DoesNotContain("trackerid", update, StringComparison.Ordinal);
         }
 
+        /// <summary>What the General tab shows is what the request says.</summary>
+        [Theory]
+        [InlineData("uTorrent 3.6.0", "0", "200")]
+        [InlineData("uTorrent 3.6.0", "50", "50")]
+        [InlineData("BitLord 1.1", "50", "200")]
+        [InlineData("rTorrent 0.16.25", "50", "")]
+        public void TheNumberOfPeersIsTheOneInTheRequest(string client, string wanted, string expected)
+        {
+            var profile = Catalog.GetByName(client);
+            Assert.Equal(client, profile.Name);
+
+            var url = AnnounceUrlBuilder.Build("http://tracker.test/announce", profile, Values(numWant: wanted), TrackerEvent.None);
+
+            Assert.Equal(expected, AnnounceUrlBuilder.NumWantOf(profile, wanted));
+            Assert.Equal(expected, string.Concat(url.Split('&').Where(p => p.StartsWith("numwant=", StringComparison.Ordinal)).Select(p => p["numwant=".Length..])));
+        }
+
         [Fact]
         public void ZeroNumWantBecomes200ExceptWhenStopping()
         {

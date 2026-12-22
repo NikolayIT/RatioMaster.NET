@@ -204,7 +204,7 @@ namespace RatioMaster.Core.Sessions
                             : TimeSpan.FromSeconds(Math.Max(0, this.currentInterval - this.elapsedInInterval)),
                         StopAfterRemaining = this.ComputeStopAfterRemaining(),
                         Key = announcing.Key,
-                        NumWant = this.NumWantOf(announcing),
+                        NumWant = AnnounceUrlBuilder.NumWantOf(this.profile, this.NumWantOf(announcing)),
                     };
                 }
             }

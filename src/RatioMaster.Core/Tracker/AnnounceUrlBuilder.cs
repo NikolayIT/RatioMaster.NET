@@ -7,6 +7,26 @@ namespace RatioMaster.Core.Tracker
     /// <summary>Builds a tracker announce URL from a client query template, reproducing RM.getUrlString.</summary>
     public static class AnnounceUrlBuilder
     {
+        private const string NumWantParameter = "numwant=";
+
+        /// <summary>
+        /// Gets the number of peers a client asks for when it wants <paramref name="wanted"/>: 0 means "as many as usual",
+        /// which is 200, and some always ask for the same. Empty for the clients that do not say a number.
+        /// </summary>
+        public static string NumWantOf(ClientProfile profile, string wanted)
+        {
+            ArgumentNullException.ThrowIfNull(profile);
+            ArgumentNullException.ThrowIfNull(wanted);
+            var at = profile.Query.IndexOf(NumWantParameter, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                return string.Empty;
+            }
+
+            var value = profile.Query[(at + NumWantParameter.Length)..].Split('&')[0];
+            return value != "{numwant}" ? value : wanted == "0" ? "200" : wanted;
+        }
+
         public static string Build(string trackerUrl, ClientProfile profile, AnnounceValues values, TrackerEvent trackerEvent)
         {
             ArgumentNullException.ThrowIfNull(trackerUrl);
@@ -30,10 +50,10 @@ namespace RatioMaster.Core.Tracker
             url += query;
 
             // A client that is leaving has no use for peers, so nearly every real one asks for none on the last
-            // announce (BitComet does not). Otherwise an unset numwant means "as many as usual", which is 200.
+            // announce (BitComet does not).
             var numWant = trackerEvent == TrackerEvent.Stopped && !profile.KeepNumWantOnStop
                 ? "0"
-                : values.NumWant == "0" ? "200" : values.NumWant;
+                : NumWantOf(profile, values.NumWant);
 
             return url
                 .Replace("{infohash}", values.InfoHashEncoded, StringComparison.Ordinal)

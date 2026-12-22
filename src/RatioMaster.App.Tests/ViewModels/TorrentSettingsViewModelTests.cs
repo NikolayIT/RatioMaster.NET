@@ -295,7 +295,7 @@ namespace RatioMaster.App.Tests.ViewModels
             var first = editor.DefaultNumWant;
 
             var catalog = ClientProfileCatalog.Load();
-            var other = catalog.Profiles.First(p => p.DefaultNumWant.ToString(CultureInfo.InvariantCulture) != first && p.Family != editor.ClientFamily);
+            var other = catalog.Profiles.First(p => p.Query.Contains("{numwant}", StringComparison.Ordinal) && p.DefaultNumWant.ToString(CultureInfo.InvariantCulture) != first && p.Family != editor.ClientFamily);
             var raised = false;
             editor.PropertyChanged += (_, args) => raised |= args.PropertyName == nameof(TorrentSettingsViewModel.DefaultNumWant);
             editor.ClientFamily = other.Family;
@@ -311,6 +311,10 @@ namespace RatioMaster.App.Tests.ViewModels
             editor.FinishedPercent = 100;
             Assert.True(raised);
             Assert.Equal("37", editor.DefaultNumWant);
+
+            // rTorrent does not say how many it wants.
+            editor.ClientFamily = "rTorrent";
+            Assert.Equal(string.Empty, editor.DefaultNumWant);
             editor.LoadFrom(new TorrentSettings { ClientName = other.Name });
             Assert.Null(editor.NumWant);
         }
