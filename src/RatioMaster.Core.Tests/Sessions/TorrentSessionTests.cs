@@ -434,6 +434,50 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(0, session.Snapshot.Uploaded);
         }
 
+        /// <summary>Not every tracker tells how many seeds there are, and the leechers alone say whether somebody is there to upload to.</summary>
+        [Theory]
+        [InlineData(null)]
+        [InlineData(-1)]
+        public async Task TheLeechersCountWithoutTheSeedersToo(int? complete)
+        {
+            var (session, tracker) = this.Create(QuietSettings() with { FinishedPercent = 100 }, configureTracker: t =>
+            {
+                t.Complete = complete;
+                t.Incomplete = 0;
+            });
+            await session.StartAsync(Ct);
+            await this.TickAsync(session, 2);
+            Assert.Equal(0, session.Snapshot.Uploaded);
+            Assert.Null(session.Snapshot.Seeders);
+            Assert.Equal(0, session.Snapshot.Leechers);
+
+            // The other way round: what the tracker does not tell stays as it was.
+            tracker.Complete = 4;
+            tracker.Incomplete = null;
+            session.RequestUpdate();
+            await this.TickAsync(session, 2);
+            Assert.Equal(4, session.Snapshot.Seeders);
+            Assert.Equal(0, session.Snapshot.Leechers);
+            Assert.Equal(0, session.Snapshot.Uploaded);
+        }
+
+        [Fact]
+        public async Task TheScrapedLeechersCountWithoutTheSeedersToo()
+        {
+            var (session, _) = this.Create(QuietSettings() with { FinishedPercent = 100 }, configureTracker: t =>
+            {
+                t.Complete = null;
+                t.Incomplete = null;
+                t.ScrapeIncomplete = 0;
+            });
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 2);
+
+            Assert.Equal(0, session.Snapshot.Leechers);
+            Assert.Equal(0, session.Snapshot.Uploaded);
+        }
+
         [Fact]
         public async Task ZeroLeechersDoNotPauseTheUploadWhenTheOptionIsOff()
         {

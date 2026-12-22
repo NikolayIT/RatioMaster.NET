@@ -865,13 +865,11 @@ namespace RatioMaster.Core.Sessions
                 this.knownAsLeecher = announced.Left > 0;
             }
 
-            if (response.Complete is { } complete && response.Incomplete is { } incomplete)
-            {
-                // Some trackers count before they add a torrent that has just started. They give themselves away by
-                // listing as many other peers as they count.
-                var others = response.Peers.Count(peer => peer.Port.ToString(CultureInfo.InvariantCulture) != announced.Port);
-                this.UpdateSwarmStats(complete, incomplete, announced.Left > 0 && others < (long)complete + incomplete);
-            }
+            // Some trackers count before they add a torrent that has just started. They give themselves away by listing as many
+            // other peers as they count.
+            var others = response.Peers.Count(peer => peer.Port.ToString(CultureInfo.InvariantCulture) != announced.Port);
+            var isCounted = response.Complete is not { } complete || others < (long)complete + (response.Incomplete ?? 0);
+            this.UpdateSwarmStats(response.Complete, response.Incomplete, announced.Left > 0 && isCounted);
 
             lock (this.gate)
             {
@@ -898,10 +896,10 @@ namespace RatioMaster.Core.Sessions
                 var outcome = await this.tracker.ScrapeAsync(
                     this.profile, this.descriptor.TrackerUrl, encoded, this.descriptor.InfoHash, this.settings.Proxy, this.settings.IgnoreCertificateErrors, cancellationToken).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
-                if (outcome.Response is { HasFailure: false } scrape && scrape is { Complete: { } complete, Incomplete: { } incomplete })
+                if (outcome.Response is { HasFailure: false } scrape && (scrape.Complete ?? scrape.Incomplete) is not null)
                 {
-                    this.Log(LogLevel.Info, $"scrape: complete={complete} incomplete={incomplete} downloaded={scrape.Downloaded}");
-                    this.UpdateSwarmStats(complete, incomplete, this.knownAsLeecher);
+                    this.Log(LogLevel.Info, $"scrape: complete={scrape.Complete} incomplete={scrape.Incomplete} downloaded={scrape.Downloaded}");
+                    this.UpdateSwarmStats(scrape.Complete, scrape.Incomplete, this.knownAsLeecher);
                 }
             }
             catch (Exception ex) when (ex is TrackerException or IOException or ProxyException)
@@ -911,15 +909,20 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private void UpdateSwarmStats(int complete, int incomplete, bool includesUs)
+        /// <summary>Takes over what a tracker counts. What it does not tell, or does not know, stays as it was.</summary>
+        private void UpdateSwarmStats(int? complete, int? incomplete, bool includesUs)
         {
             bool pausedBefore, pausedNow;
             lock (this.gate)
             {
                 pausedBefore = this.UploadPaused;
-                this.seeders = complete;
-                this.leechers = incomplete;
-                this.leechersIncludeUs = includesUs;
+                this.seeders = complete ?? this.seeders;
+                if (incomplete is not null)
+                {
+                    this.leechers = incomplete;
+                    this.leechersIncludeUs = includesUs;
+                }
+
                 pausedNow = this.UploadPaused;
             }
 
