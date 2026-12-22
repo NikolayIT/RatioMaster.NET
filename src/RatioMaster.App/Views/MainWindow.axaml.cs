@@ -95,6 +95,9 @@ namespace RatioMaster.App.Views
             this.BuildColumnsMenu();
         }
 
+        /// <summary>Gets a value indicating whether the window is leaving the full screen to be hidden after it.</summary>
+        public bool IsHiding { get; private set; }
+
         private MainWindowViewModel? ViewModel => this.viewModel;
 
         private RowDefinition ListRow => this.ContentGrid.RowDefinitions[0];
@@ -108,6 +111,7 @@ namespace RatioMaster.App.Views
         /// <summary>Brings the window back from the tray or the taskbar.</summary>
         public void RestoreFromTray()
         {
+            this.IsHiding = false;
             this.Show();
             if (this.WindowState == WindowState.Minimized)
             {
@@ -123,6 +127,16 @@ namespace RatioMaster.App.Views
         {
             this.maximizeWhenShown = this.shownState == WindowState.Maximized;
             this.WindowState = WindowState.Minimized;
+        }
+
+        /// <summary>Hides the window. On macOS it leaves the full screen first, or a black one would stay in its place.</summary>
+        public override void Hide()
+        {
+            this.IsHiding = this.WindowState == WindowState.FullScreen && MacFullScreen.Leave(this);
+            if (!this.IsHiding)
+            {
+                base.Hide();
+            }
         }
 
         protected override void OnClosing(WindowClosingEventArgs e)
@@ -177,7 +191,7 @@ namespace RatioMaster.App.Views
                         this.HideOrExit(viewModel);
                         e.Handled = true;
                         return;
-                    case Key.M:
+                    case Key.M when this.WindowState != WindowState.FullScreen:
                         this.WindowState = WindowState.Minimized;
                         e.Handled = true;
                         return;
@@ -446,6 +460,16 @@ namespace RatioMaster.App.Views
                     }
 
                     this.minimizedToTray = false;
+                    if (this.IsHiding)
+                    {
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (this.IsHiding)
+                            {
+                                this.Hide();
+                            }
+                        });
+                    }
                 }
                 else if (this.ViewModel is { Settings.MinimizeToTray: true })
                 {

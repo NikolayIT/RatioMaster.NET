@@ -74,6 +74,7 @@ namespace RatioMaster.App.Services
         public Task<decimal?> PromptNumberAsync(string title, string label, decimal initialValue) =>
             this.ShowAsync(new NumberDialogViewModel(title, label, initialValue));
 
-        private static bool IsOnScreen(Window window) => window.IsVisible && window.WindowState != WindowState.Minimized;
+        private static bool IsOnScreen(Window window) =>
+            window.IsVisible && window.WindowState != WindowState.Minimized && window is not MainWindow { IsHiding: true };
     }
 }

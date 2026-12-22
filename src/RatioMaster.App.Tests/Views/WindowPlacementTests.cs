@@ -22,6 +22,7 @@ namespace RatioMaster.App.Tests.Views
         [Theory]
         [InlineData(WindowState.Normal)]
         [InlineData(WindowState.Maximized)]
+        [InlineData(WindowState.FullScreen)]
         public Task TheWindowComesBackFromTheTrayAsItWas(WindowState state) => UiThread.Run(() =>
         {
             using var app = new TestApp(settings => settings with { MinimizeToTray = true });
@@ -30,6 +31,14 @@ namespace RatioMaster.App.Tests.Views
             window.WindowState = state;
 
             window.WindowState = WindowState.Minimized;
+            Assert.False(window.IsVisible);
+            window.RestoreFromTray();
+
+            Assert.True(window.IsVisible);
+            Assert.Equal(state, window.WindowState);
+
+            // As closing it does.
+            window.Hide();
             Assert.False(window.IsVisible);
             window.RestoreFromTray();
 
