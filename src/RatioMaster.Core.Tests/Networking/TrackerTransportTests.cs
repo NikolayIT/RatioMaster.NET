@@ -1,6 +1,7 @@
 namespace RatioMaster.Core.Tests.Networking
 {
     using System.Net;
+    using System.Net.Sockets;
     using System.Text;
 
     using RatioMaster.Core.Networking;
@@ -255,6 +256,21 @@ namespace RatioMaster.Core.Tests.Networking
                 await Transport.ConnectAsync("host.test", 80, useTls: false, ignoreCertificateErrors: false, proxy, Timeout));
 
             Assert.Equal("The proxy closed the connection without an answer. Check the proxy type.", error.Message);
+        }
+
+        /// <summary>An HTTP proxy waits for the rest of a request when it gets the greeting of SOCKS5.</summary>
+        [Fact]
+        public async Task SaysSoWhenASocks5ProxyDoesNotAnswerTheGreeting()
+        {
+            await using var server = LoopbackServer.Start((_, ct) => Task.Delay(System.Threading.Timeout.Infinite, ct));
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, server.Port, Timeout);
+            var proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "127.0.0.1", Port = server.Port };
+
+            var error = await Assert.ThrowsAsync<ProxyException>(() =>
+                Socks5Proxy.ConnectAsync(client.GetStream(), "host.test", 80, proxy, Timeout, TimeSpan.FromMilliseconds(100)));
+
+            Assert.Equal("The proxy does not seem to use SOCKS5. Check the proxy type.", error.Message);
         }
 
         [Theory]

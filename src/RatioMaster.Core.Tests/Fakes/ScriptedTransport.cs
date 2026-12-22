@@ -19,18 +19,26 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets or sets what every connection attempt fails with.</summary>
         public Exception? ConnectError { get; set; }
 
+        /// <summary>Gets or sets how many attempts fail, when not all of them do; nobody answers those after them.</summary>
+        public int? ConnectAttemptsThatFail { get; set; }
+
         /// <summary>Gets or sets what reading fails with after the answer, in place of the end of the stream.</summary>
         public Exception? ErrorAfterAnswer { get; set; }
 
         /// <summary>Gets or sets how long an answer takes to come.</summary>
         public TimeSpan Delay { get; set; }
 
-        public Task<Stream> ConnectAsync(string host, int port, bool useTls, bool ignoreCertificateErrors, ProxySettings proxy, CancellationToken cancellationToken)
+        public async Task<Stream> ConnectAsync(string host, int port, bool useTls, bool ignoreCertificateErrors, ProxySettings proxy, CancellationToken cancellationToken)
         {
             this.Connections.Add((host, port, useTls));
+            if (this.Connections.Count > this.ConnectAttemptsThatFail)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
             return this.ConnectError is null
-                ? Task.FromResult<Stream>(new ScriptedStream(this, this.answers.Count > 0 ? this.answers.Dequeue() : []))
-                : Task.FromException<Stream>(this.ConnectError);
+                ? new ScriptedStream(this, this.answers.Count > 0 ? this.answers.Dequeue() : [])
+                : throw this.ConnectError;
         }
 
         private sealed class ScriptedStream(ScriptedTransport owner, byte[] answer) : MemoryStream(answer)

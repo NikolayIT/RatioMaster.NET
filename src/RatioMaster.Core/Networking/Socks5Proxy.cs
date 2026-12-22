@@ -18,9 +18,18 @@ namespace RatioMaster.Core.Networking
         private const byte AddressTypeDomain = 0x03;
         private const byte AddressTypeIpv6 = 0x04;
 
-        public static async Task ConnectAsync(Stream stream, string host, int port, ProxySettings proxy, CancellationToken cancellationToken)
+        /// <summary>How long the answer to the greeting may take, for which a proxy has to ask nobody else.</summary>
+        private static readonly TimeSpan GreetingTimeout = TimeSpan.FromSeconds(10);
+
+        public static async Task ConnectAsync(
+            Stream stream,
+            string host,
+            int port,
+            ProxySettings proxy,
+            CancellationToken cancellationToken,
+            TimeSpan? greetingTimeout = null)
         {
-            await NegotiateAuthenticationAsync(stream, proxy, cancellationToken).ConfigureAwait(false);
+            await NegotiateAuthenticationAsync(stream, proxy, greetingTimeout ?? GreetingTimeout, cancellationToken).ConfigureAwait(false);
             await SendConnectRequestAsync(stream, host, port, cancellationToken).ConfigureAwait(false);
             await ReadConnectReplyAsync(stream, cancellationToken).ConfigureAwait(false);
         }
@@ -28,7 +37,7 @@ namespace RatioMaster.Core.Networking
         private static ProxyException WrongAnswer() =>
             new(string.Format(CultureInfo.CurrentCulture, Strings.ProxyWrongAnswer, "SOCKS5"));
 
-        private static async Task NegotiateAuthenticationAsync(Stream stream, ProxySettings proxy, CancellationToken cancellationToken)
+        private static async Task NegotiateAuthenticationAsync(Stream stream, ProxySettings proxy, TimeSpan timeout, CancellationToken cancellationToken)
         {
             var offerUserPass = proxy.HasCredentials;
             var greeting = offerUserPass
@@ -37,8 +46,19 @@ namespace RatioMaster.Core.Networking
             await stream.WriteAsync(greeting, cancellationToken).ConfigureAwait(false);
             await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
 
+            // An HTTP proxy takes the greeting for the start of a request, and waits for the rest of it.
             var method = new byte[2];
-            await stream.ReadExactlyAsync(method, cancellationToken).ConfigureAwait(false);
+            using var soon = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            soon.CancelAfter(timeout);
+            try
+            {
+                await stream.ReadExactlyAsync(method, soon.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw WrongAnswer();
+            }
+
             if (method[0] != Version)
             {
                 throw WrongAnswer();

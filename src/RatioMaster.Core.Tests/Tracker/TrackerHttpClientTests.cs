@@ -173,6 +173,30 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Contains("proxy.test:1080", error.Message, StringComparison.Ordinal);
         }
 
+        /// <summary>
+        /// Windows gives up on a computer that is not there after 21 seconds, so the 60 seconds of a request end in the third
+        /// attempt. "The tracker did not respond" was all that was said then, also when it was the proxy.
+        /// </summary>
+        [Fact]
+        public async Task SaysWhyItCouldNotConnectAlsoWhenTheTimeIsUp()
+        {
+            var transport = new ScriptedTransport { ConnectError = new SocketException((int)SocketError.TimedOut), ConnectAttemptsThatFail = 2 };
+            var proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "proxy.test", Port = 1080 };
+            var client = new TrackerHttpClient(transport, new TrackerHttpClientOptions { Timeout = TimeSpan.FromMilliseconds(300) });
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.GetAsync("http://tracker.test/announce", Profile, proxy, Timeout));
+
+            Assert.Equal(3, transport.Connections.Count);
+            Assert.StartsWith("Could not connect to proxy.test:1080 after 2 attempts: ", error.Message, StringComparison.Ordinal);
+
+            // The caller's own cancellation is still that.
+            using var cts = new CancellationTokenSource();
+            var pending = new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, proxy, cts.Token);
+            await cts.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        }
+
         /// <summary>The proxy answered, so the same question a moment later gets the same answer.</summary>
         [Fact]
         public async Task DoesNotAskAProxyThatRefusedAgain()

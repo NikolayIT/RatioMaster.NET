@@ -48,7 +48,7 @@ namespace RatioMaster.Core.Tracker
             {
                 for (var redirect = 0; ; redirect++)
                 {
-                    var response = await this.SendOnceAsync(uri, target, profile, proxy, timeoutCts.Token).ConfigureAwait(false);
+                    var response = await this.SendOnceAsync(uri, target, profile, proxy, timeoutCts.Token, cancellationToken).ConfigureAwait(false);
 
                     // A redirect that cannot be followed (unparsable Location, or not http) is returned as it is.
                     if (!response.IsRedirect
@@ -135,17 +135,17 @@ namespace RatioMaster.Core.Tracker
             return (output.ToArray(), null);
         }
 
-        private async Task<TrackerResponse> SendOnceAsync(Uri uri, string target, ClientProfile profile, ProxySettings proxy, CancellationToken cancellationToken)
+        private async Task<TrackerResponse> SendOnceAsync(Uri uri, string target, ClientProfile profile, ProxySettings proxy, CancellationToken timeout, CancellationToken caller)
         {
             var useTls = string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase);
-            var stream = await this.ConnectWithRetryAsync(uri, useTls, proxy, cancellationToken).ConfigureAwait(false);
+            var stream = await this.ConnectWithRetryAsync(uri, useTls, proxy, timeout, caller).ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
             {
                 var request = HttpRequestWriter.BuildRequest(target, HttpRequestWriter.HostHeader(uri, profile.HostPort), profile);
-                await stream.WriteAsync(request, cancellationToken).ConfigureAwait(false);
-                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+                await stream.WriteAsync(request, timeout).ConfigureAwait(false);
+                await stream.FlushAsync(timeout).ConfigureAwait(false);
 
-                var (data, error) = await ReadResponseAsync(stream, cancellationToken).ConfigureAwait(false);
+                var (data, error) = await ReadResponseAsync(stream, timeout).ConfigureAwait(false);
                 if (data.Length == 0)
                 {
                     throw new TrackerException(error?.Message ?? Strings.TrackerEmptyResponse);
@@ -159,14 +159,20 @@ namespace RatioMaster.Core.Tracker
             }
         }
 
-        private async Task<Stream> ConnectWithRetryAsync(Uri uri, bool useTls, ProxySettings proxy, CancellationToken cancellationToken)
+        private async Task<Stream> ConnectWithRetryAsync(Uri uri, bool useTls, ProxySettings proxy, CancellationToken timeout, CancellationToken caller)
         {
+            TrackerException? failure = null;
             for (var attempt = 1; ; attempt++)
             {
                 try
                 {
                     return await this.transport.ConnectAsync(
-                        uri.IdnHost, uri.Port, useTls, this.options.IgnoreCertificateErrors, proxy, cancellationToken).ConfigureAwait(false);
+                        uri.IdnHost, uri.Port, useTls, this.options.IgnoreCertificateErrors, proxy, timeout).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (failure is not null && !caller.IsCancellationRequested)
+                {
+                    // The time is up. Why the attempts before this one failed says more than that.
+                    throw failure;
                 }
                 catch (AuthenticationException ex)
                 {
@@ -177,16 +183,15 @@ namespace RatioMaster.Core.Tracker
                 }
                 catch (Exception ex) when (ex is SocketException or IOException)
                 {
-                    if (attempt < this.options.ConnectAttempts)
-                    {
-                        continue;
-                    }
-
                     // With a proxy, the socket is the proxy's.
                     var (host, port) = ex is SocketException && !proxy.IsDirect ? (proxy.Host, proxy.Port) : (uri.Host, uri.Port);
-                    throw new TrackerException(
+                    failure = new TrackerException(
                         string.Format(CultureInfo.CurrentCulture, Strings.TrackerConnectFailed, host, port, attempt, ex.Message),
                         ex);
+                    if (attempt == this.options.ConnectAttempts)
+                    {
+                        throw failure;
+                    }
                 }
             }
         }
