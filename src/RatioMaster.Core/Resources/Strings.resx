@@ -26,7 +26,7 @@
   </data>
   <data name="TrackerNoResponse" xml:space="preserve">
     <value>The tracker did not respond within {0} seconds.</value>
-    <comment>{0} = number of seconds; always 60 in practice.</comment>
+    <comment>{0} = number of seconds; 60 or 20 in practice.</comment>
   </data>
   <data name="TrackerEmptyResponse" xml:space="preserve">
     <value>The tracker response was empty.</value>

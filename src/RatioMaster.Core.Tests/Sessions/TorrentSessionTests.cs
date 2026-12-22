@@ -636,7 +636,7 @@ namespace RatioMaster.Core.Tests.Sessions
 
             Assert.Equal(TorrentSessionState.Error, session.State);
             Assert.Contains("torrent not registered", session.Snapshot.StopReason, StringComparison.Ordinal);
-            Assert.Equal([TrackerEvent.Started, TrackerEvent.Stopped], tracker.Announces.Select(a => a.Event));
+            Assert.Equal([TrackerEvent.Started], tracker.Announces.Select(a => a.Event)); // refused, so there is nothing to take back
 
             var ignoring = QuietSettings() with { IgnoreFailureReason = true };
             var (session2, _) = Create(ignoring, configureTracker: t => t.FailureReason = "torrent not registered");
@@ -771,7 +771,7 @@ namespace RatioMaster.Core.Tests.Sessions
             var (session, tracker) = Create();
             await session.StartAsync(Ct);
 
-            await session.StopAsync(Ct);
+            await session.StopAsync();
 
             Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
@@ -787,7 +787,7 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(60 * KiB, session.Snapshot.UploadRateBytes);
             Assert.Equal(30 * KiB, session.Snapshot.DownloadRateBytes);
 
-            await session.StopAsync(Ct);
+            await session.StopAsync();
 
             Assert.Equal(0, session.Snapshot.UploadRateBytes);
             Assert.Equal(0, session.Snapshot.DownloadRateBytes);
@@ -840,7 +840,7 @@ namespace RatioMaster.Core.Tests.Sessions
             await session.StartAsync(Ct);
             Assert.True(session.IsListening);
 
-            await session.StopAsync(Ct);
+            await session.StopAsync();
             Assert.False(session.IsListening);
         }
 
@@ -862,10 +862,10 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.True(first.IsListening);
             Assert.True(second.IsListening);
 
-            await first.StopAsync(Ct);
+            await first.StopAsync();
             Assert.False(first.IsListening);
             Assert.True(second.IsListening);
-            await second.StopAsync(Ct);
+            await second.StopAsync();
         }
 
         [Fact]
@@ -955,11 +955,95 @@ namespace RatioMaster.Core.Tests.Sessions
 
             session.Start();
             await WaitUntilAsync(() => session.State == TorrentSessionState.Error, TimeSpan.FromSeconds(10));
-            await session.StopAsync(Ct);
+            await session.StopAsync();
 
             Assert.Equal(TorrentSessionState.Error, session.State);
             Assert.Contains("boom", session.Snapshot.StopReason, StringComparison.Ordinal);
-            Assert.Contains(tracker.Announces, a => a.Event == TrackerEvent.Stopped); // the stopped announce was still attempted
+            Assert.Equal([TrackerEvent.Started], tracker.Announces.Select(a => a.Event));
+        }
+
+        /// <summary>
+        /// libtorrent says stopped only to a tracker that took its started (start_sent). Announcing it to a tracker that
+        /// never answered kept the torrent, and the program when it closes, waiting for one more answer that never comes.
+        /// </summary>
+        [Fact]
+        public async Task ATrackerThatNeverTookTheStartedAnnounceGetsNoStopped()
+        {
+            var (session, tracker) = Create(configureTracker: t => t.AnnounceError = new TrackerException("timed out"));
+            await session.StartAsync(Ct);
+            await TickAsync(session, 2);
+
+            await session.StopAsync();
+
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.Equal([TrackerEvent.Started], tracker.Announces.Select(a => a.Event));
+        }
+
+        [Fact]
+        public async Task ATrackerThatTookTheStartedAnnounceAndThenFailsStillGetsTheStopped()
+        {
+            var (session, tracker) = Create();
+            await session.StartAsync(Ct);
+
+            tracker.FailureReason = "torrent not registered";
+            session.RequestUpdate();
+            await TickAsync(session, 1);
+
+            Assert.Equal(TorrentSessionState.Error, session.State);
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Stopped], tracker.Announces.Select(a => a.Event));
+        }
+
+        /// <summary>
+        /// Stop, or closing the program, while the stopped announce of a stop condition is on its way: it used to be
+        /// cancelled with the run loop, so the tracker kept listing the torrent.
+        /// </summary>
+        [Fact]
+        public async Task StoppingByHandDoesNotCancelTheStoppedAnnounceOnItsWay()
+        {
+            var stoppedAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var trackerAnswers = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var cancelled = false;
+            var settings = QuietSettings() with { Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 1 } };
+            var logs = new List<LogEntry>();
+            var (session, _) = Create(settings, configureTracker: t => t.BeforeAnswer = async (trackerEvent, token) =>
+            {
+                if (trackerEvent == TrackerEvent.Stopped)
+                {
+                    stoppedAsked.SetResult();
+                    await trackerAnswers.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+                    cancelled = token.IsCancellationRequested;
+                }
+            });
+            session.LogEmitted += (_, e) => logs.Add(e);
+            session.Start();
+            await stoppedAsked.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+
+            var stopping = session.StopAsync();
+            trackerAnswers.SetResult();
+            await stopping;
+
+            Assert.False(cancelled);
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.DoesNotContain(logs, l => l.Level == LogLevel.Warning);
+        }
+
+        /// <summary>Two stops overlap (Stop, then Remove), and the torrent is started again as soon as the first is through.</summary>
+        [Fact]
+        public async Task AStopThatOverlapsAnotherLeavesTheNextRunAlone()
+        {
+            var (session, tracker) = Create();
+            session.Start();
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+
+            await Task.WhenAll(session.StopAsync(), session.StopAsync());
+            Assert.Equal(1, tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
+
+            session.Start();
+            await WaitUntilAsync(() => session.State == TorrentSessionState.Downloading, TimeSpan.FromSeconds(10));
+            await session.StopAsync();
+
+            Assert.Equal(TorrentSessionState.Stopped, session.State);
+            Assert.Equal(2, tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
         }
 
         [Fact]
@@ -974,7 +1058,7 @@ namespace RatioMaster.Core.Tests.Sessions
             session.Start();
             await WaitUntilAsync(() => tracker.Announces.Count(a => a.Event == TrackerEvent.Started) == 2, TimeSpan.FromSeconds(10));
             await WaitUntilAsync(() => session.State == TorrentSessionState.Stopped, TimeSpan.FromSeconds(10));
-            await session.StopAsync(Ct);
+            await session.StopAsync();
 
             Assert.Equal(2, tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped));
         }

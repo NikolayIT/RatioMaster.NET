@@ -32,13 +32,16 @@ namespace RatioMaster.Core.Tests.Fakes
         /// <summary>Gets or sets the optional per-event override of the response.</summary>
         public Func<TrackerEvent, AnnounceResponse>? AnnounceOverride { get; set; }
 
+        /// <summary>Gets or sets what happens between the announce and its answer (a slow tracker).</summary>
+        public Func<TrackerEvent, CancellationToken, Task>? BeforeAnswer { get; set; }
+
         public bool ScrapeSupported { get; set; } = true;
 
         public int? ScrapeComplete { get; set; }
 
         public int? ScrapeIncomplete { get; set; }
 
-        public Task<TrackerAnnounceOutcome> AnnounceAsync(
+        public async Task<TrackerAnnounceOutcome> AnnounceAsync(
             ClientProfile profile,
             string trackerUrl,
             AnnounceValues values,
@@ -48,6 +51,11 @@ namespace RatioMaster.Core.Tests.Fakes
             CancellationToken cancellationToken)
         {
             this.Announces.Add((trackerEvent, values));
+            if (this.BeforeAnswer is not null)
+            {
+                await this.BeforeAnswer(trackerEvent, cancellationToken);
+            }
+
             if (this.AnnounceError is not null)
             {
                 throw this.AnnounceError;
@@ -65,7 +73,7 @@ namespace RatioMaster.Core.Tests.Fakes
                 PeerCount = response.Peers.Count,
                 Error = response.FailureReason,
             };
-            return Task.FromResult(new TrackerAnnounceOutcome(response, exchange));
+            return new TrackerAnnounceOutcome(response, exchange);
         }
 
         public Task<TrackerScrapeOutcome> ScrapeAsync(

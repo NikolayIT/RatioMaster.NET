@@ -19,6 +19,12 @@ namespace RatioMaster.Core.Sessions
     {
         /// <summary>After an announce that got no answer, try again this soon instead of waiting the full interval.</summary>
         internal const int RetryDelaySeconds = 60;
+
+        /// <summary>
+        /// How long the stopped announce is waited for. Real clients do not wait long for it either (5 seconds in
+        /// libtorrent): the tracker has the request by then, and the user is waiting for the torrent to stop.
+        /// </summary>
+        private const int StoppedTimeoutSeconds = 20;
         private const int MinIntervalSeconds = 60;
         private const int MaxIntervalSeconds = 24 * 60 * 60;
         private const long RatioMinimumDownloadedBytes = 100 * 1024;
@@ -179,47 +185,45 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         public void Start()
         {
-            if (this.loop is { IsCompleted: false })
+            lock (this.gate)
             {
-                return;
-            }
+                if (this.loop is { IsCompleted: false })
+                {
+                    return;
+                }
 
-            this.loopCts?.Dispose();
-            var cts = new CancellationTokenSource();
-            this.loopCts = cts;
-            this.loop = Task.Run(() => this.RunAsync(cts.Token));
+                var cts = new CancellationTokenSource();
+                this.loopCts = cts;
+                this.loop = Task.Run(() => this.RunAsync(cts.Token));
+            }
         }
 
-        /// <summary>Stops the run loop and sends the stopped announce.</summary>
-        public async Task StopAsync(CancellationToken cancellationToken = default)
+        /// <summary>
+        /// Stops the run loop and sends the stopped announce. Calls can overlap (Stop, then Remove or Exit): each waits
+        /// for the run it found, and leaves a run that was started meanwhile alone.
+        /// </summary>
+        public async Task StopAsync()
         {
-            if (this.loop is null)
+            Task? loop;
+            CancellationTokenSource? cts;
+            lock (this.gate)
+            {
+                loop = this.loop;
+                cts = this.loopCts;
+            }
+
+            if (loop is null || cts is null)
             {
                 if (this.state is not (TorrentSessionState.Stopped or TorrentSessionState.Idle or TorrentSessionState.Error))
                 {
-                    await this.StopWithReasonAsync(null, isError: false, cancellationToken).ConfigureAwait(false);
+                    await this.StopWithReasonAsync(null, isError: false).ConfigureAwait(false);
                 }
 
                 return;
             }
 
-            if (this.loopCts is not null)
-            {
-                await this.loopCts.CancelAsync().ConfigureAwait(false);
-            }
-
-            try
-            {
-                await this.loop.ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                // Expected.
-            }
-
-            this.loop = null;
-            this.loopCts?.Dispose();
-            this.loopCts = null;
+            await cts.CancelAsync().ConfigureAwait(false);
+            await loop.ConfigureAwait(false);
         }
 
         /// <summary>Requests an immediate announce on the next tick (the old Manual Update button).</summary>
@@ -289,8 +293,7 @@ namespace RatioMaster.Core.Sessions
             this.SetState(TorrentSessionState.Starting);
             if (TrackerUrl.Validate(this.descriptor.TrackerUrl) is { } problem)
             {
-                // There is nothing to announce to, so no stopped announce either.
-                await this.StopWithReasonAsync(problem, isError: true, cancellationToken, announceStopped: false).ConfigureAwait(false);
+                await this.StopWithReasonAsync(problem, isError: true).ConfigureAwait(false);
                 return;
             }
 
@@ -298,7 +301,7 @@ namespace RatioMaster.Core.Sessions
             this.OpenListener();
 
             var response = await this.DoAnnounceAsync(TrackerEvent.Started, cancellationToken).ConfigureAwait(false);
-            if (await this.HandleFailureAsync(response, cancellationToken).ConfigureAwait(false))
+            if (await this.HandleFailureAsync(response).ConfigureAwait(false))
             {
                 return;
             }
@@ -347,7 +350,7 @@ namespace RatioMaster.Core.Sessions
 
             if (this.EvaluateStopConditions() is { } reason)
             {
-                await this.StopWithReasonAsync(reason, isError: false, cancellationToken).ConfigureAwait(false);
+                await this.StopWithReasonAsync(reason, isError: false).ConfigureAwait(false);
                 return;
             }
 
@@ -370,7 +373,7 @@ namespace RatioMaster.Core.Sessions
 
             this.OpenListener();
             var response = await this.DoAnnounceAsync(TrackerEvent.None, cancellationToken).ConfigureAwait(false);
-            if (await this.HandleFailureAsync(response, cancellationToken).ConfigureAwait(false))
+            if (await this.HandleFailureAsync(response).ConfigureAwait(false))
             {
                 return;
             }
@@ -417,13 +420,13 @@ namespace RatioMaster.Core.Sessions
                 // Nothing may leave the loop dead while the session still looks like it is running: report the
                 // failure the way a tracker error is reported, so the user sees it and can start again.
                 this.Log(LogLevel.Error, string.Format(CultureInfo.CurrentCulture, Strings.LogUnexpectedError, ex.Message));
-                await this.StopWithReasonAsync(string.Format(CultureInfo.CurrentCulture, Strings.StopReasonUnexpectedError, ex.Message), isError: true, CancellationToken.None).ConfigureAwait(false);
+                await this.StopWithReasonAsync(string.Format(CultureInfo.CurrentCulture, Strings.StopReasonUnexpectedError, ex.Message), isError: true).ConfigureAwait(false);
             }
             finally
             {
                 if (this.state is not (TorrentSessionState.Stopped or TorrentSessionState.Error))
                 {
-                    await this.StopWithReasonAsync(null, isError: false, CancellationToken.None).ConfigureAwait(false);
+                    await this.StopWithReasonAsync(null, isError: false).ConfigureAwait(false);
                 }
 
                 await this.CloseListenerAsync().ConfigureAwait(false);
@@ -759,11 +762,11 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private async Task<bool> HandleFailureAsync(AnnounceResponse? response, CancellationToken cancellationToken)
+        private async Task<bool> HandleFailureAsync(AnnounceResponse? response)
         {
             if (response is { HasFailure: true } && !this.settings.IgnoreFailureReason)
             {
-                await this.StopWithReasonAsync(string.Format(CultureInfo.CurrentCulture, Strings.LogTrackerError, response.FailureReason), isError: true, cancellationToken).ConfigureAwait(false);
+                await this.StopWithReasonAsync(string.Format(CultureInfo.CurrentCulture, Strings.LogTrackerError, response.FailureReason), isError: true).ConfigureAwait(false);
                 return true;
             }
 
@@ -794,8 +797,9 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private async Task StopWithReasonAsync(string? reason, bool isError, CancellationToken cancellationToken, bool announceStopped = true)
+        private async Task StopWithReasonAsync(string? reason, bool isError)
         {
+            bool trackerHasIt;
             lock (this.gate)
             {
                 if (this.state is TorrentSessionState.Stopped or TorrentSessionState.Error)
@@ -805,13 +809,17 @@ namespace RatioMaster.Core.Sessions
 
                 this.shouldStop = true;
                 this.stopReason = reason;
+                trackerHasIt = this.startedSent;
             }
 
             this.SetState(TorrentSessionState.Stopping);
             await this.CloseListenerAsync().ConfigureAwait(false);
-            if (announceStopped)
+
+            // A tracker that never accepted the started announce does not have the torrent, so there is nothing to take
+            // back, as in libtorrent. Saying it anyway kept a torrent of a dead tracker stopping for a minute.
+            if (trackerHasIt)
             {
-                await this.SendStoppedAsync(cancellationToken).ConfigureAwait(false);
+                await this.SendStoppedAsync().ConfigureAwait(false);
             }
 
             if (reason is not null)
@@ -822,14 +830,24 @@ namespace RatioMaster.Core.Sessions
             this.SetState(isError ? TorrentSessionState.Error : TorrentSessionState.Stopped);
         }
 
-        private async Task SendStoppedAsync(CancellationToken cancellationToken)
+        /// <summary>
+        /// Not cancelled with the run loop: a torrent can be stopped by hand, or the program closed, while the stopped
+        /// announce of a stop condition is on its way.
+        /// </summary>
+        private async Task SendStoppedAsync()
         {
             var values = this.BuildAnnounceValues();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(StoppedTimeoutSeconds));
             try
             {
                 var outcome = await this.tracker.AnnounceAsync(
-                    this.profile, this.descriptor.TrackerUrl, values, TrackerEvent.Stopped, this.settings.Proxy, this.settings.IgnoreCertificateErrors, cancellationToken).ConfigureAwait(false);
+                    this.profile, this.descriptor.TrackerUrl, values, TrackerEvent.Stopped, this.settings.Proxy, this.settings.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
+            }
+            catch (OperationCanceledException)
+            {
+                var noResponse = string.Format(CultureInfo.CurrentCulture, Strings.TrackerNoResponse, StoppedTimeoutSeconds);
+                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogStoppedAnnounceFailed, noResponse));
             }
             catch (Exception ex)
             {
