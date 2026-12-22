@@ -1,6 +1,7 @@
 namespace RatioMaster.Core.Tests.Sessions
 {
     using RatioMaster.Core.Abstractions;
+    using RatioMaster.Core.Bencode;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Logging;
     using RatioMaster.Core.Networking;
@@ -416,6 +417,22 @@ namespace RatioMaster.Core.Tests.Sessions
             await this.TickAsync(session, 1);
 
             Assert.Equal(60 * KiB, session.Snapshot.Uploaded);
+        }
+
+        /// <summary>Somebody else can have the port of the torrent; where the tracker gives the peer IDs, they tell who is who.</summary>
+        [Theory]
+        [InlineData("-qB5240-somebodyelse", 60 * KiB)]
+        [InlineData("-UT3320-abcdefghijkl", 0)]
+        public async Task AListedPeerIsTheTorrentItselfOnlyWithItsPeerId(string peerId, long uploaded)
+        {
+            var peer = new BencodeDictionary().Set("ip", "192.0.2.7").Set("port", 50000).Set("peer id", peerId);
+            var answer = new BencodeDictionary().Set("interval", 1800).Set("complete", 0).Set("incomplete", 1).Set("peers", new BencodeList([peer]));
+            var (session, _) = this.Create(totalLength: 1_000_000_000, configureTracker: t => t.AnnounceOverride = _ => AnnounceResponse.Parse(answer));
+            await session.StartAsync(Ct);
+
+            await this.TickAsync(session, 1);
+
+            Assert.Equal(uploaded, session.Snapshot.Uploaded);
         }
 
         /// <summary>The scrape comes after the announce, so its count has the torrent in it.</summary>

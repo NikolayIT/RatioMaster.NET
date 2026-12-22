@@ -2,6 +2,7 @@ namespace RatioMaster.Core.Sessions
 {
     using System.Globalization;
     using System.Net;
+    using System.Text;
 
     using RatioMaster.Core.Abstractions;
     using RatioMaster.Core.Clients;
@@ -367,6 +368,15 @@ namespace RatioMaster.Core.Sessions
             TrackerEvent.Completed => Strings.LogAnnouncingCompleted,
             _ => Strings.LogAnnouncingUpdate,
         };
+
+        /// <summary>
+        /// Gets whether a peer the tracker lists is the torrent itself: the one with its peer ID, or with its port where the
+        /// tracker does not give the IDs. Any number of peers can have the same port.
+        /// </summary>
+        private static bool IsSelf(TrackerPeer peer, AnnounceValues announced) =>
+            peer.PeerId is { Length: > 0 } id
+                ? id == Encoding.Latin1.GetString(PercentEncoding.Decode(announced.PeerId))
+                : peer.Port.ToString(CultureInfo.InvariantCulture) == announced.Port;
 
         /// <summary>Formats a stop-condition threshold the way the user typed it: whole numbers without decimals.</summary>
         private static string Threshold(double value, string format = "0") => value.ToString(format, CultureInfo.CurrentCulture);
@@ -867,7 +877,7 @@ namespace RatioMaster.Core.Sessions
 
             // Some trackers count before they add a torrent that has just started. They give themselves away by listing as many
             // other peers as they count.
-            var others = response.Peers.Count(peer => peer.Port.ToString(CultureInfo.InvariantCulture) != announced.Port);
+            var others = response.Peers.Count(peer => !IsSelf(peer, announced));
             var isCounted = response.Complete is not { } complete || others < (long)complete + (response.Incomplete ?? 0);
             this.UpdateSwarmStats(response.Complete, response.Incomplete, announced.Left > 0 && isCounted);
 
