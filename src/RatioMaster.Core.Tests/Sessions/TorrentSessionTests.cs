@@ -1032,6 +1032,22 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
         }
 
+        [Fact]
+        public async Task TheWaitForATrackerBehindAnErrorPageGetsAsLongAsTheLongestInterval()
+        {
+            var page = new TrackerExchange { Timestamp = DateTimeOffset.UnixEpoch, Kind = "started", RequestUrl = "http://t", ResponseHeaders = "HTTP/1.1 200 OK" };
+            var (session, _) = this.Create(QuietSettings() with { IntervalSeconds = 86_400 }, configureTracker: t => t.AnnounceError = new TrackerException("parked") { Exchange = page });
+            await session.StartAsync(Ct);
+
+            for (var i = 0; i < 40; i++)
+            {
+                session.RequestUpdate();
+                await this.TickAsync(session, 1);
+            }
+
+            Assert.Equal(TimeSpan.FromHours(24), session.Snapshot.NextUpdateIn);
+        }
+
         /// <summary>An error page can stay for good, so the wait for a tracker behind it doubles, up to the interval.</summary>
         [Fact]
         public async Task WaitsLongerEveryTimeSomethingElseAnswersInTheTrackersPlace()

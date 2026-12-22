@@ -30,6 +30,9 @@ namespace RatioMaster.Core.Sessions
         private const int MinIntervalSeconds = 60;
         private const int MaxIntervalSeconds = 24 * 60 * 60;
 
+        /// <summary>How often the wait for a tracker behind an error page doubles; that takes it past the longest interval.</summary>
+        private const int MaxDoublings = 11;
+
         /// <summary>
         /// The longest gap between two ticks that is made up for, as a busy computer can hold them up. After a longer one it
         /// was asleep, and nothing was uploaded.
@@ -845,7 +848,7 @@ namespace RatioMaster.Core.Sessions
                 }
 
                 this.wrongAnswers = wrongAnswer ? this.wrongAnswers + 1 : 0;
-                delay = Math.Min(RetryDelaySeconds << Math.Clamp(this.wrongAnswers - 1, 0, 10), this.currentInterval);
+                delay = Math.Min(RetryDelaySeconds << Math.Clamp(this.wrongAnswers - 1, 0, MaxDoublings), this.currentInterval);
                 this.elapsedInInterval = Math.Max(this.elapsedInInterval, this.currentInterval - delay);
             }
 
