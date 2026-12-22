@@ -533,7 +533,8 @@ namespace RatioMaster.App.ViewModels
             {
                 if (!File.Exists(path))
                 {
-                    isOutOfReach = IsDriveGone(path);
+                    // Once a drive was gone it is until the file is there: something else can be in its folder meanwhile.
+                    isOutOfReach = entry.ReportedMissing == true || IsDriveGone(path);
                     return null;
                 }
 

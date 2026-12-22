@@ -53,12 +53,16 @@ namespace RatioMaster.App.Tests.ViewModels
             // The autosave keeps the one that may come back, and what is missing for good is gone.
             Assert.Equal(["here", "on a drive that is not connected"], SessionFile.Load(app.LastSessionFile).Torrents.Select(t => t.Name));
 
-            // On Linux the folder where a drive appears is there without it.
+            // On Linux the folder where a drive appears is there without it, and can get files of its own.
             Directory.CreateDirectory(Path.Combine(app.Folder, "drive"));
-            var without = app.Restart();
-            await without.InitializeAsync();
-            Assert.Single(without.Torrents);
-            Assert.Single(app.Notifications.Warnings);
+            for (var start = 0; start < 2; start++)
+            {
+                var without = app.Restart();
+                await without.InitializeAsync();
+                Assert.Single(without.Torrents);
+                Assert.Single(app.Notifications.Warnings);
+                File.WriteAllText(Path.Combine(app.Folder, "drive", "something else.txt"), "text");
+            }
 
             File.Move(app.WriteTorrent("away.iso"), Path.Combine(app.Folder, "drive", "away.torrent"));
             var next = app.Restart();
