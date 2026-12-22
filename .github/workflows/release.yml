@@ -30,6 +30,21 @@ jobs:
         with:
           global-json-file: src/global.json
 
+      # A program that says it is another version than the one it is released as offers itself as an update.
+      - name: Check that the tag fits the version in the files
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Directory.Build.props)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and the version in src/Directory.Build.props is $version."
+            exit 1
+          fi
+          case "$(head -n 1 HISTORY.TXT)" in
+            "---=== $version ("[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9]") ===---"*) ;;
+            *) echo "::error::HISTORY.TXT does not begin with a dated section for $version."; exit 1 ;;
+          esac
+
       # Self-contained single file; the publish settings live in the project file.
       - name: Publish
         shell: bash
