@@ -29,8 +29,17 @@ namespace RatioMaster.App.Views
 
         private MainWindowViewModel? viewModel;
         private double detailsPaneHeight = 300;
+
+        /// <summary>What the window goes back to when it is neither minimized nor maximized.</summary>
         private PixelPoint? normalPosition;
         private Size? normalSize;
+        private bool placementChangeQueued;
+
+        /// <summary>What a minimized window goes back to: normal or maximized.</summary>
+        private WindowState shownState = WindowState.Normal;
+
+        /// <summary>Set until a window that started minimized comes up, which the system does without maximizing it.</summary>
+        private bool maximizeWhenShown;
 
         public MainWindow()
         {
@@ -56,7 +65,7 @@ namespace RatioMaster.App.Views
             this.SearchBox.KeyDown += this.OnSearchBoxKeyDown;
             this.DataContextChanged += this.OnDataContextChanged;
             this.PropertyChanged += this.OnWindowPropertyChanged;
-            this.PositionChanged += this.OnPositionChanged;
+            this.PositionChanged += (_, _) => this.OnPlacementChanged();
 
             // Translated headers can be longer than the English defaults allow for; widths the user set are kept.
             this.Opened += (_, _) => Dispatcher.UIThread.Post(
@@ -76,9 +85,20 @@ namespace RatioMaster.App.Views
         public void RestoreFromTray()
         {
             this.Show();
-            this.WindowState = WindowState.Normal;
+            if (this.WindowState == WindowState.Minimized)
+            {
+                this.WindowState = this.shownState;
+            }
+
             this.Activate();
             this.Focus();
+        }
+
+        /// <summary>Lets the window start as a button on the taskbar.</summary>
+        public void StartMinimized()
+        {
+            this.maximizeWhenShown = this.shownState == WindowState.Maximized;
+            this.WindowState = WindowState.Minimized;
         }
 
         protected override void OnClosing(WindowClosingEventArgs e)
@@ -259,8 +279,12 @@ namespace RatioMaster.App.Views
                 this.Height = Math.Min(this.Height, largest.Height);
             }
 
+            // Until the window is moved or resized, what is saved is what was restored.
+            this.normalPosition = position;
+            this.normalSize = new Size(this.Width, this.Height);
             if (placement.IsMaximized)
             {
+                this.shownState = WindowState.Maximized;
                 this.WindowState = WindowState.Maximized;
             }
         }
@@ -278,30 +302,54 @@ namespace RatioMaster.App.Views
             }
         }
 
-        private void OnPositionChanged(object? sender, PixelPointEventArgs e)
+        /// <summary>
+        /// Remembers where the window is while it is neither minimized nor maximized. The system moves and resizes a window
+        /// it maximizes before it says that it did, so this looks once all of that has arrived.
+        /// </summary>
+        private void OnPlacementChanged()
         {
-            if (this.WindowState == WindowState.Normal && this.IsVisible)
+            if (this.placementChangeQueued)
             {
-                this.normalPosition = e.Point;
+                return;
             }
+
+            this.placementChangeQueued = true;
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    this.placementChangeQueued = false;
+                    if (this.WindowState == WindowState.Normal && this.IsVisible)
+                    {
+                        this.normalPosition = this.Position;
+                        this.normalSize = this.ClientSize;
+                    }
+                },
+                DispatcherPriority.Background);
         }
 
         private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == ClientSizeProperty && this.WindowState == WindowState.Normal)
+            if (e.Property == ClientSizeProperty)
             {
-                this.normalSize = this.ClientSize;
-                return;
+                this.OnPlacementChanged();
             }
-
-            if (e.Property != WindowStateProperty || this.ViewModel is not { } viewModel)
+            else if (e.Property == WindowStateProperty)
             {
-                return;
-            }
+                if (this.WindowState != WindowState.Minimized)
+                {
+                    if (this.maximizeWhenShown && this.WindowState == WindowState.Normal)
+                    {
+                        Dispatcher.UIThread.Post(() => this.WindowState = WindowState.Maximized);
+                    }
 
-            if (this.WindowState == WindowState.Minimized && viewModel.Settings.MinimizeToTray)
-            {
-                this.Hide();
+                    this.maximizeWhenShown = false;
+                    this.shownState = this.WindowState;
+                    this.OnPlacementChanged();
+                }
+                else if (this.ViewModel is { Settings.MinimizeToTray: true })
+                {
+                    this.Hide();
+                }
             }
         }
 
@@ -313,14 +361,13 @@ namespace RatioMaster.App.Views
             }
 
             var size = this.normalSize ?? this.ClientSize;
-            var position = this.normalPosition ?? this.Position;
             var placement = new WindowPlacement
             {
-                X = position.X,
-                Y = position.Y,
+                X = this.normalPosition?.X,
+                Y = this.normalPosition?.Y,
                 Width = size.Width,
                 Height = size.Height,
-                IsMaximized = this.WindowState == WindowState.Maximized,
+                IsMaximized = this.shownState == WindowState.Maximized,
             };
 
             viewModel.ApplySettings(viewModel.Settings with

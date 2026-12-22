@@ -82,7 +82,7 @@ namespace RatioMaster.App
                 desktop.MainWindow = window;
                 if (viewModel.Settings.StartMinimized)
                 {
-                    window.WindowState = WindowState.Minimized;
+                    window.StartMinimized();
                 }
 
                 _ = viewModel.InitializeAsync();

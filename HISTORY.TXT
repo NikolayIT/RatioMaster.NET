@@ -58,6 +58,7 @@
 - Global: A log is saved under the new name of a torrent that was renamed
 - Global: The colours of the states and of the log lines follow a change of the theme. Those on the screen kept the ones of the other theme, which are hard to read on the new background
 - Global: The window and the dialogs are never larger than the screen. On a low one, or one with large text, the buttons of the Add dialog and the settings were below its edge, out of reach
+- Global: A maximized window is maximized again when it comes back from the tray, or up from the taskbar after "Start minimized", and at the next start when the program was closed while it was minimized. The place and the size it has when it is not maximized are saved as they were; they became those of the maximized window
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

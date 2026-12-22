@@ -18,6 +18,66 @@ namespace RatioMaster.App.Tests.Views
     /// <summary>The size, the place and the state of the windows.</summary>
     public sealed class WindowPlacementTests
     {
+        [Theory]
+        [InlineData(WindowState.Normal)]
+        [InlineData(WindowState.Maximized)]
+        public Task TheWindowComesBackFromTheTrayAsItWas(WindowState state) => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { MinimizeToTray = true });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            window.Show();
+            window.WindowState = state;
+
+            window.WindowState = WindowState.Minimized;
+            Assert.False(window.IsVisible);
+            window.RestoreFromTray();
+
+            Assert.True(window.IsVisible);
+            Assert.Equal(state, window.WindowState);
+            window.Close();
+        });
+
+        [Fact]
+        public Task WhatIsSavedIsTheWindowBeforeItWasMaximized() => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { Window = new WindowPlacement { X = 60, Y = 40, Width = 960, Height = 620 } });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            // The system moves and resizes the window first, and then says that it is maximized. Minimized is not a state to
+            // come back in.
+            window.Position = new PixelPoint(-8, -8);
+            window.Width = 1900;
+            window.Height = 1200;
+            window.WindowState = WindowState.Maximized;
+            Dispatcher.UIThread.RunJobs();
+            window.WindowState = WindowState.Minimized;
+            window.Close();
+
+            Assert.Equal(new WindowPlacement { X = 60, Y = 40, Width = 960, Height = 620, IsMaximized = true }, app.ViewModel.Settings.Window);
+        });
+
+        [Fact]
+        public Task AWindowThatStartsMinimizedComesUpMaximizedWhenItWas() => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { Window = new WindowPlacement { Width = 960, Height = 620, IsMaximized = true } });
+            var window = new MainWindow { DataContext = app.ViewModel };
+            window.StartMinimized();
+            window.Show();
+
+            // A click on its button on the taskbar. The system does not know that it was maximized.
+            window.WindowState = WindowState.Normal;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(WindowState.Maximized, window.WindowState);
+
+            // From then on it is up to the user.
+            window.WindowState = WindowState.Normal;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            window.Close();
+        });
+
         [Fact]
         public Task TheWindowIsNotLargerThanTheScreen() => UiThread.Run(() =>
         {
