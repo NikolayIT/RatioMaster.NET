@@ -54,10 +54,10 @@ namespace RatioMaster.Core.Tests.Clients
         [InlineData("Vuze", new[] { "5.7.6.0", "5.7.5.0" })]
         [InlineData("BitTorrent", new[] { "7.11.0 (47255)" })]
         [InlineData("rTorrent", new[] { "0.16.25", "0.9.6" })]
-        [InlineData("Transmission", new[] { "2.94", "3.00" })]
+        [InlineData("Transmission", new[] { "3.00", "2.94" })]
         [InlineData("BitSpirit", new[] { "3.6.0.200", "3.1.0.077" })]
         [InlineData("Deluge", new[] { "2.2.0", "2.1.1" })]
-        public void VersionsPerFamilyMatchTheOldUi(string family, string[] expected)
+        public void VersionsAreListedNewestFirst(string family, string[] expected)
         {
             Assert.Equal(expected, Catalog.VersionsOf(family));
         }
