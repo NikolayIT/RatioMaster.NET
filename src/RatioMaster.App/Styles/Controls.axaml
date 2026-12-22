@@ -267,6 +267,13 @@
     <Setter Property="TextConverter" Value="{x:Static conv:NumberText.Fraction}" />
   </Style>
 
+  <!-- A number box that is switched off looks like a text box that is: the theme leaves it the border of an active one and
+       puts its grey over the usual background. -->
+  <Style Selector="NumericUpDown:disabled">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushDisabled}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <Style Selector="NumericUpDown.missing:not(:disabled), TextBox.missing:not(:disabled)">
     <Setter Property="BorderBrush" Value="{DynamicResource LogErrorBrush}" />
   </Style>
