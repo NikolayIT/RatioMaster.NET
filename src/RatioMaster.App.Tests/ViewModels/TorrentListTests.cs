@@ -13,6 +13,30 @@ namespace RatioMaster.App.Tests.ViewModels
     public sealed class TorrentListTests
     {
         [Fact]
+        public Task RemovedTorrentsLeaveAtOnceAndQuittingWaitsForTheirGoodbye() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var torrents = await StartAsync(app, "one.iso", "two.iso", "three.iso");
+            var release = new TaskCompletionSource();
+            app.Tracker.BeforeAnswer = (kind, _) => kind == TrackerEvent.Stopped ? release.Task : Task.CompletedTask;
+
+            app.ViewModel.SetSelection([torrents[0], torrents[1]]);
+            await app.ViewModel.RemoveSelectedCommand.ExecuteAsync(null);
+
+            Assert.Equal([torrents[2]], app.ViewModel.Torrents);
+            Assert.Same(torrents[2], app.ViewModel.SelectedTorrent);
+            Assert.Equal(1, torrents[2].Index);
+            Assert.Single(SessionFile.Load(app.LastSessionFile).Torrents);
+
+            var quit = app.ViewModel.ShutdownAsync(TimeSpan.FromSeconds(10));
+            await TestApp.WaitUntilAsync(() => app.Tracker.Announces.Count(a => a.Event == TrackerEvent.Stopped) == 3);
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            Assert.False(quit.IsCompleted);
+            release.SetResult();
+            await quit;
+        });
+
+        [Fact]
         public Task ATorrentWithAUdpTrackerFirstGetsItsHttpTracker() => UiThread.Run(async () =>
         {
             const string http = "https://tracker.example.org/announce";
@@ -32,5 +56,17 @@ namespace RatioMaster.App.Tests.ViewModels
             await app.ViewModel.AddTorrentsAsync([path], forceDialog: false);
             Assert.Equal(http, Assert.Single(app.ViewModel.Torrents).TrackerUrl);
         });
+
+        private static async Task<IReadOnlyList<TorrentItemViewModel>> StartAsync(TestApp app, params string[] names)
+        {
+            var torrents = await app.AddAsync(names);
+            foreach (var torrent in torrents)
+            {
+                torrent.Start();
+            }
+
+            await TestApp.WaitUntilAsync(() => torrents.All(t => t.State == TorrentSessionState.Downloading));
+            return torrents;
+        }
     }
 }

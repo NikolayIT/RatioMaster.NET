@@ -329,6 +329,14 @@ namespace RatioMaster.App.ViewModels
         /// <summary>Stops the torrent without the UI thread, which waits for this while the system ends the program.</summary>
         internal Task StopInBackgroundAsync() => this.session is { } running ? Task.Run(running.StopAsync) : Task.CompletedTask;
 
+        /// <summary>Stops a torrent that has left the list, and lets go of its port, without the UI thread.</summary>
+        internal Task DisposeInBackgroundAsync()
+        {
+            var running = this.session;
+            this.session = null;
+            return running is null ? Task.CompletedTask : Task.Run(async () => await running.DisposeAsync());
+        }
+
         private TorrentSession CreateSession()
         {
             var descriptor = this.Descriptor with { TrackerUrl = this.TrackerUrl };

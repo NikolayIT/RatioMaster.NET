@@ -58,6 +58,9 @@ namespace RatioMaster.App.ViewModels
         /// </summary>
         private readonly List<SessionEntry> outOfReach = [];
 
+        /// <summary>The stops of removed torrents that are still announcing; quitting waits for them.</summary>
+        private readonly List<Task> removals = [];
+
         private AppSettings settings;
 
         /// <summary>
@@ -307,7 +310,7 @@ namespace RatioMaster.App.ViewModels
 
             try
             {
-                await Task.WhenAll(stops).WaitAsync(cts.Token);
+                await Task.WhenAll([.. stops, .. this.removals]).WaitAsync(cts.Token);
             }
             finally
             {
@@ -333,7 +336,7 @@ namespace RatioMaster.App.ViewModels
             this.SaveSettings();
             try
             {
-                Task.WaitAll([.. this.Torrents.Select(t => t.StopInBackgroundAsync())], timeout);
+                Task.WaitAll([.. this.Torrents.Select(t => t.StopInBackgroundAsync()), .. this.removals], timeout);
             }
             catch (AggregateException)
             {
@@ -596,7 +599,7 @@ namespace RatioMaster.App.ViewModels
         private TorrentItemViewModel CreateItem(TorrentDescriptor descriptor, TorrentSettings settings, string displayName)
         {
             var item = new TorrentItemViewModel(descriptor, settings, displayName, this.factory, this.dispatcher, this.clipboard, this.files, this.notifications);
-            item.RemoveRequested += async (s, _) => await this.RemoveAsync((TorrentItemViewModel)s!);
+            item.RemoveRequested += async (s, _) => await this.RemoveAsync([(TorrentItemViewModel)s!]);
             item.SettingsChanged += (_, _) => this.sessionSaveDue = true;
             return item;
         }
@@ -660,23 +663,39 @@ namespace RatioMaster.App.ViewModels
         }
 
         [RelayCommand]
-        private async Task RemoveSelectedAsync()
+        private async Task RemoveSelectedAsync() => await this.RemoveAsync(this.Targets.ToList());
+
+        /// <summary>
+        /// Removes torrents after asking. They leave the list at once, as in a real client; their trackers are told in the
+        /// background, which can take a while with one that does not answer.
+        /// </summary>
+        private async Task RemoveAsync(IReadOnlyList<TorrentItemViewModel> targets)
         {
-            var targets = this.Targets.ToList();
             if (targets.Count == 0 || !await this.ConfirmRemovalAsync(targets))
             {
                 return;
             }
 
-            await Task.WhenAll(targets.Select(this.RemoveWithoutAskingAsync));
-        }
-
-        /// <summary>Removes one torrent after asking; used by the row's own Remove request.</summary>
-        private async Task RemoveAsync(TorrentItemViewModel torrent)
-        {
-            if (await this.ConfirmRemovalAsync([torrent]))
+            this.removals.RemoveAll(stop => stop.IsCompleted);
+            this.deferredListChanges++;
+            try
             {
-                await this.RemoveWithoutAskingAsync(torrent);
+                foreach (var torrent in targets)
+                {
+                    this.removals.Add(torrent.DisposeInBackgroundAsync());
+                    this.Torrents.Remove(torrent);
+                    this.SelectedTorrents.Remove(torrent);
+                }
+
+                // The list selects the row after a removed one by itself.
+                if (this.SelectedTorrent is { } selected && targets.Contains(selected))
+                {
+                    this.SelectedTorrent = this.Torrents.FirstOrDefault();
+                }
+            }
+            finally
+            {
+                this.EndListChanges();
             }
         }
 
@@ -708,17 +727,6 @@ namespace RatioMaster.App.ViewModels
                 targets.Count == 1 ? Strings.RemoveTorrentTitle : Strings.RemoveTorrentsTitle,
                 message,
                 Strings.CommandRemove);
-        }
-
-        private async Task RemoveWithoutAskingAsync(TorrentItemViewModel torrent)
-        {
-            await torrent.StopAsync();
-            await torrent.DisposeSessionAsync();
-            this.Torrents.Remove(torrent);
-            if (ReferenceEquals(this.SelectedTorrent, torrent))
-            {
-                this.SelectedTorrent = this.Torrents.FirstOrDefault();
-            }
         }
 
         [RelayCommand]
