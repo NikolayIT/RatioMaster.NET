@@ -1,6 +1,7 @@
 namespace RatioMaster.Core.Tests.Sessions
 {
     using RatioMaster.Core.Clients;
+    using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Tests.Fakes;
     using RatioMaster.Core.Tracker;
@@ -146,6 +147,30 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(10 * Down, completed.Downloaded);
             Assert.Equal(21 * Up, completed.Uploaded);
             await session.StopAsync();
+        }
+
+        /// <summary>The settings can be edited as soon as the torrent is stopping, and are for the next start then.</summary>
+        [Fact]
+        public async Task TheStoppedAnnounceGoesThroughTheProxyTheTorrentRanWith()
+        {
+            var answer = this.HoldBack(TrackerEvent.None);
+            var settings = Settings() with
+            {
+                Proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "proxy.test", Port = 1080 },
+                Stop = new StopCondition { Type = StopConditionType.AfterSeconds, Value = 10 },
+            };
+            var session = await this.StartAsync(settings);
+            await this.PassAsync(session, 5);
+            await this.BeginUpdateAsync(session);
+            await this.PassAsync(session, 4);
+            await UntilAsync(() => session.State == TorrentSessionState.Stopping);
+
+            session.UpdateLiveSettings(Settings());
+            answer.SetResult();
+            await UntilAsync(() => session.State == TorrentSessionState.Stopped);
+
+            Assert.Equal([TrackerEvent.Started, TrackerEvent.None, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
+            Assert.All(this.tracker.Proxies, proxy => Assert.Equal("proxy.test", proxy.Host));
         }
 
         /// <summary>The tracker is told of the download before the stop, as the torrent starts complete the next time.</summary>

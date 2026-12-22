@@ -11,6 +11,7 @@ namespace RatioMaster.Core.Tests.Fakes
     internal sealed class FakeTrackerClient : ITrackerClient
     {
         private readonly List<(TrackerEvent Event, AnnounceValues Values)> announces = [];
+        private readonly List<ProxySettings> proxies = [];
 
         /// <summary>Gets the announces so far. Several sessions announce at the same time, so this is a copy.</summary>
         public IReadOnlyList<(TrackerEvent Event, AnnounceValues Values)> Announces
@@ -20,6 +21,18 @@ namespace RatioMaster.Core.Tests.Fakes
                 lock (this.announces)
                 {
                     return [.. this.announces];
+                }
+            }
+        }
+
+        /// <summary>Gets the proxy each of the announces went through.</summary>
+        public IReadOnlyList<ProxySettings> Proxies
+        {
+            get
+            {
+                lock (this.announces)
+                {
+                    return [.. this.proxies];
                 }
             }
         }
@@ -68,6 +81,7 @@ namespace RatioMaster.Core.Tests.Fakes
             lock (this.announces)
             {
                 this.announces.Add((trackerEvent, values));
+                this.proxies.Add(proxy);
             }
 
             if (this.BeforeAnswer is not null)

@@ -1046,6 +1046,7 @@ namespace RatioMaster.Core.Sessions
         /// </summary>
         private async Task StopWithReasonAsync(string? reason, bool isError, Task? request = null)
         {
+            TorrentSettings ranWith;
             lock (this.gate)
             {
                 if (this.state is TorrentSessionState.Stopping or TorrentSessionState.Stopped or TorrentSessionState.Error)
@@ -1053,6 +1054,8 @@ namespace RatioMaster.Core.Sessions
                     return;
                 }
 
+                // From here on the user can edit them all, for the next start.
+                ranWith = this.settings;
                 this.shouldStop = true;
                 this.stopReason = reason;
                 this.state = TorrentSessionState.Stopping;
@@ -1071,7 +1074,7 @@ namespace RatioMaster.Core.Sessions
                 // back, as in libtorrent. Saying it anyway kept a torrent of a dead tracker stopping for a minute.
                 if (this.startedSent)
                 {
-                    await this.SayGoodbyeAsync(wasRefused: isError).ConfigureAwait(false);
+                    await this.SayGoodbyeAsync(ranWith, wasRefused: isError).ConfigureAwait(false);
                 }
 
                 if (reason is not null)
@@ -1088,9 +1091,10 @@ namespace RatioMaster.Core.Sessions
         /// <summary>
         /// Tells the tracker that the torrent stops, and before that of a completed download it has not heard of, in the same
         /// time: the next start begins with a complete torrent, which never says so. One that has just refused the torrent is
-        /// not asked again.
+        /// not asked again. The proxy is the one the torrent <paramref name="ranWith"/>: without it the tracker would see
+        /// another address, and still have the torrent under the old one.
         /// </summary>
-        private async Task SayGoodbyeAsync(bool wasRefused)
+        private async Task SayGoodbyeAsync(TorrentSettings ranWith, bool wasRefused)
         {
             bool isCompletedPending;
             lock (this.gate)
@@ -1102,24 +1106,24 @@ namespace RatioMaster.Core.Sessions
             if (isCompletedPending)
             {
                 seconds /= 2;
-                await this.SendLastAsync(TrackerEvent.Completed, "{0}", seconds).ConfigureAwait(false);
+                await this.SendLastAsync(TrackerEvent.Completed, ranWith, "{0}", seconds).ConfigureAwait(false);
             }
 
-            await this.SendLastAsync(TrackerEvent.Stopped, Strings.LogStoppedAnnounceFailed, seconds).ConfigureAwait(false);
+            await this.SendLastAsync(TrackerEvent.Stopped, ranWith, Strings.LogStoppedAnnounceFailed, seconds).ConfigureAwait(false);
         }
 
         /// <summary>
         /// Sends one of the last announces. It is not cancelled with the run loop: a torrent can be stopped by hand, or the
         /// program closed, while the stopped announce of a stop condition is on its way.
         /// </summary>
-        private async Task SendLastAsync(TrackerEvent trackerEvent, string failure, int seconds)
+        private async Task SendLastAsync(TrackerEvent trackerEvent, TorrentSettings ranWith, string failure, int seconds)
         {
             var (_, values) = this.BuildAnnounce(trackerEvent);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds), this.Time);
             try
             {
                 var outcome = await this.tracker.AnnounceAsync(
-                    this.profile, this.descriptor.TrackerUrl, values, trackerEvent, this.settings.Proxy, this.settings.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
+                    this.profile, this.descriptor.TrackerUrl, values, trackerEvent, ranWith.Proxy, ranWith.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
             }
             catch (OperationCanceledException)
