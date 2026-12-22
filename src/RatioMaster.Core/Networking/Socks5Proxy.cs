@@ -1,7 +1,10 @@
 namespace RatioMaster.Core.Networking
 {
+    using System.Globalization;
     using System.Net;
     using System.Text;
+
+    using RatioMaster.Core.Resources;
 
     /// <summary>SOCKS5 client handshake (no-auth and RFC 1929 username/password) over an already-connected stream.</summary>
     internal static class Socks5Proxy
@@ -22,6 +25,9 @@ namespace RatioMaster.Core.Networking
             await ReadConnectReplyAsync(stream, cancellationToken).ConfigureAwait(false);
         }
 
+        private static ProxyException WrongAnswer() =>
+            new(string.Format(CultureInfo.CurrentCulture, Strings.ProxyWrongAnswer, "SOCKS5"));
+
         private static async Task NegotiateAuthenticationAsync(Stream stream, ProxySettings proxy, CancellationToken cancellationToken)
         {
             var offerUserPass = proxy.HasCredentials;
@@ -35,7 +41,7 @@ namespace RatioMaster.Core.Networking
             await stream.ReadExactlyAsync(method, cancellationToken).ConfigureAwait(false);
             if (method[0] != Version)
             {
-                throw new ProxyException("SOCKS5 proxy returned an unexpected version.");
+                throw WrongAnswer();
             }
 
             switch (method[1])
@@ -47,11 +53,11 @@ namespace RatioMaster.Core.Networking
                     await AuthenticateUserPassAsync(stream, proxy, cancellationToken).ConfigureAwait(false);
                     return;
 
-                case NoAcceptableMethods:
-                    throw new ProxyException("SOCKS5 proxy rejected all offered authentication methods.");
+                case NoAcceptableMethods or UserPassAuth:
+                    throw new ProxyException(offerUserPass ? Strings.ProxySignInRefused : Strings.ProxySignInRequired);
 
                 default:
-                    throw new ProxyException($"SOCKS5 proxy selected an unsupported authentication method 0x{method[1]:X2}.");
+                    throw WrongAnswer();
             }
         }
 
@@ -61,7 +67,7 @@ namespace RatioMaster.Core.Networking
             var pass = Encoding.Latin1.GetBytes(proxy.Password);
             if (user.Length > 255 || pass.Length > 255)
             {
-                throw new ProxyException("SOCKS5 username or password is too long (max 255 bytes).");
+                throw new ProxyException(Strings.ProxySignInTooLong);
             }
 
             var request = new byte[3 + user.Length + pass.Length];
@@ -80,7 +86,7 @@ namespace RatioMaster.Core.Networking
             await stream.ReadExactlyAsync(reply, cancellationToken).ConfigureAwait(false);
             if (reply[1] != 0x00)
             {
-                throw new ProxyException("SOCKS5 proxy rejected the username/password.");
+                throw new ProxyException(Strings.ProxySignInRefused);
             }
         }
 
@@ -98,7 +104,7 @@ namespace RatioMaster.Core.Networking
                 var hostBytes = Encoding.Latin1.GetBytes(host);
                 if (hostBytes.Length > 255)
                 {
-                    throw new ProxyException("SOCKS5 host name is too long (max 255 bytes).");
+                    throw new ProxyException(string.Format(CultureInfo.CurrentCulture, Strings.TrackerUrlInvalid, host));
                 }
 
                 request.Add(AddressTypeDomain);
@@ -119,12 +125,12 @@ namespace RatioMaster.Core.Networking
             await stream.ReadExactlyAsync(head, cancellationToken).ConfigureAwait(false);
             if (head[0] != Version)
             {
-                throw new ProxyException("SOCKS5 proxy returned an unexpected version in the reply.");
+                throw WrongAnswer();
             }
 
             if (head[1] != 0x00)
             {
-                throw new ProxyException($"SOCKS5 proxy refused the connection (status 0x{head[1]:X2}).");
+                throw new ProxyException(string.Format(CultureInfo.CurrentCulture, Strings.ProxyRefused, $"SOCKS5 status 0x{head[1]:X2}"));
             }
 
             var toSkip = head[3] switch
@@ -132,7 +138,7 @@ namespace RatioMaster.Core.Networking
                 AddressTypeIpv4 => 4 + 2,
                 AddressTypeIpv6 => 16 + 2,
                 AddressTypeDomain => -1, // read length byte first
-                _ => throw new ProxyException($"SOCKS5 proxy returned an unknown address type 0x{head[3]:X2}."),
+                _ => throw WrongAnswer(),
             };
 
             if (toSkip < 0)

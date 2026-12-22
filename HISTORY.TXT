@@ -24,6 +24,11 @@
 - RM: Tracker addresses with international letters are sent in their ASCII form, as every client does, and blanks around a tracker address no longer end up in the request
 - RM: The scrape address is found when the part after the question mark has a slash in it
 - Global: A .torrent file with impossible file lengths is refused with an explanation instead of an unexpected error
+- RM: A web page in the tracker's place (an error 403 or 502, a parked domain) is reported as a failed announce, and tried again after 1 minute, 2, 4 and so on up to the interval. It passed for an accepted announce, and the torrent went on counting for a tracker that did not know of it
+- RM: Failed announces are listed in the Tracker tab as well, with the reason and what the server answered
+- RM: The log says why a tracker could not be reached, and names the proxy when that is what did not answer. The problems with proxies are explained in the language of the program, and a proxy that refuses is not asked four more times
+- RM: A server that does not speak TLS, or has no version of it in common, is no longer reported as a certificate that is not trusted
+- RM: No scrape is sent after an announce that failed
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -12,5 +12,8 @@ namespace RatioMaster.Core.Tracker
             : base(message, innerException)
         {
         }
+
+        /// <summary>Gets the round-trip that failed, for the Tracker tab, or null when there was none.</summary>
+        public TrackerExchange? Exchange { get; init; }
     }
 }

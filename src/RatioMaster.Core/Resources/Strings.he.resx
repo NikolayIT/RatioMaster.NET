@@ -32,7 +32,31 @@
     <value>תעודת ה-TLS של {0} אינה מהימנה: {1} אם העוקבן הזה מהימן בעיניך, יש להפעיל את "התעלם משגיאות בתעודות TLS" בהגדרות הטורנט.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>לא ניתן להתחבר אל {0}:{1} (מספר ניסיונות: {2}).</value>
+    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+  </data>
+  <data name="TrackerNotATracker" xml:space="preserve">
+    <value>The server's answer is not a tracker's: {0}</value>
+  </data>
+  <data name="ProxyRefused" xml:space="preserve">
+    <value>The proxy refused the connection: {0}</value>
+  </data>
+  <data name="ProxySignInRequired" xml:space="preserve">
+    <value>The proxy requires a user name and password.</value>
+  </data>
+  <data name="ProxySignInRefused" xml:space="preserve">
+    <value>The proxy did not accept the user name and password.</value>
+  </data>
+  <data name="ProxySignInTooLong" xml:space="preserve">
+    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+  </data>
+  <data name="ProxyWrongAnswer" xml:space="preserve">
+    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+  </data>
+  <data name="ProxyClosedConnection" xml:space="preserve">
+    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+  </data>
+  <data name="ProxyNoIpv4Address" xml:space="preserve">
+    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>ההכרזה אל {0} נכשלה: {1}</value>
@@ -63,9 +87,6 @@
   </data>
   <data name="LogNewTrackerKey" xml:space="preserve">
     <value>נוצר מפתח עוקבן חדש, כפי שעושה הלקוח המדומה.</value>
-  </data>
-  <data name="LogNoConnection" xml:space="preserve">
-    <value>אין חיבור לעוקבן: {0}</value>
   </data>
   <data name="LogWillRetry" xml:space="preserve">
     <value>ניסיון חוזר בעוד {0} שנ'.</value>

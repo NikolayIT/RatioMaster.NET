@@ -2,7 +2,10 @@ namespace RatioMaster.Core.Networking
 {
     using System.Net.Security;
     using System.Net.Sockets;
+    using System.Security.Authentication;
     using System.Security.Cryptography.X509Certificates;
+
+    using RatioMaster.Core.Resources;
 
     /// <summary>
     /// The default transport: a dual-stack socket to the tracker (or proxy), the SOCKS/HTTP CONNECT handshake,
@@ -30,26 +33,7 @@ namespace RatioMaster.Core.Networking
             Stream stream = new NetworkStream(socket, ownsSocket: true);
             try
             {
-                switch (proxy.Type)
-                {
-                    case ProxyType.None:
-                        break;
-                    case ProxyType.HttpConnect:
-                        await HttpConnectProxy.ConnectAsync(stream, host, port, proxy, cancellationToken).ConfigureAwait(false);
-                        break;
-                    case ProxyType.Socks4:
-                        await Socks4Proxy.ConnectAsync(stream, host, port, socks4a: false, proxy, cancellationToken).ConfigureAwait(false);
-                        break;
-                    case ProxyType.Socks4a:
-                        await Socks4Proxy.ConnectAsync(stream, host, port, socks4a: true, proxy, cancellationToken).ConfigureAwait(false);
-                        break;
-                    case ProxyType.Socks5:
-                        await Socks5Proxy.ConnectAsync(stream, host, port, proxy, cancellationToken).ConfigureAwait(false);
-                        break;
-                    default:
-                        throw new ProxyException($"Unsupported proxy type {proxy.Type}.");
-                }
-
+                await ConnectThroughAsync(proxy, stream, host, port, cancellationToken).ConfigureAwait(false);
                 if (useTls)
                 {
                     stream = await AuthenticateTlsAsync(stream, host, ignoreCertificateErrors, cancellationToken).ConfigureAwait(false);
@@ -82,6 +66,38 @@ namespace RatioMaster.Core.Networking
             };
         }
 
+        /// <summary>Asks the proxy, if there is one, for a connection to the tracker.</summary>
+        private static async Task ConnectThroughAsync(ProxySettings proxy, Stream stream, string host, int port, CancellationToken cancellationToken)
+        {
+            try
+            {
+                switch (proxy.Type)
+                {
+                    case ProxyType.None:
+                        break;
+                    case ProxyType.HttpConnect:
+                        await HttpConnectProxy.ConnectAsync(stream, host, port, proxy, cancellationToken).ConfigureAwait(false);
+                        break;
+                    case ProxyType.Socks4:
+                        await Socks4Proxy.ConnectAsync(stream, host, port, socks4a: false, proxy, cancellationToken).ConfigureAwait(false);
+                        break;
+                    case ProxyType.Socks4a:
+                        await Socks4Proxy.ConnectAsync(stream, host, port, socks4a: true, proxy, cancellationToken).ConfigureAwait(false);
+                        break;
+                    case ProxyType.Socks5:
+                        await Socks5Proxy.ConnectAsync(stream, host, port, proxy, cancellationToken).ConfigureAwait(false);
+                        break;
+                    default:
+                        throw new ProxyException($"Unsupported proxy type {proxy.Type}.");
+                }
+            }
+            catch (IOException ex)
+            {
+                // A proxy of another type hangs up on what it does not understand.
+                throw new ProxyException(Strings.ProxyClosedConnection, ex);
+            }
+        }
+
         private static async Task<Socket> ConnectSocketAsync(string host, int port, CancellationToken cancellationToken)
         {
             var socket = CreateSocket(Socket.OSSupportsIPv6);
@@ -97,9 +113,23 @@ namespace RatioMaster.Core.Networking
             }
         }
 
+        /// <summary>
+        /// Starts TLS. Only a certificate that is not trusted ends in an <see cref="AuthenticationException"/>, as that is
+        /// what ignoring certificate errors helps against; a server that does not speak TLS on this port, or no version in
+        /// common, is a failed connection like any other.
+        /// </summary>
         private static async Task<SslStream> AuthenticateTlsAsync(Stream inner, string host, bool ignoreCertificateErrors, CancellationToken cancellationToken)
         {
-            var ssl = new SslStream(inner, leaveInnerStreamOpen: false, ValidationCallback(ignoreCertificateErrors));
+            string? refused = null;
+            var ssl = new SslStream(inner, leaveInnerStreamOpen: false, (_, _, chain, errors) =>
+            {
+                if (errors != SslPolicyErrors.None && !ignoreCertificateErrors)
+                {
+                    refused = Describe(errors, chain);
+                }
+
+                return refused is null;
+            });
             try
             {
                 await ssl.AuthenticateAsClientAsync(
@@ -107,14 +137,30 @@ namespace RatioMaster.Core.Networking
                     cancellationToken).ConfigureAwait(false);
                 return ssl;
             }
-            catch
+            catch (Exception ex)
             {
                 await ssl.DisposeAsync().ConfigureAwait(false);
-                throw;
+                if (ex is not AuthenticationException)
+                {
+                    throw;
+                }
+
+                throw refused is null
+                    ? new IOException((ex.InnerException ?? ex).Message, ex)
+                    : new AuthenticationException(refused, ex);
             }
         }
 
-        private static RemoteCertificateValidationCallback? ValidationCallback(bool ignoreCertificateErrors) =>
-            ignoreCertificateErrors ? (_, _, _, _) => true : null;
+        /// <summary>Gets what is wrong with a certificate, as a sentence: the system's text about its chain, or the names of the errors.</summary>
+        private static string Describe(SslPolicyErrors errors, X509Chain? chain)
+        {
+            var problems = chain?.ChainStatus.Select(status => status.StatusInformation.Trim()).Where(text => text.Length > 0) ?? [];
+            if ((errors & ~SslPolicyErrors.RemoteCertificateChainErrors) != SslPolicyErrors.None || !problems.Any())
+            {
+                problems = problems.Append(errors.ToString());
+            }
+
+            return string.Join(' ', problems.Select(text => text.EndsWith('.') ? text : text + "."));
+        }
     }
 }

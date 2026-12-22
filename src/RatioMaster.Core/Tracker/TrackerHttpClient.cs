@@ -39,36 +39,34 @@ namespace RatioMaster.Core.Tracker
 
             var uri = ParseUrl(url);
             var target = HttpRequestWriter.RequestTarget(url.Trim());
-            for (var redirect = 0; ; redirect++)
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(this.options.Timeout);
+            try
             {
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeoutCts.CancelAfter(this.options.Timeout);
-                TrackerResponse response;
-                try
+                for (var redirect = 0; ; redirect++)
                 {
-                    response = await this.SendOnceAsync(uri, target, profile, proxy, timeoutCts.Token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-                {
-                    // Our own timeout, not the caller cancelling: report it like any other tracker failure.
-                    throw new TrackerException(string.Format(
-                        CultureInfo.CurrentCulture,
-                        Strings.TrackerNoResponse,
-                        this.options.Timeout.TotalSeconds.ToString("0", CultureInfo.CurrentCulture)));
-                }
+                    var response = await this.SendOnceAsync(uri, target, profile, proxy, timeoutCts.Token).ConfigureAwait(false);
 
-                // A redirect that cannot be followed (unparsable Location, or not http) is returned as it is.
-                if (response.IsRedirect
-                    && redirect < this.options.MaxRedirects
-                    && Uri.TryCreate(uri, response.Location, out var next)
-                    && TrackerUrl.IsHttp(next))
-                {
+                    // A redirect that cannot be followed (unparsable Location, or not http) is returned as it is.
+                    if (!response.IsRedirect
+                        || redirect == this.options.MaxRedirects
+                        || !Uri.TryCreate(uri, response.Location, out var next)
+                        || !TrackerUrl.IsHttp(next))
+                    {
+                        return response;
+                    }
+
                     target = RedirectTarget(response.Location!, next);
                     uri = next;
-                    continue;
                 }
-
-                return response;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Our own timeout, not the caller cancelling: report it like any other tracker failure.
+                throw new TrackerException(string.Format(
+                    CultureInfo.CurrentCulture,
+                    Strings.TrackerNoResponse,
+                    this.options.Timeout.TotalSeconds.ToString("0", CultureInfo.CurrentCulture)));
             }
         }
 
@@ -105,28 +103,31 @@ namespace RatioMaster.Core.Tracker
         /// <summary>
         /// Reads one HTTP response. Stops as soon as the message is complete according to its Content-Length or
         /// chunked framing, because keep-alive servers never close the connection; responses without framing
-        /// are read until the server closes (HTTP/1.0 style).
+        /// are read until the server closes (HTTP/1.0 style). Some servers reset the connection instead of closing it,
+        /// so what came before an error is returned with it.
         /// </summary>
-        private static async Task<byte[]> ReadResponseAsync(Stream stream, CancellationToken cancellationToken)
+        private static async Task<(byte[] Data, IOException? Error)> ReadResponseAsync(Stream stream, CancellationToken cancellationToken)
         {
             using var output = new MemoryStream();
             var buffer = new byte[ReadBufferSize];
-            while (true)
+            try
             {
-                var read = await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-                if (read == 0)
+                while (output.Length < TrackerResponse.MaxLength
+                    && await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false) is > 0 and var read)
                 {
-                    break;
-                }
-
-                output.Write(buffer, 0, read);
-                if (HttpMessageFraming.IsComplete(output.GetBuffer().AsSpan(0, (int)output.Length)))
-                {
-                    break;
+                    output.Write(buffer, 0, read);
+                    if (HttpMessageFraming.IsComplete(output.GetBuffer().AsSpan(0, (int)output.Length)))
+                    {
+                        break;
+                    }
                 }
             }
+            catch (IOException ex)
+            {
+                return (output.ToArray(), ex);
+            }
 
-            return output.ToArray();
+            return (output.ToArray(), null);
         }
 
         private async Task<TrackerResponse> SendOnceAsync(Uri uri, string target, ClientProfile profile, ProxySettings proxy, CancellationToken cancellationToken)
@@ -139,26 +140,27 @@ namespace RatioMaster.Core.Tracker
                 await stream.WriteAsync(request, cancellationToken).ConfigureAwait(false);
                 await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
 
-                var body = await ReadResponseAsync(stream, cancellationToken).ConfigureAwait(false);
-                if (body.Length == 0)
+                var (data, error) = await ReadResponseAsync(stream, cancellationToken).ConfigureAwait(false);
+                if (data.Length == 0)
                 {
-                    throw new TrackerException(Strings.TrackerEmptyResponse);
+                    throw new TrackerException(error?.Message ?? Strings.TrackerEmptyResponse);
                 }
 
-                return TrackerResponse.Parse(body);
+                var response = TrackerResponse.Parse(data);
+                return error is null || response.Dictionary is not null || response.IsRedirect
+                    ? response
+                    : throw new TrackerException(error.Message, error);
             }
         }
 
         private async Task<Stream> ConnectWithRetryAsync(Uri uri, bool useTls, ProxySettings proxy, CancellationToken cancellationToken)
         {
-            Exception? lastError = null;
-            for (var attempt = 0; attempt < this.options.ConnectAttempts; attempt++)
+            for (var attempt = 1; ; attempt++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     return await this.transport.ConnectAsync(
-                        uri.Host, uri.Port, useTls, this.options.IgnoreCertificateErrors, proxy, cancellationToken).ConfigureAwait(false);
+                        uri.IdnHost, uri.Port, useTls, this.options.IgnoreCertificateErrors, proxy, cancellationToken).ConfigureAwait(false);
                 }
                 catch (AuthenticationException ex)
                 {
@@ -167,15 +169,20 @@ namespace RatioMaster.Core.Tracker
                         string.Format(CultureInfo.CurrentCulture, Strings.TrackerCertificateNotTrusted, uri.Host, ex.Message),
                         ex);
                 }
-                catch (Exception ex) when (ex is SocketException or IOException or ProxyException)
+                catch (Exception ex) when (ex is SocketException or IOException)
                 {
-                    lastError = ex;
+                    if (attempt < this.options.ConnectAttempts)
+                    {
+                        continue;
+                    }
+
+                    // With a proxy, the socket is the proxy's.
+                    var (host, port) = ex is SocketException && !proxy.IsDirect ? (proxy.Host, proxy.Port) : (uri.Host, uri.Port);
+                    throw new TrackerException(
+                        string.Format(CultureInfo.CurrentCulture, Strings.TrackerConnectFailed, host, port, attempt, ex.Message),
+                        ex);
                 }
             }
-
-            throw new TrackerException(
-                string.Format(CultureInfo.CurrentCulture, Strings.TrackerConnectFailed, uri.Host, uri.Port, this.options.ConnectAttempts),
-                lastError!);
         }
     }
 }

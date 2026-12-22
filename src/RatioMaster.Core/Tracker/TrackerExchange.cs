@@ -26,5 +26,8 @@ namespace RatioMaster.Core.Tracker
         public string? Error { get; init; }
 
         public string Result => this.Error ?? "OK";
+
+        /// <summary>Gets a value indicating whether a server answered at all.</summary>
+        public bool WasAnswered => this.ResponseHeaders is not null;
     }
 }

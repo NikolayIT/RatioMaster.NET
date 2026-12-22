@@ -242,6 +242,56 @@ namespace RatioMaster.Core.Tests.Networking
                 await Transport.ConnectAsync("host.test", 80, useTls: false, ignoreCertificateErrors: false, proxy, Timeout));
         }
 
+        [Theory]
+        [InlineData(ProxyType.HttpConnect)]
+        [InlineData(ProxyType.Socks4a)]
+        [InlineData(ProxyType.Socks5)]
+        public async Task SaysSoWhenTheProxyHangsUp(ProxyType type)
+        {
+            await using var server = LoopbackServer.Start(async (stream, ct) => await LoopbackServer.ReadExactAsync(stream, 3, ct));
+            var proxy = new ProxySettings { Type = type, Host = "127.0.0.1", Port = server.Port };
+
+            var error = await Assert.ThrowsAsync<ProxyException>(async () =>
+                await Transport.ConnectAsync("host.test", 80, useTls: false, ignoreCertificateErrors: false, proxy, Timeout));
+
+            Assert.Equal("The proxy closed the connection without an answer. Check the proxy type.", error.Message);
+        }
+
+        [Theory]
+        [InlineData(ProxyType.HttpConnect, "\u0005\u00FF\r\n\r\n", "HTTP")]
+        [InlineData(ProxyType.Socks5, "HTTP/1.1 400 Bad Request\r\n\r\n", "SOCKS5")]
+        public async Task SaysSoWhenTheProxyIsOfAnotherType(ProxyType type, string answer, string expected)
+        {
+            await using var server = LoopbackServer.Start(async (stream, ct) =>
+            {
+                await LoopbackServer.ReadExactAsync(stream, 3, ct);
+                await stream.WriteAsync(Encoding.Latin1.GetBytes(answer), ct);
+                await Task.Delay(500, ct);
+            });
+            var proxy = new ProxySettings { Type = type, Host = "127.0.0.1", Port = server.Port };
+
+            var error = await Assert.ThrowsAsync<ProxyException>(async () =>
+                await Transport.ConnectAsync("host.test", 80, useTls: false, ignoreCertificateErrors: false, proxy, Timeout));
+
+            Assert.Equal($"The proxy did not answer like a {expected} proxy. Check the proxy type.", error.Message);
+        }
+
+        [Fact]
+        public async Task HttpConnectPutsIPv6AddressesInBrackets()
+        {
+            string? request = null;
+            await using var server = LoopbackServer.Start(async (stream, ct) =>
+            {
+                request = await LoopbackServer.ReadHttpHeadersAsync(stream, ct);
+                await stream.WriteAsync("HTTP/1.1 200 OK\r\n\r\n"u8.ToArray(), ct);
+            });
+            var proxy = new ProxySettings { Type = ProxyType.HttpConnect, Host = "127.0.0.1", Port = server.Port };
+
+            await using var stream = await Transport.ConnectAsync("2001:db8::1", 6969, useTls: false, ignoreCertificateErrors: false, proxy, Timeout);
+
+            Assert.StartsWith("CONNECT [2001:db8::1]:6969 HTTP/1.1\r\nHost: [2001:db8::1]:6969\r\n", request, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void UsesAPlainIpv4SocketWhenTheSystemHasNoIpv6()
         {

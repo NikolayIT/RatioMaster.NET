@@ -36,8 +36,40 @@
     <comment>{0} = host name, {1} = system error text. The quoted option must match the app's check box "Ignore TLS certificate errors on https trackers" (its start).</comment>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Could not connect to {0}:{1} after {2} attempts.</value>
-    <comment>{0} = host, {1} = port, {2} = number of attempts; always 5 in practice.</comment>
+    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+    <comment>{0} = host, {1} = port, {2} = number of attempts; always 5 in practice, {3} = system error text.</comment>
+  </data>
+  <data name="TrackerNotATracker" xml:space="preserve">
+    <value>The server's answer is not a tracker's: {0}</value>
+    <comment>Reason an announce failed: a web page or an error page answered instead of the tracker. {0} = HTTP status line in English such as "HTTP/1.1 403 Forbidden", sometimes with the server's text after it.</comment>
+  </data>
+  <data name="ProxyRefused" xml:space="preserve">
+    <value>The proxy refused the connection: {0}</value>
+    <comment>Reason an announce failed. {0} = the proxy's answer, such as "HTTP/1.1 403 Forbidden" or "SOCKS5 status 0x05".</comment>
+  </data>
+  <data name="ProxySignInRequired" xml:space="preserve">
+    <value>The proxy requires a user name and password.</value>
+    <comment>Reason an announce failed.</comment>
+  </data>
+  <data name="ProxySignInRefused" xml:space="preserve">
+    <value>The proxy did not accept the user name and password.</value>
+    <comment>Reason an announce failed.</comment>
+  </data>
+  <data name="ProxySignInTooLong" xml:space="preserve">
+    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+    <comment>Reason an announce failed.</comment>
+  </data>
+  <data name="ProxyWrongAnswer" xml:space="preserve">
+    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+    <comment>Reason an announce failed. {0} = HTTP or SOCKS5. "Type" is the field of that name in the proxy settings.</comment>
+  </data>
+  <data name="ProxyClosedConnection" xml:space="preserve">
+    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+    <comment>Reason an announce failed. "Type" is the field of that name in the proxy settings.</comment>
+  </data>
+  <data name="ProxyNoIpv4Address" xml:space="preserve">
+    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
+    <comment>Reason an announce failed. {0} = host name of the tracker.</comment>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Announce to {0} failed: {1}</value>
@@ -78,13 +110,9 @@
     <value>Generated a new tracker key, as the emulated client does.</value>
     <comment>Log line. The key is the announce "key" parameter.</comment>
   </data>
-  <data name="LogNoConnection" xml:space="preserve">
-    <value>No connection to tracker: {0}</value>
-    <comment>Log line. {0} = error text.</comment>
-  </data>
   <data name="LogWillRetry" xml:space="preserve">
     <value>Will retry in {0} seconds.</value>
-    <comment>Log line. {0} = number of seconds; always 60 in practice.</comment>
+    <comment>Log line. {0} = number of seconds; 60 mostly, or 120, 240 and so on.</comment>
   </data>
   <data name="LogTrackerError" xml:space="preserve">
     <value>Tracker error: {0}</value>

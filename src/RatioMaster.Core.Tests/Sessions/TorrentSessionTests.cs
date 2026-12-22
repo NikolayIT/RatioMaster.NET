@@ -896,6 +896,35 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal(TrackerEvent.None, tracker.Announces.Last().Event);
         }
 
+        /// <summary>An error page can stay for good, so the wait for a tracker behind it doubles, up to the interval.</summary>
+        [Fact]
+        public async Task WaitsLongerEveryTimeSomethingElseAnswersInTheTrackersPlace()
+        {
+            var page = new TrackerExchange { Timestamp = DateTimeOffset.UnixEpoch, Kind = "started", RequestUrl = "http://t", ResponseHeaders = "HTTP/1.1 502 Bad Gateway" };
+            var settings = QuietSettings() with { IntervalSeconds = 300 };
+            var (session, tracker) = this.Create(settings, configureTracker: t => t.AnnounceError = new TrackerException("502") { Exchange = page });
+            var exchanges = new List<TrackerExchange>();
+            session.TrackerExchangeCompleted += (_, exchange) => exchanges.Add(exchange);
+
+            await session.StartAsync(Ct);
+            var waits = new List<int>();
+            for (var i = 0; i < 4; i++)
+            {
+                waits.Add((int)session.Snapshot.NextUpdateIn!.Value.TotalSeconds);
+                await this.TickAsync(session, waits[i] + 1);
+            }
+
+            Assert.Equal([60, 120, 240, 300], waits);
+            Assert.Equal(5, exchanges.Count); // all of them are in the Tracker tab
+            Assert.All(exchanges, exchange => Assert.Same(page, exchange));
+
+            // A tracker that answers, or cannot be reached at all, starts from a minute again.
+            tracker.AnnounceError = new TrackerException("no connection");
+            session.RequestUpdate();
+            await this.TickAsync(session, 1);
+            Assert.Equal(TimeSpan.FromSeconds(60), session.Snapshot.NextUpdateIn);
+        }
+
         [Fact]
         public async Task ACompletedAnnounceThatGotNoAnswerIsSentAgain()
         {

@@ -55,6 +55,22 @@ namespace RatioMaster.Core.Tests.Networking
                     "127.0.0.1", server.Port, useTls: true, ignoreCertificateErrors: false, ProxySettings.None, Timeout));
         }
 
+        /// <summary>It used to be reported as a certificate that is not trusted, with the advice to ignore such errors.</summary>
+        [Fact]
+        public async Task AServerThatDoesNotSpeakTlsIsNoCertificateError()
+        {
+            await using var server = LoopbackServer.Start(async (stream, ct) =>
+            {
+                await LoopbackServer.ReadExactAsync(stream, 5, ct);
+                await stream.WriteAsync("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\nThis is plain HTTP"u8.ToArray(), ct);
+                await Task.Delay(500, ct);
+            });
+
+            await Assert.ThrowsAnyAsync<IOException>(async () =>
+                await TrackerTransport.Instance.ConnectAsync(
+                    "127.0.0.1", server.Port, useTls: true, ignoreCertificateErrors: false, ProxySettings.None, Timeout));
+        }
+
         [Fact]
         public async Task HttpClientReportsAnUntrustedCertificateAsATrackerError()
         {
@@ -81,6 +97,7 @@ namespace RatioMaster.Core.Tests.Networking
                 await client.GetAsync($"https://127.0.0.1:{server.Port}/announce", profile, ProxySettings.None, Timeout));
 
             Assert.Contains("not trusted", error.Message, StringComparison.Ordinal);
+            Assert.Contains(". Turn on ", error.Message, StringComparison.Ordinal); // the reason is a sentence of its own
             Assert.IsType<AuthenticationException>(error.InnerException);
         }
 

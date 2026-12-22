@@ -31,7 +31,31 @@
     <value>Il certificato TLS di {0} non è attendibile: {1} Attiva “Ignora gli errori dei certificati TLS” nelle impostazioni del torrent se ritieni affidabile questo tracker.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Impossibile connettersi a {0}:{1} dopo {2} tentativi.</value>
+    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+  </data>
+  <data name="TrackerNotATracker" xml:space="preserve">
+    <value>The server's answer is not a tracker's: {0}</value>
+  </data>
+  <data name="ProxyRefused" xml:space="preserve">
+    <value>The proxy refused the connection: {0}</value>
+  </data>
+  <data name="ProxySignInRequired" xml:space="preserve">
+    <value>The proxy requires a user name and password.</value>
+  </data>
+  <data name="ProxySignInRefused" xml:space="preserve">
+    <value>The proxy did not accept the user name and password.</value>
+  </data>
+  <data name="ProxySignInTooLong" xml:space="preserve">
+    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+  </data>
+  <data name="ProxyWrongAnswer" xml:space="preserve">
+    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+  </data>
+  <data name="ProxyClosedConnection" xml:space="preserve">
+    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+  </data>
+  <data name="ProxyNoIpv4Address" xml:space="preserve">
+    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Annuncio a {0} non riuscito: {1}</value>
@@ -62,9 +86,6 @@
   </data>
   <data name="LogNewTrackerKey" xml:space="preserve">
     <value>Generata una nuova chiave del tracker, come fa il client emulato.</value>
-  </data>
-  <data name="LogNoConnection" xml:space="preserve">
-    <value>Nessuna connessione al tracker: {0}</value>
   </data>
   <data name="LogWillRetry" xml:space="preserve">
     <value>Nuovo tentativo tra {0} secondi.</value>

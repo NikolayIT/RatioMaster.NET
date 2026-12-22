@@ -1,8 +1,11 @@
 namespace RatioMaster.Core.Networking
 {
+    using System.Globalization;
     using System.Net;
     using System.Net.Sockets;
     using System.Text;
+
+    using RatioMaster.Core.Resources;
 
     /// <summary>SOCKS4 and SOCKS4a client handshake over an already-connected stream.</summary>
     internal static class Socks4Proxy
@@ -48,7 +51,7 @@ namespace RatioMaster.Core.Networking
             await stream.ReadExactlyAsync(reply, cancellationToken).ConfigureAwait(false);
             if (reply[1] != RequestGranted)
             {
-                throw new ProxyException($"SOCKS4 proxy refused the connection (status 0x{reply[1]:X2}).");
+                throw new ProxyException(string.Format(CultureInfo.CurrentCulture, Strings.ProxyRefused, $"SOCKS4 status 0x{reply[1]:X2}"));
             }
         }
 
@@ -59,10 +62,20 @@ namespace RatioMaster.Core.Networking
                 return parsed;
             }
 
-            var addresses = await Dns.GetHostAddressesAsync(host, AddressFamily.InterNetwork, cancellationToken).ConfigureAwait(false);
-            return addresses.Length > 0
-                ? addresses[0]
-                : throw new ProxyException($"SOCKS4 could not resolve an IPv4 address for '{host}'.");
+            try
+            {
+                var addresses = await Dns.GetHostAddressesAsync(host, AddressFamily.InterNetwork, cancellationToken).ConfigureAwait(false);
+                if (addresses.Length > 0)
+                {
+                    return addresses[0];
+                }
+            }
+            catch (SocketException)
+            {
+                // No such host, or one with IPv6 addresses only.
+            }
+
+            throw new ProxyException(string.Format(CultureInfo.CurrentCulture, Strings.ProxyNoIpv4Address, host));
         }
     }
 }

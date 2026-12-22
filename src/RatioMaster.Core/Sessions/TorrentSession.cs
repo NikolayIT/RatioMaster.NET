@@ -74,6 +74,9 @@ namespace RatioMaster.Core.Sessions
         private int currentInterval;
         private int elapsedInInterval;
         private DateTimeOffset lastAnnounceEndedAt;
+
+        /// <summary>How many announces in a row something other than a tracker answered.</summary>
+        private int wrongAnswers;
         private int totalRunningSeconds;
         private bool forceUpdate;
 
@@ -350,7 +353,7 @@ namespace RatioMaster.Core.Sessions
                 return;
             }
 
-            await this.DoScrapeAsync(cancellationToken).ConfigureAwait(false);
+            await this.DoScrapeAsync(response, cancellationToken).ConfigureAwait(false);
             this.SetRunningState();
         }
 
@@ -370,8 +373,8 @@ namespace RatioMaster.Core.Sessions
             {
                 if (this.CountSecond())
                 {
-                    await this.DoAnnounceAsync(TrackerEvent.Completed, cancellationToken).ConfigureAwait(false);
-                    await this.DoScrapeAsync(cancellationToken).ConfigureAwait(false);
+                    var completed = await this.DoAnnounceAsync(TrackerEvent.Completed, cancellationToken).ConfigureAwait(false);
+                    await this.DoScrapeAsync(completed, cancellationToken).ConfigureAwait(false);
                     this.SetState(TorrentSessionState.Seeding);
                 }
 
@@ -402,7 +405,7 @@ namespace RatioMaster.Core.Sessions
                 return;
             }
 
-            await this.DoScrapeAsync(cancellationToken).ConfigureAwait(false);
+            await this.DoScrapeAsync(response, cancellationToken).ConfigureAwait(false);
             this.SetRunningState();
         }
 
@@ -666,8 +669,9 @@ namespace RatioMaster.Core.Sessions
             }
             catch (Exception ex) when (ex is TrackerException or IOException or ProxyException)
             {
-                this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogNoConnection, ex.Message));
-                this.ScheduleRetry();
+                var exchange = this.ReportFailedExchange(ex);
+                this.Log(LogLevel.Warning, ex.Message);
+                this.ScheduleRetry(exchange is { WasAnswered: true });
                 return null;
             }
             finally
@@ -694,6 +698,7 @@ namespace RatioMaster.Core.Sessions
         {
             lock (this.gate)
             {
+                this.wrongAnswers = 0;
                 if (sent == TrackerEvent.Started)
                 {
                     this.startedSent = true;
@@ -705,15 +710,34 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        /// <summary>Pulls the next announce forward so a tracker that did not answer is retried within a minute.</summary>
-        private void ScheduleRetry()
+        /// <summary>Lists a failed round-trip in the Tracker tab as well, and gets it when there was one.</summary>
+        private TrackerExchange? ReportFailedExchange(Exception error)
         {
-            lock (this.gate)
+            var exchange = (error as TrackerException)?.Exchange;
+            if (exchange is not null)
             {
-                this.elapsedInInterval = Math.Max(this.elapsedInInterval, this.currentInterval - RetryDelaySeconds);
+                this.TrackerExchangeCompleted?.Invoke(this, exchange);
             }
 
-            this.Log(LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogWillRetry, RetryDelaySeconds));
+            return exchange;
+        }
+
+        /// <summary>
+        /// Pulls the next announce forward, so that a tracker that could not be reached is tried again within a minute.
+        /// When something else answers in its place, an error page mostly, the wait doubles every time, up to the announce
+        /// interval: that can be for good, and asking for the same page every minute helps nobody.
+        /// </summary>
+        private void ScheduleRetry(bool wrongAnswer)
+        {
+            int delay;
+            lock (this.gate)
+            {
+                this.wrongAnswers = wrongAnswer ? this.wrongAnswers + 1 : 0;
+                delay = Math.Min(RetryDelaySeconds << Math.Clamp(this.wrongAnswers - 1, 0, 10), this.currentInterval);
+                this.elapsedInInterval = Math.Max(this.elapsedInInterval, this.currentInterval - delay);
+            }
+
+            this.Log(LogLevel.Info, string.Format(CultureInfo.CurrentCulture, Strings.LogWillRetry, delay));
         }
 
         private void ApplyAnnounceResponse(AnnounceResponse response, AnnounceValues announced)
@@ -772,9 +796,10 @@ namespace RatioMaster.Core.Sessions
             }
         }
 
-        private async Task DoScrapeAsync(CancellationToken cancellationToken)
+        /// <summary>Scrapes after an announce, unless that failed: the tracker would only fail once more.</summary>
+        private async Task DoScrapeAsync(AnnounceResponse? announced, CancellationToken cancellationToken)
         {
-            if (!this.settings.RequestScrape)
+            if (!this.settings.RequestScrape || announced is null)
             {
                 return;
             }
@@ -793,6 +818,7 @@ namespace RatioMaster.Core.Sessions
             }
             catch (Exception ex) when (ex is TrackerException or IOException or ProxyException)
             {
+                this.ReportFailedExchange(ex);
                 this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogScrapeError, ex.Message));
             }
         }
@@ -914,6 +940,7 @@ namespace RatioMaster.Core.Sessions
             catch (Exception ex)
             {
                 // The stopped announce is best effort: whatever went wrong, the session still ends.
+                this.ReportFailedExchange(ex);
                 this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, Strings.LogStoppedAnnounceFailed, ex.Message));
             }
         }

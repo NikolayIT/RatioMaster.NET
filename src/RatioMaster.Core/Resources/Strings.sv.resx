@@ -31,7 +31,31 @@
     <value>TLS-certifikatet för {0} är inte betrott: {1} Aktivera ”Ignorera TLS-certifikatfel” i torrentens inställningar om du litar på den här trackern.</value>
   </data>
   <data name="TrackerConnectFailed" xml:space="preserve">
-    <value>Det gick inte att ansluta till {0}:{1} efter {2} försök.</value>
+    <value>Could not connect to {0}:{1} after {2} attempts: {3}</value>
+  </data>
+  <data name="TrackerNotATracker" xml:space="preserve">
+    <value>The server's answer is not a tracker's: {0}</value>
+  </data>
+  <data name="ProxyRefused" xml:space="preserve">
+    <value>The proxy refused the connection: {0}</value>
+  </data>
+  <data name="ProxySignInRequired" xml:space="preserve">
+    <value>The proxy requires a user name and password.</value>
+  </data>
+  <data name="ProxySignInRefused" xml:space="preserve">
+    <value>The proxy did not accept the user name and password.</value>
+  </data>
+  <data name="ProxySignInTooLong" xml:space="preserve">
+    <value>A SOCKS5 user name or password can have at most 255 characters.</value>
+  </data>
+  <data name="ProxyWrongAnswer" xml:space="preserve">
+    <value>The proxy did not answer like a {0} proxy. Check the proxy type.</value>
+  </data>
+  <data name="ProxyClosedConnection" xml:space="preserve">
+    <value>The proxy closed the connection without an answer. Check the proxy type.</value>
+  </data>
+  <data name="ProxyNoIpv4Address" xml:space="preserve">
+    <value>{0} has no IPv4 address, which a SOCKS4 proxy needs. SOCKS4a and SOCKS5 proxies look the address up themselves.</value>
   </data>
   <data name="TrackerAnnounceFailed" xml:space="preserve">
     <value>Annonsering till {0} misslyckades: {1}</value>
@@ -62,9 +86,6 @@
   </data>
   <data name="LogNewTrackerKey" xml:space="preserve">
     <value>Genererade en ny trackernyckel, precis som den emulerade klienten gör.</value>
-  </data>
-  <data name="LogNoConnection" xml:space="preserve">
-    <value>Ingen anslutning till trackern: {0}</value>
   </data>
   <data name="LogWillRetry" xml:space="preserve">
     <value>Försöker igen om {0} sekunder.</value>

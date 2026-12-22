@@ -1,9 +1,11 @@
 namespace RatioMaster.Core.Tests.Tracker
 {
     using System.Security.Authentication;
+    using System.Text;
 
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Networking;
+    using RatioMaster.Core.Tests.Fakes;
     using RatioMaster.Core.Tracker;
 
     /// <summary>
@@ -42,6 +44,82 @@ namespace RatioMaster.Core.Tests.Tracker
             Assert.Contains("boom", announce.Message, StringComparison.Ordinal);
             Assert.Contains("boom", scrape.Message, StringComparison.Ordinal);
             Assert.IsType<InvalidOperationException>(announce.InnerException);
+        }
+
+        /// <summary>
+        /// A web page in the tracker's place, an error page or a parked domain's, used to pass for an accepted announce:
+        /// the torrent went on "uploading" to a tracker that never heard of it.
+        /// </summary>
+        [Theory]
+        [InlineData("HTTP/1.1 403 Forbidden", "<html><title>403</title></html>", "HTTP/1.1 403 Forbidden")]
+        [InlineData("HTTP/1.1 200 OK", "<html>This domain is for sale</html>", "HTTP/1.1 200 OK")]
+        [InlineData("HTTP/1.1 400 Bad Request", "Unknown\tpasskey\n", "HTTP/1.1 400 Bad Request: Unknown passkey")]
+        [InlineData("HTTP/1.1 200 OK", "", "HTTP/1.1 200 OK")]
+        [InlineData("HTTP/1.1 302 Found\r\nLocation: ftp://x/", "", "HTTP/1.1 302 Found")]
+        public async Task AnAnswerThatIsNotATrackersIsAFailure(string head, string body, string expected)
+        {
+            var client = ClientOver(new ScriptedTransport(Encoding.ASCII.GetBytes(head + "\r\n\r\n" + body)));
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Started, ProxySettings.None, false, Ct));
+
+            Assert.Equal("Announce to http://tracker.test/announce failed: The server's answer is not a tracker's: " + expected, error.Message);
+            Assert.NotNull(error.Exchange);
+            Assert.True(error.Exchange.WasAnswered);
+            Assert.Equal("started", error.Exchange.Kind);
+            Assert.Equal("The server's answer is not a tracker's: " + expected, error.Exchange.Result);
+            Assert.Equal(head, error.Exchange.ResponseHeaders);
+        }
+
+        [Fact]
+        public async Task ATrackersFailureReasonCountsWhateverTheStatus()
+        {
+            var client = ClientOver(new ScriptedTransport(Encoding.ASCII.GetBytes("HTTP/1.1 403 Forbidden\r\n\r\nd14:failure reason6:bannede")));
+
+            var outcome = await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Started, ProxySettings.None, false, Ct);
+
+            Assert.Equal("banned", outcome.Response.FailureReason);
+        }
+
+        /// <summary>A tracker may have nothing to say to a torrent that leaves, but an error is still one.</summary>
+        [Fact]
+        public async Task AStoppedAnnounceNeedsNoContentInTheAnswer()
+        {
+            var client = ClientOver(new ScriptedTransport("HTTP/1.1 200 OK\r\n\r\n"u8.ToArray(), "HTTP/1.1 500 Oops\r\n\r\n"u8.ToArray()));
+
+            var outcome = await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Stopped, ProxySettings.None, false, Ct);
+            Assert.False(outcome.Response.HasFailure);
+            Assert.Equal("OK", outcome.Exchange.Result);
+
+            await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.Stopped, ProxySettings.None, false, Ct));
+        }
+
+        [Fact]
+        public async Task AFailedConnectionIsAnExchangeWithoutAnAnswer()
+        {
+            var client = ClientOver(new ThrowingTransport(new IOException("gone")));
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.AnnounceAsync(Profile, "http://tracker.test/announce", Values(), TrackerEvent.None, ProxySettings.None, false, Ct));
+
+            Assert.NotNull(error.Exchange);
+            Assert.False(error.Exchange.WasAnswered);
+            Assert.Equal("announce", error.Exchange.Kind);
+            Assert.EndsWith("gone", error.Exchange.Result, StringComparison.Ordinal);
+            Assert.StartsWith("http://tracker.test/announce?info_hash=", error.Exchange.RequestUrl, StringComparison.Ordinal);
+        }
+
+        /// <summary>Many trackers have no scrape page. That is no error for the torrent, but not "OK" either.</summary>
+        [Fact]
+        public async Task AScrapePageThatDoesNotExistIsShownInTheTrackerTabOnly()
+        {
+            var client = ClientOver(new ScriptedTransport("HTTP/1.1 404 Not Found\r\n\r\n<html></html>"u8.ToArray()));
+
+            var outcome = await client.ScrapeAsync(Profile, "http://tracker.test/announce", "%01", InfoHash, ProxySettings.None, false, Ct);
+
+            Assert.Null(outcome.Response);
+            Assert.Equal("The server's answer is not a tracker's: HTTP/1.1 404 Not Found", outcome.Exchange.Result);
         }
 
         [Fact]

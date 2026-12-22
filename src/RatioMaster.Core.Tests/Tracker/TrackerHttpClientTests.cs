@@ -1,5 +1,8 @@
 namespace RatioMaster.Core.Tests.Tracker
 {
+    using System.Net.Sockets;
+    using System.Text;
+
     using RatioMaster.Core.Bencode;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Networking;
@@ -146,6 +149,112 @@ namespace RatioMaster.Core.Tests.Tracker
 
             await Assert.ThrowsAsync<TrackerException>(async () =>
                 await client.GetAsync($"http://127.0.0.1:{deadPort}/announce", Profile, ProxySettings.None, Timeout));
+        }
+
+        [Fact]
+        public async Task SaysWhyItCouldNotConnect()
+        {
+            var transport = new ScriptedTransport { ConnectError = new SocketException((int)SocketError.HostNotFound) };
+            var client = new TrackerHttpClient(transport);
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
+
+            Assert.Equal(5, transport.Connections.Count);
+            Assert.StartsWith("Could not connect to tracker.test:80 after 5 attempts: ", error.Message, StringComparison.Ordinal);
+            Assert.EndsWith(transport.ConnectError.Message, error.Message, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task NamesTheProxyWhenThatIsWhatItCouldNotConnectTo()
+        {
+            var transport = new ScriptedTransport { ConnectError = new SocketException((int)SocketError.ConnectionRefused) };
+            var proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "proxy.test", Port = 1080 };
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, proxy, Timeout));
+
+            Assert.Contains("proxy.test:1080", error.Message, StringComparison.Ordinal);
+        }
+
+        /// <summary>The proxy answered, so the same question a moment later gets the same answer.</summary>
+        [Fact]
+        public async Task DoesNotAskAProxyThatRefusedAgain()
+        {
+            var transport = new ScriptedTransport { ConnectError = new ProxyException("no") };
+            var proxy = new ProxySettings { Type = ProxyType.Socks5, Host = "proxy.test", Port = 1080 };
+
+            await Assert.ThrowsAsync<ProxyException>(async () =>
+                await new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, proxy, Timeout));
+
+            Assert.Single(transport.Connections);
+        }
+
+        [Fact]
+        public async Task SendsInternationalNamesInTheirAsciiForm()
+        {
+            var transport = new ScriptedTransport(FakeTracker.BencodeResponse(AnnounceBody()));
+
+            await new TrackerHttpClient(transport).GetAsync("http://b\u00FCcher.example:6969/announce", Profile, ProxySettings.None, Timeout);
+
+            Assert.Equal(("xn--bcher-kva.example", 6969, false), Assert.Single(transport.Connections));
+            Assert.Contains("\r\nHost: xn--bcher-kva.example:6969\r\n", Assert.Single(transport.Requests), StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task SendsIPv6AddressesInBracketsInTheHostHeaderOnly()
+        {
+            var transport = new ScriptedTransport(FakeTracker.BencodeResponse(AnnounceBody()));
+
+            await new TrackerHttpClient(transport).GetAsync("http://[2001:db8::1]:6969/announce", Profile, ProxySettings.None, Timeout);
+
+            Assert.Equal(("2001:db8::1", 6969, false), Assert.Single(transport.Connections));
+            Assert.Contains("\r\nHost: [2001:db8::1]:6969\r\n", Assert.Single(transport.Requests), StringComparison.Ordinal);
+        }
+
+        /// <summary>A server that ends its answer with the connection may do so with a reset, which is no reason to drop the answer.</summary>
+        [Fact]
+        public async Task KeepsAnAnswerThatEndsWithAReset()
+        {
+            byte[] answer = [.. "HTTP/1.0 200 OK\r\n\r\n"u8, .. AnnounceBody()];
+            var transport = new ScriptedTransport(answer, answer[..^3]) { ErrorAfterAnswer = new IOException("reset") };
+            var client = new TrackerHttpClient(transport);
+
+            var response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
+            Assert.NotNull(response.Dictionary);
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
+            Assert.Equal("reset", error.Message);
+        }
+
+        [Fact]
+        public async Task StopsReadingWhatIsTooLongForAnAnswer()
+        {
+            var page = Encoding.ASCII.GetBytes("HTTP/1.0 200 OK\r\n\r\n" + new string('x', 20_000_000));
+            var transport = new ScriptedTransport(page);
+
+            var response = await new TrackerHttpClient(transport).GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
+
+            Assert.InRange(response.Body.Length, 1, TrackerResponse.MaxLength + 100_000);
+        }
+
+        /// <summary>Every redirect used to start the 60 seconds anew.</summary>
+        [Fact]
+        public async Task TheTimeoutCoversAllTheRedirects()
+        {
+            var redirect = FakeTracker.Redirect("/next");
+            var transport = new ScriptedTransport(redirect, redirect, redirect, redirect, FakeTracker.BencodeResponse(AnnounceBody()))
+            {
+                Delay = TimeSpan.FromMilliseconds(400),
+            };
+            var client = new TrackerHttpClient(transport, new TrackerHttpClientOptions { Timeout = TimeSpan.FromSeconds(1) });
+
+            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
+
+            Assert.Contains("did not respond", error.Message, StringComparison.Ordinal);
+            Assert.InRange(transport.Connections.Count, 1, 4);
         }
 
         [Theory]
