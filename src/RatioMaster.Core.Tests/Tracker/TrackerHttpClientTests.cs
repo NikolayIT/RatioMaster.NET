@@ -238,7 +238,8 @@ namespace RatioMaster.Core.Tests.Tracker
         {
             byte[] answer = [.. "HTTP/1.0 200 OK\r\n\r\n"u8, .. AnnounceBody()];
             var page = "HTTP/1.0 502 Bad Gateway\r\n\r\n<html>"u8.ToArray();
-            var transport = new ScriptedTransport(answer, page, answer[..^3]) { ErrorAfterAnswer = new IOException("reset") };
+            var signIn = "HTTP/1.0 200 OK\r\n\r\n\r\n<html>"u8.ToArray();
+            var transport = new ScriptedTransport(answer, page, signIn, answer[..^3], "HTTP/1.0 200 OK\r\n\r\n"u8.ToArray()) { ErrorAfterAnswer = new IOException("reset") };
             var client = new TrackerHttpClient(transport);
 
             var response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
@@ -247,9 +248,16 @@ namespace RatioMaster.Core.Tests.Tracker
             response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
             Assert.Equal(502, response.StatusCode);
 
-            var error = await Assert.ThrowsAsync<TrackerException>(async () =>
-                await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
-            Assert.Equal("reset", error.Message);
+            response = await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout);
+            Assert.Equal(200, response.StatusCode);
+
+            // Of these two something is missing.
+            for (var i = 0; i < 2; i++)
+            {
+                var error = await Assert.ThrowsAsync<TrackerException>(async () =>
+                    await client.GetAsync("http://tracker.test/announce", Profile, ProxySettings.None, Timeout));
+                Assert.Equal("reset", error.Message);
+            }
         }
 
         [Fact]

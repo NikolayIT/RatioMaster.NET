@@ -50,6 +50,9 @@ namespace RatioMaster.Core.Tracker
 
         public bool IsRedirect => this.StatusCode is >= 300 and < 400 && this.Location is not null;
 
+        /// <summary>Gets a value indicating whether the body is something else than a tracker's answer, a web page mostly, and not just a part of one.</summary>
+        public bool IsPage => this.Dictionary is null && !SkipBlank(this.Body).IsEmpty && !SkipBlank(this.Body).StartsWith("d"u8);
+
         public string? Location => this.Headers.TryGetValue("location", out var value) ? value : null;
 
         public static TrackerResponse Parse(byte[] data)
