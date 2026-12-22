@@ -55,7 +55,7 @@
 
       <TextBlock Text="{x:Static res:Strings.LogEmpty}" Classes="subtle"
                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                 IsVisible="{Binding !Entries.Count}" />
+                 IsVisible="{Binding IsEmpty}" />
     </Panel>
   </DockPanel>
 </UserControl>

@@ -44,6 +44,10 @@ namespace RatioMaster.App.ViewModels
         [ObservableProperty]
         private string filterText = string.Empty;
 
+        /// <summary>Whether nothing is logged, and not only no line that matches the filter.</summary>
+        [ObservableProperty]
+        private bool isEmpty = true;
+
         public LogViewModel(string torrentName, IFileDialogService files, IClipboardService clipboard, INotificationService notifications)
         {
             this.TorrentName = torrentName;
@@ -86,6 +90,7 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.all.RemoveRange(0, expired);
+            this.IsEmpty = this.all.Count == 0;
 
             if (appended)
             {
@@ -151,6 +156,7 @@ namespace RatioMaster.App.ViewModels
             this.pending.Clear();
             this.all.Clear();
             this.Entries.Clear();
+            this.IsEmpty = true;
         }
 
         [RelayCommand]

@@ -60,6 +60,19 @@ namespace RatioMaster.App.Tests.ViewModels
         }
 
         [Fact]
+        public void ALogWithoutAMatchIsNotAnEmptyOne()
+        {
+            Assert.True(this.log.IsEmpty);
+            this.Add(1);
+            this.log.FilterText = "something else";
+            Assert.Empty(this.log.Entries);
+            Assert.False(this.log.IsEmpty);
+
+            this.log.ClearCommand.Execute(null);
+            Assert.True(this.log.IsEmpty);
+        }
+
+        [Fact]
         public void OnlyTheLatestLinesAreKept()
         {
             this.Add(2_500);
