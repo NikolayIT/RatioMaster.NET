@@ -50,12 +50,8 @@ namespace RatioMaster.Core.Settings
         /// <summary>Writes the file. Throws when it cannot be written, or holds something nobody has read and nobody can copy.</summary>
         public void Write(string content)
         {
-            if (File.Exists(path))
-            {
-                this.KeepWhatIsThere();
-            }
-
-            ConfigFile.Write(path, content);
+            this.KeepWhatIsThere();
+            ConfigFile.Write(path, content, this.KeepWhatIsThere);
             this.wasMissing = false;
             this.needsCopy = false;
             this.known = content;
@@ -64,6 +60,11 @@ namespace RatioMaster.Core.Settings
         /// <summary>Makes a copy of the file when there is something in it that is not in this program.</summary>
         private void KeepWhatIsThere()
         {
+            if (!File.Exists(path))
+            {
+                return;
+            }
+
             if (this.wasMissing)
             {
                 // The drive it is on was connected only after the program had started without any settings or torrents.

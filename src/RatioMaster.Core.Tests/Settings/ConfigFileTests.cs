@@ -245,6 +245,19 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.Equal([store.FilePath], Directory.GetFiles(this.directory));
         }
 
+        /// <summary>First a virus scanner reads the file, and then a synchronization client puts another one there.</summary>
+        [Fact]
+        public async Task WhatIsWrittenWhileTheFileCannotBeReplacedIsKept()
+        {
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "Elsewhere a file that is open can be replaced.");
+
+            // On a busy computer all attempts can be over before the other program gets to write.
+            for (var round = 1; !await this.IsKeptAsync($"settings{round}.json"); round++)
+            {
+                Assert.True(round < 20, "No attempt has looked at the file again.");
+            }
+        }
+
         [Fact]
         public void ANullInASessionLeavesTheDefaultAndKeepsTheRest()
         {
@@ -258,10 +271,47 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.Throws<JsonException>(() => SessionFile.Parse("""{ "torrents": """));
         }
 
+        private static async Task WaitForAsync(string path)
+        {
+            for (var time = System.Diagnostics.Stopwatch.StartNew(); !File.Exists(path); await Task.Delay(5).ConfigureAwait(false))
+            {
+                Assert.True(time.Elapsed < TimeSpan.FromMinutes(1), path);
+            }
+        }
+
         private static async Task CloseSoonAsync(FileStream file)
         {
             await Task.Delay(200).ConfigureAwait(false);
             await file.DisposeAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>Writes a file while the program tries in vain to replace it, and tells whether that was noticed.</summary>
+        private async Task<bool> IsKeptAsync(string name)
+        {
+            var settings = new AppSettings { Use24HourTime = true };
+            var store = new SettingsStore(this.Write(name, "{}"));
+            store.Load();
+            var copy = store.FilePath + ".other";
+            bool isKept;
+            await using (new FileStream(store.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                var saving = Task.Run(() => Record.Exception(() => store.Save(settings)), TestContext.Current.CancellationToken);
+                await WaitForAsync(store.FilePath + ".tmp");
+                using (var file = File.OpenHandle(store.FilePath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
+                {
+                    // At once, so that no attempt sees half of it.
+                    RandomAccess.Write(file, """{ "theme": "Dark" }"""u8, 0);
+                }
+
+                Assert.NotNull(await saving);
+                isKept = File.Exists(copy);
+            }
+
+            store.Save(settings);
+            Assert.True(store.Load().Use24HourTime);
+            Assert.Equal(AppTheme.Dark, new SettingsStore(copy).Load().Theme);
+            Assert.False(File.Exists(copy + "2"));
+            return isKept;
         }
 
         private string Write(string name, string content)

@@ -30,8 +30,9 @@ namespace RatioMaster.Core.Settings
         /// <summary>
         /// Writes a file in one piece, so that a crash cannot leave half of it. A virus scanner looks at a file right after it
         /// was written, and Windows does not replace or rename one that is open, so this waits up to half a second for it.
+        /// What had it open may have changed it: <paramref name="beforeNextAttempt"/> can look at that, and throw to give up.
         /// </summary>
-        public static void Write(string path, string content)
+        public static void Write(string path, string content, Action? beforeNextAttempt = null)
         {
             var directory = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(directory))
@@ -52,6 +53,8 @@ namespace RatioMaster.Core.Settings
                 {
                     Thread.Sleep(50);
                 }
+
+                beforeNextAttempt?.Invoke();
             }
         }
 
