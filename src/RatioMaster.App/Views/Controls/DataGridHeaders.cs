@@ -18,16 +18,16 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>
         /// Measures every header the grid has created and widens its column to fit it, and the width that
         /// <paramref name="widthOfValues"/> gives for what is shown below it. Columns for which <paramref name="mayWiden"/>
-        /// returns false keep their width, and a column is never made narrower. Where there is no room for all the columns,
-        /// they keep what their values need, and the grid scrolls.
+        /// returns false keep their width, unless it is the one their header needs, and a column is never made narrower. Where
+        /// there is no room for all the columns, they keep what their values need, and the grid scrolls.
         /// </summary>
-        /// <returns>The columns that are wider now.</returns>
+        /// <returns>The columns that go by their texts now, and not by a width somebody chose.</returns>
         public static IReadOnlyList<DataGridColumn> Fit(DataGrid grid, Func<DataGridColumn, bool> mayWiden, Func<DataGridColumn, double>? widthOfValues = null)
         {
             ArgumentNullException.ThrowIfNull(grid);
             ArgumentNullException.ThrowIfNull(mayWiden);
-            var wider = new List<DataGridColumn>();
-            var isAnyMinimumNew = false;
+            var fitted = new List<DataGridColumn>();
+            var isAnyWidthNew = false;
             foreach (var header in grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
@@ -40,30 +40,34 @@ namespace RatioMaster.App.Views.Controls
                 if (forValues > column.MinWidth)
                 {
                     column.MinWidth = forValues;
-                    isAnyMinimumNew = true;
+                    isAnyWidthNew = true;
                 }
 
-                if (!mayWiden(column))
+                header.Measure(Size.Infinity);
+                var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
+                header.InvalidateMeasure();
+
+                // 1.3.1 saved the widths it had made for the headers like those the user had set.
+                if (!mayWiden(column) && !column.Width.Value.Equals(forHeader))
                 {
                     continue;
                 }
 
-                header.Measure(Size.Infinity);
-                var needed = Math.Max(Math.Ceiling(header.DesiredSize.Width), forValues) + 2;
-                header.InvalidateMeasure();
+                fitted.Add(column);
+                var needed = Math.Max(forHeader, forValues + 2);
                 if (needed > column.Width.Value)
                 {
                     column.Width = new DataGridLength(needed);
-                    wider.Add(column);
+                    isAnyWidthNew = true;
                 }
             }
 
-            if (wider.Count > 0 || isAnyMinimumNew)
+            if (isAnyWidthNew)
             {
                 ShareWidthAgain(grid);
             }
 
-            return wider;
+            return fitted;
         }
 
         /// <summary>

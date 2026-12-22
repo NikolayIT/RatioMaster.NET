@@ -82,6 +82,33 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(222, saved["Update in"]);
         });
 
+        /// <summary>1.3.1 saved the widths it had made for the headers, and they are too narrow for the headers of another language.</summary>
+        [Fact]
+        public Task WidthsAnEarlierVersionMadeForTheHeadersAreNotOnesTheUserChose() => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            var window = Show(app.ViewModel, width: 2400);
+            var declared = new MainWindow().TorrentGrid.Columns.ToDictionary(column => (string)column.Tag!, column => column.Width.Value);
+            var fitted = window.TorrentGrid.Columns.Single(column => column.Tag is "Update in").Width.Value;
+            Assert.True(fitted > declared["Update in"]);
+            window.Close();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with
+            {
+                Columns = [.. app.ViewModel.Settings.Columns.Select(column => column with
+                {
+                    Width = column.Name switch { "Update in" => fitted, "Leechers" => fitted + 1, _ => column.Width },
+                })],
+            });
+
+            window = Show(app.ViewModel, width: 2400);
+            Assert.Equal(fitted, window.TorrentGrid.Columns.Single(column => column.Tag is "Update in").Width.Value);
+            window.Close();
+
+            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => column.Width);
+            Assert.Equal(declared["Update in"], saved["Update in"]);
+            Assert.Equal(fitted + 1, saved["Leechers"]);
+        });
+
         [Fact]
         public Task ValuesAreReadableInANarrowWindow() => UiThread.Run(async () =>
         {
