@@ -144,13 +144,32 @@ namespace RatioMaster.App.Services
             }
         }
 
+        private FileStream OpenLock()
+        {
+            var path = Path.Combine(this.directory, this.name + ".lock");
+            if (OperatingSystem.IsWindows())
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            }
+
+            // Here the file stays: deleting it could take the lock from a program that has just got it.
+            try
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // It belongs to root when the program once ran with sudo, which it takes to read the memory of a client. A
+                // file that can only be read can be locked as well.
+                return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 1);
+            }
+        }
+
         private bool TryHold()
         {
             try
             {
-                // Elsewhere the file stays: deleting it could take the lock from a program that has just got it.
-                var options = OperatingSystem.IsWindows() ? FileOptions.DeleteOnClose : FileOptions.None;
-                this.held = new FileStream(Path.Combine(this.directory, this.name + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, options);
+                this.held = this.OpenLock();
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -60,6 +60,23 @@ namespace RatioMaster.App.Tests.Services
             Assert.Null(first!.TakeRequests());
         }
 
+        /// <summary>The program was started with sudo once, and the file belongs to root since.</summary>
+        [Fact]
+        public async Task ALockFileThatCanOnlyBeReadIsLockedAllTheSame()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                // The file is gone there when the program ends.
+                return;
+            }
+
+            this.Start([])!.Dispose();
+            File.SetUnixFileMode(Directory.GetFiles(this.directory, "*.lock").Single(), UnixFileMode.UserRead | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+
+            using var running = this.Start([]);
+            Assert.True(await this.IsHeldAsync(running!));
+        }
+
         [Fact]
         public void OnlyRequestsSomebodyStillWaitsForAreServed()
         {
