@@ -1,12 +1,15 @@
 namespace RatioMaster.App
 {
     using System;
+    using System.Collections.Generic;
+    using System.Globalization;
     using System.Threading.Tasks;
 
     using Avalonia;
     using Avalonia.Controls;
     using Avalonia.Controls.ApplicationLifetimes;
     using Avalonia.Markup.Xaml;
+    using Avalonia.Threading;
     using Microsoft.Extensions.DependencyInjection;
     using RatioMaster.App.Resources;
     using RatioMaster.App.Services;
@@ -23,8 +26,18 @@ namespace RatioMaster.App
 
     public partial class App : Application
     {
-        private IServiceProvider? services;
+        /// <summary>
+        /// How many unexpected errors within ten seconds are too many to go on: more than a timer that fails every time makes.
+        /// </summary>
+        private const int MaxRecentErrors = 50;
+
+        /// <summary>When the last unexpected errors happened, in milliseconds.</summary>
+        private readonly Queue<long> recentErrors = new();
+
+        private ServiceProvider? services;
         private MainWindowViewModel? mainViewModel;
+        private string? lastError;
+        private long lastErrorTime;
         private bool shuttingDown;
 
         public override void Initialize()
@@ -41,6 +54,8 @@ namespace RatioMaster.App
         {
             if (this.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
+                Dispatcher.UIThread.UnhandledException += this.OnUnhandledException;
+
                 // Hiding the last window must not quit the app (close-to-tray).
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -91,7 +106,9 @@ namespace RatioMaster.App
                     }
                 }
 
-                _ = viewModel.InitializeAsync();
+                // An error in it is reported like any other.
+                var initialized = viewModel.InitializeAsync();
+                Dispatcher.UIThread.Post(async () => await initialized);
             }
 
             base.OnFrameworkInitializationCompleted();
@@ -159,6 +176,35 @@ namespace RatioMaster.App
         {
             this.shuttingDown = true;
             this.mainViewModel?.ShutdownNow(TimeSpan.FromSeconds(3));
+        }
+
+        /// <summary>
+        /// Keeps the program, and with it the torrents, running after an error in one of the things it does on the UI thread.
+        /// When errors keep coming, it is better to end than to go on like that.
+        /// </summary>
+        private void OnUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            var now = Environment.TickCount64;
+            while (this.recentErrors.TryPeek(out var time) && now - time > 10_000)
+            {
+                this.recentErrors.Dequeue();
+            }
+
+            this.recentErrors.Enqueue(now);
+            e.Handled = this.recentErrors.Count <= MaxRecentErrors;
+
+            // The same one every second, from the refresh of the list, is worth telling about once a minute. One that ends
+            // the program is written down as it does, see Program.Main.
+            var error = e.Exception.ToString();
+            if (e.Handled && (error != this.lastError || now - this.lastErrorTime > 60_000))
+            {
+                this.lastError = error;
+                this.lastErrorTime = now;
+                ErrorLog.Write(error);
+                this.services?.GetRequiredService<INotificationService>().ShowWarning(
+                    Strings.UnexpectedProblem,
+                    string.Format(CultureInfo.CurrentCulture, Strings.UnexpectedProblemDetails, e.Exception.Message, ErrorLog.FilePath));
+            }
         }
 
         private async Task ShutdownAsync(IClassicDesktopStyleApplicationLifetime desktop)

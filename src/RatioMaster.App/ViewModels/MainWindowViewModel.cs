@@ -208,7 +208,7 @@ namespace RatioMaster.App.ViewModels
             this.LocalIpText = await this.localIp.GetLocalIpAsync();
             if (this.settings.CheckForUpdatesOnStartup)
             {
-                _ = this.CheckForUpdatesAsync(quiet: true);
+                await this.CheckForUpdatesAsync(quiet: true);
             }
         }
 

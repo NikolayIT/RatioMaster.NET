@@ -135,6 +135,8 @@ processor count.
 
 The environment variable `RATIOMASTER_CONFIG_DIR` names another folder, for example one on a USB stick.
 
+Unexpected errors are written to `errors.log` in that folder. Please attach it when you report a problem.
+
 ## The website
 
 `web/` holds ratiomaster.net, which runs on Cloudflare Workers. See `web/README.md`.

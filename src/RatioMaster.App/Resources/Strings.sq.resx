@@ -792,6 +792,12 @@
   <data name="CouldNotSave" xml:space="preserve">
     <value>Could not save</value>
   </data>
+  <data name="UnexpectedProblem" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="UnexpectedProblemDetails" xml:space="preserve">
+    <value>{0} Details are in {1}.</value>
+  </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Seanca u hap</value>
   </data>

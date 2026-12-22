@@ -1016,6 +1016,14 @@
     <value>Could not save</value>
     <comment>Title of a notification: the settings, a session or a log could not be written. The text under it is the reason, in English.</comment>
   </data>
+  <data name="UnexpectedProblem" xml:space="preserve">
+    <value>Something went wrong</value>
+    <comment>Title of a notification about an unexpected error in the program, which keeps running.</comment>
+  </data>
+  <data name="UnexpectedProblemDetails" xml:space="preserve">
+    <value>{0} Details are in {1}.</value>
+    <comment>Text of that notification. {0} = the error, a sentence in English; {1} = the path of a log file.</comment>
+  </data>
   <data name="SessionLoaded" xml:space="preserve">
     <value>Session loaded</value>
     <comment>Notification title.</comment>
