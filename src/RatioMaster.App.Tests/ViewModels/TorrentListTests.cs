@@ -264,6 +264,24 @@ namespace RatioMaster.App.Tests.ViewModels
             Assert.Equal(exchanges, torrent.Tracker.Exchanges);
         });
 
+        [Fact]
+        public Task AnUpdateFoundAtTheStartDoesNotInterrupt() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp(settings => settings with { CheckForUpdatesOnStartup = true });
+            app.UpdateServer.Version = "9999";
+            app.Dialogs.CanInterrupt = false;
+            await app.ViewModel.InitializeAsync();
+            await TestApp.WaitUntilAsync(() => app.ViewModel.UpdateMessage is not null);
+            Assert.Empty(app.Dialogs.Shown);
+
+            // The link in the status bar opens it, and a version that is skipped is not offered there any more.
+            app.Dialogs.OnShow = dialog => ((NewVersionViewModel)dialog).SkipCommand.Execute(null);
+            await app.ViewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+            Assert.Single(app.Dialogs.Shown);
+            Assert.Null(app.ViewModel.UpdateMessage);
+            Assert.Equal("9999", app.ViewModel.Settings.SkippedVersion);
+        });
+
         private static async Task<IReadOnlyList<TorrentItemViewModel>> StartAsync(TestApp app, params string[] names)
         {
             var torrents = await app.AddAsync(names);

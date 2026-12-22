@@ -3,6 +3,7 @@ namespace RatioMaster.App.Services
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    using Avalonia.Controls;
     using RatioMaster.App.Resources;
     using RatioMaster.App.Services.Abstractions;
     using RatioMaster.App.ViewModels.Dialogs;
@@ -10,6 +11,8 @@ namespace RatioMaster.App.Services
 
     public sealed class DialogService(IMainWindowProvider windows) : IDialogService
     {
+        public bool CanInterrupt => windows.Window is { } window && IsOnScreen(window) && window.OwnedWindows.Count == 0;
+
         public async Task<TResult?> ShowAsync<TResult>(DialogViewModel<TResult> viewModel)
         {
             var owner = windows.Window;
@@ -58,5 +61,7 @@ namespace RatioMaster.App.Services
 
         public Task<decimal?> PromptNumberAsync(string title, string label, decimal initialValue) =>
             this.ShowAsync(new NumberDialogViewModel(title, label, initialValue));
+
+        private static bool IsOnScreen(Window window) => window.IsVisible && window.WindowState != WindowState.Minimized;
     }
 }

@@ -6,6 +6,8 @@ namespace RatioMaster.App.Tests.Fakes
     /// <summary>Answers dialogs instead of showing them, and remembers what they said.</summary>
     internal sealed class FakeDialogService : IDialogService
     {
+        public bool CanInterrupt { get; set; } = true;
+
         /// <summary>Gets the dialogs shown, as view models.</summary>
         public List<object> Shown { get; } = [];
 

@@ -1195,9 +1195,16 @@ namespace RatioMaster.App.ViewModels
             }
 
             this.UpdateMessage = Strings.StatusUpdateAvailable;
+            if (quiet && !this.dialogs.CanInterrupt)
+            {
+                // Started in the tray, or busy with another dialog: the link in the status bar is enough.
+                return;
+            }
+
             var choice = await this.dialogs.ShowAsync(new NewVersionViewModel(result.RemoteVersion!, this.launcher));
             if (choice == NewVersionChoice.Skip)
             {
+                this.UpdateMessage = null;
                 this.settings = this.settings with { SkippedVersion = result.RemoteVersion };
                 this.SaveSettings();
             }

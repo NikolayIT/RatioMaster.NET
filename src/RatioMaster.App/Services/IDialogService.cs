@@ -10,6 +10,12 @@ namespace RatioMaster.App.Services
     /// <summary>Shows dialogs hosted in a shared window; the content view is resolved by the view locator.</summary>
     public interface IDialogService
     {
+        /// <summary>
+        /// Gets a value indicating whether a dialog the user did not ask for may appear: the window is on the screen and no
+        /// other dialog is open.
+        /// </summary>
+        bool CanInterrupt { get; }
+
         /// <summary>Shows any dialog view model and returns its result.</summary>
         Task<TResult?> ShowAsync<TResult>(DialogViewModel<TResult> viewModel);
 
