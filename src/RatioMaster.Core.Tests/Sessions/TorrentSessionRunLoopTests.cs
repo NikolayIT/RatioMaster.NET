@@ -3,6 +3,7 @@ namespace RatioMaster.Core.Tests.Sessions
     using System.Globalization;
 
     using RatioMaster.Core.Clients;
+    using RatioMaster.Core.Logging;
     using RatioMaster.Core.Networking;
     using RatioMaster.Core.Sessions;
     using RatioMaster.Core.Tests.Fakes;
@@ -229,6 +230,21 @@ namespace RatioMaster.Core.Tests.Sessions
             Assert.Equal([TrackerEvent.Started, TrackerEvent.Completed, TrackerEvent.Completed, TrackerEvent.Stopped], this.tracker.Announces.Select(a => a.Event));
             Assert.Equal(["completed", "stopped"], exchanges.Select(e => e.Kind));
             Assert.Contains("10", exchanges[0].Error, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task ARefusalOfTheLastAnnouncesIsLogged()
+        {
+            this.tracker.BeforeScrapeAnswer = token => Task.Delay(Timeout.Infinite, token);
+            var session = await this.StartAsync(Settings() with { RequestScrape = true }, totalLength: 10 * Down);
+            await this.PassAsync(session, 12);
+            var warnings = new List<string>();
+            session.LogEmitted += (_, entry) => warnings.AddRange(entry.Level == LogLevel.Warning ? [entry.Text] : []);
+            this.tracker.FailureReason = "torrent not registered";
+
+            await session.StopAsync();
+
+            Assert.Equal(["Tracker error: torrent not registered", "Stopped announce failed: Tracker error: torrent not registered"], warnings);
         }
 
         /// <summary>A tracker that has just refused the torrent is told that it stops, and nothing else.</summary>

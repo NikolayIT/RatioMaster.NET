@@ -125,7 +125,7 @@
 - Global: The button that Enter presses stands out in questions as well, as in the other dialogs
 - Global: The progress in per cent does not touch its bar any more in German, French, Russian, Arabic, Hebrew and others
 - Global: The lines between the headers of the list are all there at every scaling of the display. Some were missing at 125% or 175%
-- RM: The log also says when the tracker is told that the torrent stops. It did for every other announce
+- RM: The log also says when the tracker is told that the torrent stops, and when it refuses that. It did for every other announce
 - RM: A stop value with decimals is shown with them. "Uploaded > 0.25 MB" was called "Uploaded > 0 MB" in the General tab, the list and the log
 - RM: A private key in the address of a tracker is not taken for the key of the running client any more, and sent to other trackers
 - Global: "Regenerate" says why no values could be copied from the running client. It said that the client is not running whatever the reason was, also on macOS, where its memory cannot be read

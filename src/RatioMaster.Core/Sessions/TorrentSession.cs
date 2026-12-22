@@ -1138,6 +1138,11 @@ namespace RatioMaster.Core.Sessions
                 var outcome = await this.tracker.AnnounceAsync(
                     this.profile, this.descriptor.TrackerUrl, values, trackerEvent, ranWith.Proxy, ranWith.IgnoreCertificateErrors, timeout.Token).ConfigureAwait(false);
                 this.TrackerExchangeCompleted?.Invoke(this, outcome.Exchange);
+                if (outcome.Response.HasFailure)
+                {
+                    var refusal = string.Format(CultureInfo.CurrentCulture, Strings.LogTrackerError, outcome.Response.FailureReason);
+                    this.Log(LogLevel.Warning, string.Format(CultureInfo.CurrentCulture, failure, refusal));
+                }
             }
             catch (OperationCanceledException)
             {
