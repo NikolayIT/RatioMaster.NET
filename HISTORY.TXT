@@ -125,6 +125,7 @@
 - Global: The button that Enter presses stands out in questions as well, as in the other dialogs
 - Global: The progress in per cent does not touch its bar any more in German, French, Russian, Arabic, Hebrew and others
 - Global: The lines between the headers of the list are all there at every scaling of the display. Some were missing at 125% or 175%
+- RM: The log also says when the tracker is told that the torrent stops. It did for every other announce
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

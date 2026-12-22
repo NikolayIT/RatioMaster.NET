@@ -1143,11 +1143,14 @@ namespace RatioMaster.Core.Tests.Sessions
         public async Task StopAsyncSendsTheStoppedAnnounce()
         {
             var (session, tracker) = this.Create();
+            var log = new List<string>();
+            session.LogEmitted += (_, entry) => log.Add(entry.Text);
             await session.StartAsync(Ct);
 
             await session.StopAsync();
 
             Assert.Equal(TrackerEvent.Stopped, tracker.Announces.Last().Event);
+            Assert.Contains("Announcing stopped event to tracker", log);
             Assert.Equal(TorrentSessionState.Stopped, session.State);
             Assert.Null(session.Snapshot.NextUpdateIn);
         }

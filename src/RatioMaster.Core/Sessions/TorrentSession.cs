@@ -1132,6 +1132,7 @@ namespace RatioMaster.Core.Sessions
         private async Task SendLastAsync(TrackerEvent trackerEvent, TorrentSettings ranWith, string failure, int seconds)
         {
             var (_, values) = this.BuildAnnounce(trackerEvent);
+            this.Log(LogLevel.Info, AnnouncingText(trackerEvent));
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds), this.Time);
             try
             {
