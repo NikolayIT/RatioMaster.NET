@@ -18,7 +18,7 @@ namespace RatioMaster.App.Pictures
     /// What the views show: made torrents, a tracker that answers from memory, and settings in a folder that is deleted at the
     /// end. Nothing of it is the user's, and nothing is sent anywhere.
     /// </summary>
-    internal sealed class Stage : IDisposable
+    internal sealed class Stage : IAsyncDisposable
     {
         public const string Announce = "https://tracker.example.org/announce";
 
@@ -32,6 +32,7 @@ namespace RatioMaster.App.Pictures
         private readonly SettingsStore store;
         private readonly TorrentSettings defaults = new() { UseTcpListener = false };
         private readonly FakeLocalIpProvider localIp = new() { Ip = "192.168.1.20" };
+        private MainWindowViewModel? running;
 
         public Stage(string? torrents)
         {
@@ -40,6 +41,7 @@ namespace RatioMaster.App.Pictures
             this.store.Save(new AppSettings
             {
                 CheckForUpdatesOnStartup = false,
+                RestoreLastSessionOnStartup = false,
                 AddTorrentsWithoutDialog = true,
                 StartTorrentsImmediately = false,
                 DefaultTorrentSettings = this.defaults,
@@ -66,9 +68,10 @@ namespace RatioMaster.App.Pictures
             }
         }
 
-        /// <summary>Creates the program as it is after a start, without torrents.</summary>
+        /// <summary>Ends the program that is running, and creates one as it is after a start, without torrents.</summary>
         public async Task<MainWindowViewModel> StartAsync()
         {
+            await this.EndAsync();
             var scanner = new ClientValueScanner(new FakeProcessMemoryScanner([], canOpen: false));
             var viewModel = new MainWindowViewModel(
                 new TorrentSessionFactory(this.Catalog, this.Tracker, scanner, this.localIp, new DeterministicRandomSource(1)),
@@ -81,6 +84,7 @@ namespace RatioMaster.App.Pictures
                 new AvaloniaDispatcher(),
                 this.localIp,
                 new UpdateChecker(new HttpClient(new FakeUpdateServer())));
+            this.running = viewModel;
             await viewModel.InitializeAsync();
             return viewModel;
         }
@@ -106,8 +110,9 @@ namespace RatioMaster.App.Pictures
             return dialog;
         }
 
-        public void Dispose()
+        public async ValueTask DisposeAsync()
         {
+            await this.EndAsync();
             try
             {
                 Directory.Delete(this.folder, recursive: true);
@@ -115,6 +120,16 @@ namespace RatioMaster.App.Pictures
             catch (IOException)
             {
                 // Something still has a file open; the system clears its temporary files.
+            }
+        }
+
+        /// <summary>Quits the program. Until then it saves its session every now and then, also into a folder that is gone.</summary>
+        private async Task EndAsync()
+        {
+            if (this.running is { } program)
+            {
+                this.running = null;
+                await program.ShutdownAsync(TimeSpan.FromSeconds(10));
             }
         }
     }

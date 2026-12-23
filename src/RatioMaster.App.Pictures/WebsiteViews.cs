@@ -43,11 +43,6 @@ namespace RatioMaster.App.Pictures
             viewModel.SelectedTorrent = viewModel.Torrents[1];
             Dispatcher.UIThread.RunJobs();
             await camera.TakeAsync(window, "site-main");
-            foreach (var torrent in viewModel.Torrents)
-            {
-                _ = torrent.StopAsync();
-            }
-
             window.Close();
         }
 

@@ -69,7 +69,7 @@ namespace RatioMaster.App.Pictures
             Application.Current!.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
 
             var camera = new Camera(options, language.Code, theme, cut);
-            using var stage = new Stage(options.Torrents);
+            await using var stage = new Stage(options.Torrents);
             await MainWindowViews.TakeAsync(stage, camera);
             await DialogViews.TakeAsync(stage, camera);
             await WebsiteViews.TakeAsync(stage, camera, TimeSpan.FromSeconds(options.Seconds));

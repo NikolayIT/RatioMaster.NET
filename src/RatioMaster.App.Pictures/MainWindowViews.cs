@@ -59,10 +59,6 @@ namespace RatioMaster.App.Pictures
                 window.Close();
                 await TakeNoticesAsync(viewModel, camera, "main-notices", ShowNotices);
                 await TakeNoticesAsync(viewModel, camera, "main-long-notices", ShowLongNotices);
-                foreach (var torrent in viewModel.Torrents)
-                {
-                    _ = torrent.StopAsync();
-                }
             }
         }
 
