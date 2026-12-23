@@ -130,6 +130,13 @@ namespace RatioMaster.App.Views.Controls
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "OnLostMouseCapture")]
         private static extern void EndDrag(DataGridColumnHeader header);
 
+        /// <summary>
+        /// Lets a column take the room that another one gives. The grid itself allows that only when a row has been shown, so in
+        /// an empty list a column could be dragged wider, but not back.
+        /// </summary>
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IsInitialDesiredWidthDetermined")]
+        private static extern void LetTakeRoom(DataGridColumn column, bool value);
+
         private void FitNow()
         {
             if (this.pressed is not null)
@@ -261,6 +268,7 @@ namespace RatioMaster.App.Views.Controls
             foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
             {
                 column.MinWidth = Math.Min(column.MinWidth, Least);
+                LetTakeRoom(column, true);
             }
         }
 

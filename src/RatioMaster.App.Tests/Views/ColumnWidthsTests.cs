@@ -55,11 +55,15 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
-        [Fact]
-        public Task AColumnCanBeDraggedNarrowerThanItsHeader() => UiThread.Run(() =>
+        /// <summary>In an empty list a column could only be dragged wider.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public Task AColumnCanBeDraggedNarrowerThanItsHeader(bool isEmpty) => UiThread.Run(() =>
         {
-            var (window, grid, widths) = Show("A header that is too long", "Another long header", "In");
+            var (window, grid, widths) = Show(widthOfValues: 0, isEmpty ? [] : ["one", "three"], "A header that is too long", "Another long header", "In");
             var column = grid.Columns[1];
+            HeaderMouse.DragEdge(window, column, 30);
             HeaderMouse.DragEdge(window, column, 45 - column.ActualWidth);
             Assert.Equal(45, column.ActualWidth, 1.0);
             foreach (var width in new[] { 250, 1200 })
@@ -342,9 +346,12 @@ namespace RatioMaster.App.Tests.Views
         /// <summary>Shows a list with a column that has the rest and one for each of the headers, all with a width of 60.</summary>
         private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(params string[] headers) => Show(0, headers);
 
-        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(double widthOfValues, params string[] headers)
+        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(double widthOfValues, params string[] headers) =>
+            Show(widthOfValues, ["one", "three"], headers);
+
+        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(double widthOfValues, string[] rows, params string[] headers)
         {
-            var grid = new DataGrid { CanUserResizeColumns = true, ItemsSource = new[] { "one", "three" } };
+            var grid = new DataGrid { CanUserResizeColumns = true, ItemsSource = rows };
             grid.Columns.Add(new DataGridTextColumn { Header = "Name", Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = NameMinWidth });
             foreach (var header in headers)
             {
