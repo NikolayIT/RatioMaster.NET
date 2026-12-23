@@ -43,13 +43,13 @@ namespace RatioMaster.App.Services
                 return [];
             }
 
-            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await UntilClosedAsync(storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = Strings.PickAddTorrents,
                 AllowMultiple = true,
                 FileTypeFilter = [TorrentFiles, FilePickerFileTypes.All],
                 SuggestedStartLocation = await FolderAsync(storage, startDirectory),
-            });
+            }));
 
             return ToPaths(files);
         }
@@ -80,13 +80,13 @@ namespace RatioMaster.App.Services
                 return null;
             }
 
-            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await UntilClosedAsync(storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = Strings.LoadSession,
                 AllowMultiple = false,
                 FileTypeFilter = [SessionFiles, FilePickerFileTypes.All],
                 SuggestedStartLocation = await FolderAsync(storage, startDirectory),
-            });
+            }));
 
             var paths = ToPaths(files);
             return paths.Count > 0 ? paths[0] : null;
@@ -100,14 +100,14 @@ namespace RatioMaster.App.Services
                 return null;
             }
 
-            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            var file = await UntilClosedAsync(storage.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = Strings.PickSaveSession,
                 SuggestedFileName = suggestedName,
                 DefaultExtension = "session",
                 FileTypeChoices = [SessionFiles],
                 SuggestedStartLocation = await FolderAsync(storage, startDirectory),
-            });
+            }));
 
             return file?.TryGetLocalPath();
         }
@@ -120,15 +120,28 @@ namespace RatioMaster.App.Services
                 return null;
             }
 
-            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            var file = await UntilClosedAsync(storage.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = Strings.PickSaveLog,
                 SuggestedFileName = suggestedName,
                 DefaultExtension = "log",
                 FileTypeChoices = [LogFiles],
-            });
+            }));
 
             return file?.TryGetLocalPath();
+        }
+
+        /// <summary>Gets what was chosen in a picker with file types, and cleans up after it.</summary>
+        private static async Task<T> UntilClosedAsync<T>(Task<T> picker)
+        {
+            try
+            {
+                return await picker;
+            }
+            finally
+            {
+                MacFilePickers.CleanUp();
+            }
         }
 
         /// <summary>Gets the folder to begin in, or null when it is not there any more, or does not answer: the system picks one then.</summary>

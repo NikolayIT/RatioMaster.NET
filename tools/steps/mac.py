@@ -177,6 +177,29 @@ def slow_full_screen(stage):
     expect_saved(stage, zoomed=False)
 
 
+def file_pickers(stage):
+    """A chosen torrent is added, the session is saved in the chosen place, and a closed file picker does not go on working."""
+    stage.write_settings(lastSessionDirectory=str(stage.folder))
+    app = start(stage)
+    app.open_file_picker()
+    app.choose_file(stage.torrent("one.iso"))
+    stage.wait_for_events(app, started=1)
+    expect_rest(app)
+    app.open_file_picker("s")
+    time.sleep(1)
+    take_picture(stage, "saving")
+    app.close_file_picker()
+    app.wait_for((stage.folder / "ratiomaster.session").exists, "the session is saved", seconds=20)
+    expect_rest(app)
+    app.quit()
+
+
+def expect_rest(app):
+    """The system went on arranging what was in a closed picker. For it, one that opens files is a special one that saves them."""
+    time.sleep(A_MOMENT)
+    expect("NSSavePanel" not in app.profile(), "The file picker goes on working after it was closed.")
+
+
 def zoomed(stage):
     """A zoomed window is zoomed as well when it comes back from the Dock and the next time, and still has its old size."""
     app = start(stage)
@@ -286,8 +309,8 @@ def crash_reports(stage):
 
 
 STEPS = [
-    menu, finder, dock, dialogs, hidden, full_screen, slow_full_screen, zoomed, menu_bar_icon, quitting, quitting_with_dialog,
-    quitting_with_file_picker, quitting_in_full_screen, logging_out, crash_reports,
+    menu, finder, dock, dialogs, hidden, full_screen, slow_full_screen, zoomed, file_pickers, menu_bar_icon, quitting,
+    quitting_with_dialog, quitting_with_file_picker, quitting_in_full_screen, logging_out, crash_reports,
 ]
 for step in STEPS:
     step.alone = True

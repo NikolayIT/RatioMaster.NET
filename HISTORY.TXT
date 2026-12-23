@@ -1,4 +1,5 @@
 ---=== 1.4.1 (not released yet) ===---
+- RM: The program no longer takes up to a quarter of a processor core after a file picker was used on macOS 26 and 27 (issue #74). The system went on arranging the list of file types in the closed picker until the program was closed
 - RM: The window comes back in its own size after the program was closed in full screen on a slow Mac. When the way to the full screen took longer than three seconds, the size of the screen was saved for the next start
 - RM: The Tracker tab shows response times of ten seconds or more in full in Japanese. The column was a few pixels too narrow for them
 - RM: The Tracker tab shows seeds and leechers of six digits in full in a small window as well. In 23 of the 38 languages the headers are so short that the last digits had no room

@@ -10,6 +10,7 @@ from contextlib import contextmanager
 
 from stage import NAME, NotHere, Problem, Program, expect
 
+RETURN = 36
 ESCAPE = 53
 
 # The Dock cannot be asked while it is starting, and a window not while it moves to the Dock or to a screen of its own.
@@ -144,13 +145,16 @@ class App(Program):
         front = "get unix id of first process whose frontmost is true"
         self.wait_for(lambda: tell_system(front) == str(self.pid), "it is in front", seconds=20)
 
-    def press(self, key, modifier="command"):
+    def press(self, key, modifier="command down"):
         self.wait_until_in_front()
-        tell_system(f'keystroke "{key}" using {modifier} down', patience=0)
+        tell_system(f'keystroke "{key}" using {modifier}', patience=0)
+
+    def press_key(self, code):
+        self.wait_until_in_front()
+        tell_system(f"key code {code}", patience=0)
 
     def escape(self):
-        self.wait_until_in_front()
-        tell_system(f"key code {ESCAPE}", patience=0)
+        self.press_key(ESCAPE)
 
     def click_button(self, kind):
         self.tell(f'click (first button of window "{NAME}" whose subrole is "{kind}")')
@@ -204,9 +208,35 @@ class App(Program):
     def click_picture_in_dock(self):
         tell_system('tell process "Dock" to click (first UI element of list 1 whose subrole is "AXMinimizedWindowDockItem")')
 
-    def open_file_picker(self):
-        self.press("o", "control")
-        self.wait_for(lambda: self.tell(f'exists sheet 1 of window "{NAME}"') == "true", "the file picker is there", seconds=20)
+    def has_file_picker(self):
+        return self.tell(f'exists sheet 1 of window "{NAME}"') == "true"
+
+    def open_file_picker(self, key="o"):
+        """Opens the one for torrents, or with "s" the one that asks where to save the session."""
+        self.press(key, "control down")
+        self.wait_for(self.has_file_picker, "the file picker is there", seconds=20)
+
+    def choose_file(self, path):
+        """Chooses a file in the open picker: Command+Shift+G lets everybody write a path, and Return goes there."""
+        time.sleep(1)
+        self.press("g", "{command down, shift down}")
+        time.sleep(2)
+        tell_system(f'keystroke "{path}"', patience=0)
+        time.sleep(1.5)
+        self.press_key(RETURN)
+        time.sleep(2)
+        self.close_file_picker()
+
+    def close_file_picker(self):
+        """Presses Open or Save, whichever it has."""
+        self.press_key(RETURN)
+        self.wait_for(lambda: not self.has_file_picker(), "the file picker is closed", seconds=20)
+
+    def profile(self):
+        """What the program does in three seconds, as the profiler of the system sees it."""
+        file = self.stage.folder / "profile.txt"
+        subprocess.run(["sample", str(self.pid), "3", "-file", file], check=True, capture_output=True, timeout=90)
+        return file.read_text(encoding="utf-8", errors="replace")
 
     def quit(self):
         """Presses Command+Q, and gets how many seconds the program took to end."""
