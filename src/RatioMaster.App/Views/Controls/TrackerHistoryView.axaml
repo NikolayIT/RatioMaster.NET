@@ -17,21 +17,21 @@
         <DataGrid.Columns>
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnTime}" Width="Auto" MinWidth="85"
                               Binding="{Binding Timestamp, Mode=OneWay, Converter={x:Static conv:LogTimeConverter.Instance}}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnEvent}" Width="85" Binding="{Binding Kind, Mode=OneWay}" />
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnEvent}" Width="85" MinWidth="78" Binding="{Binding Kind, Mode=OneWay}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" MinWidth="120" Binding="{Binding Result, Mode=OneWay}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnInterval}" Width="75" Binding="{Binding Interval, Mode=OneWay}"
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnInterval}" Width="75" MinWidth="60" Binding="{Binding Interval, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.Seeds}" Width="65" Binding="{Binding Complete, Mode=OneWay}"
+          <DataGridTextColumn Header="{x:Static res:Strings.Seeds}" Width="65" MinWidth="56" Binding="{Binding Complete, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.Leechers}" Width="80" Binding="{Binding Incomplete, Mode=OneWay}"
+          <DataGridTextColumn Header="{x:Static res:Strings.Leechers}" Width="80" MinWidth="56" Binding="{Binding Incomplete, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnPeers}" Width="65" Binding="{Binding PeerCount, Mode=OneWay}"
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnPeers}" Width="65" MinWidth="50" Binding="{Binding PeerCount, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnLatency}" Width="80" Binding="{Binding DurationMs, Mode=OneWay, StringFormat={x:Static res:Strings.MillisecondsFormat}}"
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnLatency}" Width="80" MinWidth="74" Binding="{Binding DurationMs, Mode=OneWay, StringFormat={x:Static res:Strings.MillisecondsFormat}}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
         </DataGrid.Columns>

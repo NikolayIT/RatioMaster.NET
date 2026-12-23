@@ -79,6 +79,7 @@
     <Setter Property="RowHeight" Value="26" />
     <Setter Property="GridLinesVisibility" Value="None" />
     <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="CanUserResizeColumns" Value="True" />
     <Setter Property="IsReadOnly" Value="True" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="Transparent" />
