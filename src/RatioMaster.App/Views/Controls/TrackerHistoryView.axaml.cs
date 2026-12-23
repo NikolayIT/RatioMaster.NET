@@ -20,6 +20,8 @@ namespace RatioMaster.App.Views.Controls
         {
             string[] values = column.Tag switch
             {
+                "Seeds" or "Leechers" => ["888888"],
+
                 // A tracker is waited for for a minute.
                 "Latency" => [string.Format(CultureInfo.CurrentCulture, Strings.MillisecondsFormat, 88_888)],
                 _ => [],

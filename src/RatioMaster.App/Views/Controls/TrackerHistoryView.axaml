@@ -29,10 +29,10 @@
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnInterval}" Width="75" MinWidth="60" Binding="{Binding Interval, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.Seeds}" Width="65" MinWidth="56" Binding="{Binding Complete, Mode=OneWay}"
+          <DataGridTextColumn Tag="Seeds" Header="{x:Static res:Strings.Seeds}" Width="65" MinWidth="56" Binding="{Binding Complete, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.Leechers}" Width="80" MinWidth="56" Binding="{Binding Incomplete, Mode=OneWay}"
+          <DataGridTextColumn Tag="Leechers" Header="{x:Static res:Strings.Leechers}" Width="80" MinWidth="56" Binding="{Binding Incomplete, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnPeers}" Width="65" MinWidth="50" Binding="{Binding PeerCount, Mode=OneWay}"

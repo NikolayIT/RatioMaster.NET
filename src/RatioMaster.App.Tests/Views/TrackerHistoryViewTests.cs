@@ -45,6 +45,20 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>In a small window the columns were as narrow as their headers, which are short in many languages.</summary>
+        [Theory]
+        [InlineData(1600)]
+        [InlineData(500)]
+        public Task ManySeedsAndLeechersAreNotCutShort(double width) => UiThread.Run(() =>
+        {
+            var (window, grid) = Show(DateTimeOffset.UnixEpoch, exchange => exchange with { Complete = 125_488, Incomplete = 888_888 });
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, grid.GetVisualDescendants().OfType<TextBlock>().Count(text => text.Text is "125488" or "888888"));
+            Assert.Empty(CutShort(grid));
+            window.Close();
+        });
+
         [Fact]
         public Task TheColumnsCanBeResized() => UiThread.Run(() =>
         {
