@@ -141,11 +141,11 @@ namespace RatioMaster.App.Views.Controls
         private static extern void EndDrag(DataGridColumnHeader header);
 
         /// <summary>
-        /// Gets the width that the list has for its columns. It can differ from that of the control by a part of a pixel, and one
-        /// more than it has room for makes the list scroll.
+        /// Gets the room that the list has for its rows, or null when it had none yet. Its width can differ from that of the control
+        /// by a part of a pixel, and columns that need more make the list scroll.
         /// </summary>
-        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_CellsWidth")]
-        private static extern double RoomIn(DataGrid grid);
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_RowsPresenterAvailableSize")]
+        private static extern Size? RoomForRows(DataGrid grid);
 
         private void FitNow()
         {
@@ -216,7 +216,11 @@ namespace RatioMaster.App.Views.Controls
         private IEnumerable<DataGridColumn> Others() => this.grid.Columns.Where(column => column.IsVisible && column != this.restColumn);
 
         /// <summary>Gets what is left of the width of the list when the other columns have all they want, which can be less than nothing.</summary>
-        private double LeftByOthers() => RoomIn(this.grid) - RoundingError - this.Others().Sum(this.FullWidth);
+        private double LeftByOthers()
+        {
+            var width = RoomForRows(this.grid)?.Width ?? this.grid.Bounds.Width;
+            return width - RoundingError - this.Others().Sum(this.FullWidth);
+        }
 
         /// <summary>Gets the width of a column in a list that has room enough. For one that goes by its values that is the one for the longest.</summary>
         private double FullWidth(DataGridColumn column)

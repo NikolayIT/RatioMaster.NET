@@ -279,6 +279,28 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>The grid does not know its width before it had room for a row, and gives the sum of the columns instead.</summary>
+        [Fact]
+        public Task AListWithoutRoomForItsRowsSettles() => UiThread.Run(() =>
+        {
+            var (grid, _) = Create(widthOfValues: 0, ["one", "three"], "One", "Two");
+            var window = new Window { Content = new Border { Height = 10, Child = grid }, Width = 1200, Height = 200 };
+            var layouts = 0;
+            grid.LayoutUpdated += (_, _) =>
+            {
+                // It would go on for ever.
+                if (++layouts == 100)
+                {
+                    window.Close();
+                }
+            };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.InRange(layouts, 1, 10);
+            Assert.Equal(1200, grid.Columns.Sum(column => column.ActualWidth), 1.0);
+            window.Close();
+        });
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
@@ -415,6 +437,16 @@ namespace RatioMaster.App.Tests.Views
 
         private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(double widthOfValues, string[] rows, params string[] headers)
         {
+            var (grid, widths) = Create(widthOfValues, rows, headers);
+            var window = new Window { Content = grid, Width = 1200, Height = 200 };
+            window.Show();
+            widths.Fit();
+            Dispatcher.UIThread.RunJobs();
+            return (window, grid, widths);
+        }
+
+        private static (DataGrid Grid, ColumnWidths Widths) Create(double widthOfValues, string[] rows, params string[] headers)
+        {
             var grid = new DataGrid { CanUserResizeColumns = true, ItemsSource = rows };
             grid.Columns.Add(new DataGridTextColumn { Header = "Name", Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = NameMinWidth });
             foreach (var header in headers)
@@ -428,12 +460,7 @@ namespace RatioMaster.App.Tests.Views
                 });
             }
 
-            var widths = new ColumnWidths(grid, _ => widthOfValues);
-            var window = new Window { Content = grid, Width = 1200, Height = 200 };
-            window.Show();
-            widths.Fit();
-            Dispatcher.UIThread.RunJobs();
-            return (window, grid, widths);
+            return (grid, new ColumnWidths(grid, _ => widthOfValues));
         }
 
         private static bool IsScrolling(Window window) =>
