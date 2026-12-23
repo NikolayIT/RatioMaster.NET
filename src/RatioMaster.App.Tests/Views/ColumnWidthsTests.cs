@@ -136,6 +136,57 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>So that there is less to scroll. A width that somebody has chosen stays.</summary>
+        [Fact]
+        public Task WhereTheListScrollsTheColumnsHaveOnlyTheRoomTheyNeed() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header", "In", "Out", "Up");
+            var columns = grid.Columns;
+            var chosen = columns[3];
+            HeaderMouse.DragEdge(window, chosen, 90 - chosen.ActualWidth);
+            Assert.True(columns[4].MinWidth < columns[4].ActualWidth, $"{columns[4].MinWidth}");
+            var needed = columns.Sum(column => column.MinWidth);
+            foreach (var width in new[] { needed + 1, needed - 1, needed - 100 })
+            {
+                window.Width = width;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(width > needed, columns[0].Width.IsStar);
+                Assert.All(columns.Where(column => column != chosen), column => Assert.Equal(column.MinWidth, column.ActualWidth, 1.0));
+                Assert.Equal(width > needed ? chosen.MinWidth : 90, chosen.ActualWidth, 1.0);
+                Assert.Equal([0, 60, 60, 90, 60, 60], columns.Select(widths.WidthToSave));
+            }
+
+            window.Width = 1200;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([90, 60, 60], columns.Skip(3).Select(column => column.ActualWidth));
+            Assert.Equal(grid.Bounds.Width, columns.Sum(column => column.ActualWidth), 3.0);
+            window.Close();
+        });
+
+        [Fact]
+        public Task AColumnThatGaveItsRoomToAnotherHasItBackWhereTheListScrolls() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
+            var (dragged, last) = (grid.Columns[1], grid.Columns[3]);
+            var needed = grid.Columns.Sum(column => column.MinWidth);
+            window.Width = needed;
+            Dispatcher.UIThread.RunJobs();
+            var (wide, before) = (dragged.ActualWidth + 50, last.ActualWidth);
+            HeaderMouse.DragEdge(window, dragged, 50);
+            Assert.Equal(before - 50, last.ActualWidth, 1.0);
+
+            foreach (var isEnough in new[] { false, true })
+            {
+                window.Width = isEnough ? needed : needed - 80;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(isEnough, grid.Columns[0].Width.IsStar);
+                Assert.Equal(isEnough ? before - 50 : before, last.ActualWidth, 1.0);
+                Assert.Equal(wide, dragged.ActualWidth, 1.0);
+            }
+
+            window.Close();
+        });
+
         /// <summary>
         /// A dialog can open while the button of the mouse is down. The grid went on with the drag then: the column followed the
         /// mouse, and the next click on the edge of a header sorted the list.
