@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>RatioMaster.App.Pictures</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <!-- The app is a self-contained program; this one runs on the installed runtime. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <!-- The translations of the app come along, all of them. -->
+    <SatelliteResourceLanguages></SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RatioMaster.App\RatioMaster.App.csproj" />
+  </ItemGroup>
+
+  <!-- The fakes of the tests. -->
+  <ItemGroup>
+    <Compile Include="..\RatioMaster.App.Tests\Fakes\Fake*.cs" LinkBase="Fakes" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\DeterministicRandomSource.cs" LinkBase="Fakes\Core" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeLocalIpProvider.cs" LinkBase="Fakes\Core" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeProcessMemoryScanner.cs" LinkBase="Fakes\Core" />
+    <Compile Include="..\RatioMaster.Core.Tests\Fakes\FakeTrackerClient.cs" LinkBase="Fakes\Core" />
+    <Compile Include="..\RatioMaster.Core.Tests\Torrents\TorrentBuilder.cs" LinkBase="Fakes\Core" />
+  </ItemGroup>
+
+</Project>

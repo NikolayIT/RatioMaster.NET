@@ -60,6 +60,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RatioMaster.App.Tests" />
+    <InternalsVisibleTo Include="RatioMaster.App.Pictures" />
   </ItemGroup>
 
   <!-- Native dependencies ship debug symbols we do not need; keep the publish folder to the single file. -->

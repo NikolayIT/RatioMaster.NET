@@ -9,4 +9,5 @@
   <Project Path="RatioMaster.App/RatioMaster.App.csproj" />
   <Project Path="RatioMaster.Core.Tests/RatioMaster.Core.Tests.csproj" />
   <Project Path="RatioMaster.App.Tests/RatioMaster.App.Tests.csproj" />
+  <Project Path="RatioMaster.App.Pictures/RatioMaster.App.Pictures.csproj" />
 </Solution>
