@@ -68,7 +68,7 @@
         </StackPanel>
       </Border>
 
-      <TextBlock Text="{x:Static res:Strings.Settings}" Classes="section" Margin="0,6,0,0" />
+      <TextBlock Text="{x:Static res:Strings.Settings}" Classes="section" Margin="0,6" />
     </StackPanel>
 
     <!-- Reused settings editor -->

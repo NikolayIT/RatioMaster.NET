@@ -10,6 +10,7 @@ namespace RatioMaster.App.Tests.Views
     using RatioMaster.App.Tests.Fakes;
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.ViewModels.Dialogs;
+    using RatioMaster.App.Views.Controls;
     using RatioMaster.App.Views.Dialogs;
     using RatioMaster.Core.Clients;
     using RatioMaster.Core.Sessions;
@@ -36,6 +37,18 @@ namespace RatioMaster.App.Tests.Views
                 Assert.False(string.IsNullOrEmpty(text.Text));
                 return text.TranslatePoint(new Point(0, text.TextLayout.Height / 2), box)!.Value.Y;
             }
+        });
+
+        /// <summary>It stood right on it, and its letters touched the line.</summary>
+        [Fact]
+        public Task TheHeadingOfTheSettingsHasRoomAboveTheirBox() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var window = await ShowAsync(app, 1);
+            var heading = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Classes.Contains("section"));
+            var box = window.GetVisualDescendants().OfType<TorrentSettingsView>().Single().FindAncestorOfType<Border>()!;
+            Assert.InRange(box.TranslatePoint(default, window)!.Value.Y - heading.TranslatePoint(new Point(0, heading.Bounds.Height), window)!.Value.Y, 4, 10);
+            window.Close();
         });
 
         private static async Task<DialogWindow> ShowAsync(TestApp app, double scaling)
