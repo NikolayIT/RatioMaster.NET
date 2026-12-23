@@ -270,6 +270,7 @@ namespace RatioMaster.App.Views.Controls
             // A dialog can open in the middle of it, and the grid does this only when the button is let go over a header.
             this.pressed = null;
             EndDrag(drag.Header);
+            var leastOfRest = this.restColumn.MinWidth;
             this.restColumn.MinWidth = this.declared[this.restColumn].MinWidth;
             foreach (var (column, width) in drag.Widths)
             {
@@ -277,6 +278,11 @@ namespace RatioMaster.App.Views.Controls
                 {
                     // After a click on its edge one that goes by its values would have a width of its own.
                     column.Width = width;
+                }
+                else if (column == this.restColumn && column.Width.Value <= leastOfRest)
+                {
+                    // Dragged back as far as it goes: it has what the others leave again.
+                    this.chosen.Remove(column);
                 }
                 else if (column.Width.IsAbsolute)
                 {

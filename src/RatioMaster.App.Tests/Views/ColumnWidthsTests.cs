@@ -209,6 +209,37 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>It kept the width that it had then, so the list scrolled when the window became smaller, with little more than the names in it.</summary>
+        [Theory]
+        [InlineData(1200, 800, 1)]
+        [InlineData(300, 700, 1)]
+        [InlineData(1200.4, 800, 1.25)]
+        [InlineData(1200.4, 800, 1.5)]
+        [InlineData(1200.4, 800, 1.75)]
+        public Task TheNameThatIsDraggedBackHasWhatTheOthersLeaveAgain(double width, double nextWidth, double scaling) => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "In", "Out");
+            var name = grid.Columns[0];
+            window.SetRenderScaling(scaling);
+            window.Width = width;
+            widths.Fit();
+            Dispatcher.UIThread.RunJobs();
+            var before = name.ActualWidth;
+
+            HeaderMouse.DragEdge(window, name, 40);
+            Assert.Equal(before + 40, name.ActualWidth, 1.0);
+            Assert.True(widths.IsChosen(name));
+            HeaderMouse.DragEdge(window, name, -90);
+            Assert.Equal((before, false), (name.ActualWidth, widths.IsChosen(name)));
+            Assert.Equal(0, widths.WidthToSave(name));
+
+            window.Width = nextWidth;
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(IsScrolling(window));
+            Assert.Equal(nextWidth, grid.Columns.Sum(column => column.ActualWidth), 0.001);
+            window.Close();
+        });
+
         /// <summary>So that there is less to scroll. A width that somebody has chosen stays.</summary>
         [Fact]
         public Task WhereTheListScrollsTheColumnsHaveOnlyTheRoomTheyNeed() => UiThread.Run(() =>
