@@ -168,6 +168,15 @@ def full_screen(stage):
     app.quit()
 
 
+def slow_full_screen(stage):
+    """Ended in full screen on a Mac that takes long to get there, the window has its old size the next time."""
+    app = start(stage)
+    app.enter_full_screen(wait=6)
+    take_picture(stage, "full")
+    app.quit()
+    expect_saved(stage, zoomed=False)
+
+
 def zoomed(stage):
     """A zoomed window is zoomed as well when it comes back from the Dock and the next time, and still has its old size."""
     app = start(stage)
@@ -243,11 +252,8 @@ def menu_bar_icon(stage):
     app.expect_windows()
     icon = "menu bar item 1 of menu bar 2"
 
-    # The click waits until the menu is closed again, so nobody waits for the click.
-    opening = subprocess.Popen(
-        ["osascript", "-e", f'tell application "System Events" to tell (first process whose unix id is {app.pid}) to click {icon}'],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+    # The click is over when the menu is closed again.
+    opening = app.begin(f"click {icon}")
     time.sleep(2)
     take_picture(stage, "menu")
     app.tell(f"click last menu item of menu 1 of {icon}")
@@ -280,7 +286,7 @@ def crash_reports(stage):
 
 
 STEPS = [
-    menu, finder, dock, dialogs, hidden, full_screen, zoomed, menu_bar_icon, quitting, quitting_with_dialog,
+    menu, finder, dock, dialogs, hidden, full_screen, slow_full_screen, zoomed, menu_bar_icon, quitting, quitting_with_dialog,
     quitting_with_file_picker, quitting_in_full_screen, logging_out, crash_reports,
 ]
 for step in STEPS:

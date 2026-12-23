@@ -1,4 +1,5 @@
 ---=== 1.4.1 (not released yet) ===---
+- RM: The window comes back in its own size after the program was closed in full screen on a slow Mac. When the way to the full screen took longer than three seconds, the size of the screen was saved for the next start
 - RM: The Tracker tab shows response times of ten seconds or more in full in Japanese. The column was a few pixels too narrow for them
 - RM: The Tracker tab shows seeds and leechers of six digits in full in a small window as well. In 23 of the 38 languages the headers are so short that the last digits had no room
 ---=== 1.4.0 (23-12-2026) ===---

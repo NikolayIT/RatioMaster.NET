@@ -6,6 +6,7 @@ use the Mac meanwhile.
 import os
 import subprocess
 import time
+from contextlib import contextmanager
 
 from stage import NAME, NotHere, Problem, Program, expect
 
@@ -42,6 +43,16 @@ def ask(script, patience=0):
 
 def tell_system(script, patience=PATIENCE):
     return ask(f'tell application "System Events" to {script}', patience)
+
+
+@contextmanager
+def stopped_dock():
+    """Keeps the Dock from answering, as it does on a slow Mac. A window that goes to the full screen waits for it."""
+    subprocess.run(["pkill", "-STOP", "-x", "Dock"], check=True)
+    try:
+        yield
+    finally:
+        subprocess.run(["pkill", "-CONT", "-x", "Dock"], check=True)
 
 
 def processes_of(executable):
@@ -99,6 +110,11 @@ class App(Program):
 
     def tell(self, script, patience=PATIENCE):
         return tell_system(f"tell (first process whose unix id is {self.pid}) to {script}", patience)
+
+    def begin(self, script):
+        """Starts something that is answered at its end only, and gets what waits for that."""
+        line = f'tell application "System Events" to tell (first process whose unix id is {self.pid}) to {script}'
+        return subprocess.Popen(["osascript", "-e", line], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def names(self):
         """The titles of its windows, the one in front first."""
@@ -162,8 +178,16 @@ class App(Program):
         self.wait_for_attribute("AXMinimized", "true")
         time.sleep(1)
 
-    def enter_full_screen(self):
-        self.tell(f'set value of attribute "AXFullScreen" of window "{NAME}" to true')
+    def enter_full_screen(self, wait=0):
+        """Goes to the full screen, and takes as many seconds longer for it as it is told to."""
+        script = f'set value of attribute "AXFullScreen" of window "{NAME}" to true'
+        if wait:
+            with stopped_dock():
+                entering = self.begin(script)
+                time.sleep(wait)
+            entering.wait(60)
+        else:
+            self.tell(script)
         self.wait_for_attribute("AXFullScreen", "true")
 
         # The move to a screen of its own takes a while.

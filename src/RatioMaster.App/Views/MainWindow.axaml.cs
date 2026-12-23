@@ -43,7 +43,7 @@ namespace RatioMaster.App.Views
         private Size? normalSize;
         private bool placementChangeQueued;
 
-        /// <summary>The same before the last moments. On macOS a window has the size of the full screen a while before it says so.</summary>
+        /// <summary>The same before the last moments: a window can have the size of the full screen before the system says so.</summary>
         private PixelPoint? settledPosition;
         private Size? settledSize;
 
@@ -88,6 +88,9 @@ namespace RatioMaster.App.Views
 
         /// <summary>Gets a value indicating whether the window is leaving the full screen to be hidden after it.</summary>
         public bool IsHiding { get; private set; }
+
+        /// <summary>Gets what tells that a window is on its way to the full screen. The tests, which have no macOS, have their own.</summary>
+        internal Func<Window, bool> EntersFullScreen { get; init; } = MacFullScreen.HasOrEnters;
 
         private MainWindowViewModel? ViewModel => this.viewModel;
 
@@ -427,13 +430,22 @@ namespace RatioMaster.App.Views
                 () =>
                 {
                     this.placementChangeQueued = false;
-                    if (this.WindowState == WindowState.Normal && this.IsVisible)
+                    if (this.WindowState != WindowState.Normal || !this.IsVisible)
                     {
-                        this.normalPosition = this.Position;
-                        this.normalSize = this.ClientSize;
-                        this.settleTimer.Stop();
-                        this.settleTimer.Start();
+                        return;
                     }
+
+                    if (this.EntersFullScreen(this))
+                    {
+                        // On a slow Mac this takes longer than the timer runs. The last place and size are those from before it.
+                        this.SettlePlacement();
+                        return;
+                    }
+
+                    this.normalPosition = this.Position;
+                    this.normalSize = this.ClientSize;
+                    this.settleTimer.Stop();
+                    this.settleTimer.Start();
                 },
                 DispatcherPriority.Background);
         }

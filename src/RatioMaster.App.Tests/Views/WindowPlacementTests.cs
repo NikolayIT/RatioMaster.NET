@@ -113,6 +113,33 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(new WindowPlacement { X = x, Y = y, Width = width, Height = height }, app.ViewModel.Settings.Window);
         });
 
+        /// <summary>On a slow Mac the way there took longer than the window waited, and the size of the screen was saved.</summary>
+        [Theory]
+        [InlineData(WindowState.FullScreen)]
+        [InlineData(WindowState.Normal)]
+        public Task TheWayToTheFullScreenIsNotSavedHoweverLongItTakes(WindowState state) => UiThread.Run(() =>
+        {
+            using var app = new TestApp(settings => settings with { Window = new WindowPlacement { X = 60, Y = 40, Width = 960, Height = 620 } });
+            var isOnItsWay = false;
+            var window = new MainWindow { DataContext = app.ViewModel, EntersFullScreen = _ => isOnItsWay };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            // Moved right before it.
+            window.Position = new PixelPoint(80, 50);
+            Dispatcher.UIThread.RunJobs();
+            isOnItsWay = true;
+            window.Position = new PixelPoint(0, 0);
+            window.Width = 1900;
+            window.Height = 1200;
+            Dispatcher.UIThread.RunJobs();
+            window.WindowState = state;
+            Dispatcher.UIThread.RunJobs();
+            window.Close();
+
+            Assert.Equal(new WindowPlacement { X = 80, Y = 50, Width = 960, Height = 620 }, app.ViewModel.Settings.Window);
+        });
+
         [Fact]
         public Task AWindowThatStartsMinimizedComesUpMaximizedWhenItWas() => UiThread.Run(() =>
         {
