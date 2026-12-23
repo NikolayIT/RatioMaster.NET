@@ -18,6 +18,8 @@ namespace RatioMaster.App.Tests.Fakes
     /// </summary>
     internal sealed class TestApp : IDisposable
     {
+        private bool isDisposed;
+
         public TestApp(Func<AppSettings, AppSettings>? configure = null)
         {
             this.Folder = Directory.CreateTempSubdirectory("ratiomaster-app-").FullName;
@@ -108,6 +110,7 @@ namespace RatioMaster.App.Tests.Fakes
 
         public void Dispose()
         {
+            this.isDisposed = true;
             foreach (var torrent in this.ViewModel.Torrents)
             {
                 _ = torrent.StopAsync();
@@ -144,6 +147,10 @@ namespace RatioMaster.App.Tests.Fakes
                 new UpdateChecker(new HttpClient(this.UpdateServer)));
         }
 
+        /// <summary>
+        /// Writes nothing after the test: what the program still does then, such as saving the port of a torrent that has just
+        /// started, would make the deleted folder again.
+        /// </summary>
         private sealed class StoreOnDisk(TestApp app) : ISettingsStore
         {
             public string FilePath => app.Store.FilePath;
@@ -154,13 +161,22 @@ namespace RatioMaster.App.Tests.Fakes
 
             public void Save(AppSettings settings)
             {
-                app.BeforeSaving?.Invoke();
-                app.Store.Save(settings);
+                if (!app.isDisposed)
+                {
+                    app.BeforeSaving?.Invoke();
+                    app.Store.Save(settings);
+                }
             }
 
             public SessionDocument? LoadLastSession(out FileProblem? problem) => app.Store.LoadLastSession(out problem);
 
-            public void SaveLastSession(SessionDocument session) => app.Store.SaveLastSession(session);
+            public void SaveLastSession(SessionDocument session)
+            {
+                if (!app.isDisposed)
+                {
+                    app.Store.SaveLastSession(session);
+                }
+            }
         }
     }
 }
