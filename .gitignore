@@ -115,3 +115,6 @@ node_modules/
 
 # Visual Studio workspace state
 .vs/
+
+# Python
+__pycache__/

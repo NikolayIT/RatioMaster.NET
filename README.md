@@ -79,6 +79,7 @@ dotnet publish src/RatioMaster.App -c Release -r win-x64    # or linux-x64, osx-
 | `src/RatioMaster.Core.Tests` | Tests for the core, all of them offline. |
 | `src/RatioMaster.App.Tests` | Tests for the interface, which open no window on the screen. |
 | `src/RatioMaster.App.Pictures` | Draws every view of the interface in all 38 languages into picture files, and names the texts that are cut off. |
+| `tools` | Tests with the real program, its windows and a tracker on this computer. See `tools/README.md`. |
 
 The 0.43 WinForms sources were removed in 1.0. They remain in the git history at tag `0.43` if you
 need them. The emulations they defined are preserved byte for byte in
@@ -146,10 +147,12 @@ Unexpected errors are written to `errors.log` in that folder. Please attach it w
 1. Set the version in `src/Directory.Build.props`, `src/RatioMaster.Core/Updates/AppVersion.cs` and
    `build/packaging/Info.plist`, and the version and the date at the top of `HISTORY.TXT`. The tests and the release
    workflow compare them.
-2. Push a tag named `v` and the version. The release workflow tests everything, builds the six packages, and starts each
+2. Take a round with the packages: start the release workflow by hand, download what it has built, and give the program to
+   `tools/round.py`. It does with it what people do, and checks how it takes that.
+3. Push a tag named `v` and the version. The release workflow tests everything, builds the six packages, and starts each
    of them on the system it is made for. When all of them work it attaches them to the release of the tag, or to a draft
    when there is none yet. Started by hand, it does the same without touching a release.
-3. Publish the release, and then the website: see `web/README.md`.
+4. Publish the release, and then the website: see `web/README.md`.
 
 ## The website
 
