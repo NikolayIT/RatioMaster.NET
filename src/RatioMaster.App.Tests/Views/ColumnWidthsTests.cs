@@ -130,6 +130,24 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>The columns that had made room for it got all of their width back at once, and the edge jumped away from the mouse.</summary>
+        [Fact]
+        public Task AColumnThatIsDraggedBackStaysWhereItIsLetGo() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
+            window.Width = grid.Columns.Sum(column => column.MinWidth) + 30;
+            Dispatcher.UIThread.RunJobs();
+            var before = grid.Columns.Select(column => column.ActualWidth).ToList();
+            HeaderMouse.DragEdge(window, grid.Columns[1], 50);
+            HeaderMouse.DragEdge(window, grid.Columns[1], -20);
+            double[] expected = [before[0], before[1] + 30, before[2], before[3] - 30];
+            Assert.All(grid.Columns, column => Assert.Equal(expected[column.DisplayIndex], column.ActualWidth, 1.0));
+
+            HeaderMouse.DragEdge(window, grid.Columns[1], -30);
+            Assert.All(grid.Columns, column => Assert.Equal(before[column.DisplayIndex], column.ActualWidth, 1.0));
+            window.Close();
+        });
+
         /// <summary>Next to a column with a star the grid lets nobody resize one while it scrolls.</summary>
         [Fact]
         public Task AColumnCanBeDraggedWiderWhereTheListScrolls() => UiThread.Run(() =>

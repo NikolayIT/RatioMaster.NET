@@ -271,11 +271,17 @@ namespace RatioMaster.App.Views.Controls
                     this.unsure.Remove(column);
                 }
 
-                if (column.ActualWidth < actual)
+                if (column.ActualWidth.Equals(actual))
+                {
+                    continue;
+                }
+
+                // Also one that has got a part of its room back.
+                if (column.ActualWidth < column.Width.Value)
                 {
                     this.squeezed[column] = column.ActualWidth;
                 }
-                else if (column.ActualWidth > actual)
+                else
                 {
                     this.squeezed.Remove(column);
                 }
