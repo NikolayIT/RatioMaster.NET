@@ -87,7 +87,7 @@ namespace RatioMaster.App.Tests.Views
             }
 
             window.Close();
-            Assert.All(app.ViewModel.Settings.Columns, column => Assert.Equal(declared[column.Name].IsStar ? 0 : declared[column.Name].Value, column.Width));
+            Assert.All(app.ViewModel.Settings.Columns, column => Assert.Equal(column.Name == "Name" ? 0 : declared[column.Name].Value, column.Width));
         });
 
         [Fact]

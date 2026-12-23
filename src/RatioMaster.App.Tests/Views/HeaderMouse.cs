@@ -13,6 +13,17 @@ namespace RatioMaster.App.Tests.Views
         public static DataGridColumnHeader HeaderOf(Window window, DataGridColumn column) =>
             window.GetVisualDescendants().OfType<DataGridColumnHeader>().Single(header => Equals(header.Content, column.Header));
 
+        /// <summary>Gets the width that the header of a column needs, as the list gives it.</summary>
+        public static double WidthFor(Window window, DataGridColumn column)
+        {
+            var header = HeaderOf(window, column);
+            header.Measure(Size.Infinity);
+            var width = Math.Ceiling(header.DesiredSize.Width) + 2;
+            header.InvalidateMeasure();
+            Dispatcher.UIThread.RunJobs();
+            return width;
+        }
+
         /// <summary>Gets the point of the right edge of a header, where it can be dragged to resize the column.</summary>
         public static Point EdgeOf(Window window, DataGridColumn column)
         {

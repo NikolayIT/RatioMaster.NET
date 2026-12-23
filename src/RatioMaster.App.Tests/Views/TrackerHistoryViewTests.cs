@@ -4,7 +4,9 @@ namespace RatioMaster.App.Tests.Views
 
     using Avalonia.Controls;
     using Avalonia.Threading;
+    using Avalonia.VisualTree;
 
+    using RatioMaster.App.Resources;
     using RatioMaster.App.ViewModels;
     using RatioMaster.App.Views.Controls;
     using RatioMaster.Core.Tracker;
@@ -15,36 +17,57 @@ namespace RatioMaster.App.Tests.Views
         [Fact]
         public Task TheListScrollsOnlyWhenItsTextsNeedMoreRoom() => UiThread.Run(() =>
         {
-            var (window, grid) = Show();
-            var beside = window.Width - grid.Bounds.Width;
-            var needed = grid.Columns.Sum(column => column.Width.IsAuto ? column.ActualWidth : column.MinWidth);
-            Assert.True(needed + 4 < grid.Columns.Sum(column => column.Width.IsStar ? column.MinWidth : column.ActualWidth), $"{needed}");
-            foreach (var width in new[] { needed + 1, needed - 40 })
-            {
-                window.Width = width + beside;
-                Dispatcher.UIThread.RunJobs();
-                Assert.Equal(Math.Max(width, needed), grid.Columns.Sum(column => column.ActualWidth), 2.0);
-            }
+            var (window, grid) = Show(DateTimeOffset.UnixEpoch);
+            var usual = grid.Columns.Where(column => column.Header as string != Strings.ColumnResult).Sum(column => column.ActualWidth);
+            window.Width = 500;
+            Dispatcher.UIThread.RunJobs();
+            var needed = grid.Columns.Sum(column => column.ActualWidth);
+            Assert.True(needed + 4 < usual + grid.Columns[2].ActualWidth, $"{needed} of {usual}");
+            Assert.Empty(CutShort(grid));
 
+            ResizeList(window, grid, needed + 1);
+            Assert.Equal(grid.Bounds.Width, grid.Columns.Sum(column => column.ActualWidth), 0.01);
+            Assert.Empty(CutShort(grid));
             window.Close();
         });
 
         [Fact]
         public Task TheColumnsCanBeResized() => UiThread.Run(() =>
         {
-            var (window, grid) = Show();
-            foreach (var column in grid.Columns.Take(2))
+            for (var index = 0; index < 8; index++)
             {
+                var (window, grid) = Show(DateTimeOffset.UnixEpoch);
+                var column = grid.Columns[index];
                 var width = column.ActualWidth;
                 HeaderMouse.DragEdge(window, column, 40);
                 Assert.Equal(width + 40, column.ActualWidth, 1.0);
                 HeaderMouse.DragEdge(window, column, -30);
                 Assert.Equal(width + 10, column.ActualWidth, 1.0);
+                window.Close();
+            }
+        });
+
+        /// <summary>A time of another day has the date before it.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task ALongerTimeHasItsRoom(bool isEdgeClicked) => UiThread.Run(() =>
+        {
+            var (window, grid) = Show(DateTimeOffset.Now);
+            var time = grid.Columns[0];
+            var width = time.ActualWidth;
+            if (isEdgeClicked)
+            {
+                HeaderMouse.DragEdge(window, time, 0);
             }
 
-            window.Width = 1100;
+            window.Width = 500;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(grid.Bounds.Width, grid.Columns.Sum(column => column.ActualWidth), 3.0);
+            ResizeList(window, grid, grid.Columns.Sum(column => column.ActualWidth) + 5);
+            Add((TrackerHistoryViewModel)grid.DataContext!, DateTimeOffset.UnixEpoch);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(time.ActualWidth > width + 20, $"{time.ActualWidth} instead of {width}");
+            Assert.Empty(CutShort(grid));
             window.Close();
         });
 
@@ -52,7 +75,7 @@ namespace RatioMaster.App.Tests.Views
         [Fact]
         public Task WhatTheTrackerSaysIsInATooltip() => UiThread.Run(() =>
         {
-            var (window, grid) = Show();
+            var (window, grid) = Show(DateTimeOffset.UnixEpoch);
             var viewModel = (TrackerHistoryViewModel)grid.DataContext!;
             var answered = viewModel.Exchanges.Single();
             var refused = answered with { Error = "The tracker refused the torrent: it is not registered with this tracker" };
@@ -63,13 +86,23 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
-        private static (Window Window, DataGrid Grid) Show()
+        /// <summary>Gets the texts in the list that have an ellipsis.</summary>
+        private static IEnumerable<string?> CutShort(DataGrid grid) =>
+            grid.GetVisualDescendants().OfType<TextBlock>().Where(text => text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text);
+
+        private static void ResizeList(Window window, DataGrid grid, double width)
         {
-            var viewModel = new TrackerHistoryViewModel();
+            window.Width += width - grid.Bounds.Width;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(width, grid.Bounds.Width, 1.0);
+        }
+
+        private static void Add(TrackerHistoryViewModel viewModel, DateTimeOffset timestamp)
+        {
             viewModel.Enqueue(new TrackerExchange
             {
-                Timestamp = DateTimeOffset.UnixEpoch,
-                Kind = "started",
+                Timestamp = timestamp,
+                Kind = "get",
                 RequestUrl = "http://tracker.example/announce",
                 ResponseHeaders = $"HTTP/1.1 {(int)HttpStatusCode.OK} OK",
                 Interval = 1800,
@@ -79,6 +112,12 @@ namespace RatioMaster.App.Tests.Views
                 DurationMs = 48,
             });
             viewModel.Drain();
+        }
+
+        private static (Window Window, DataGrid Grid) Show(DateTimeOffset timestamp)
+        {
+            var viewModel = new TrackerHistoryViewModel();
+            Add(viewModel, timestamp);
             var view = new TrackerHistoryView { DataContext = viewModel };
             var window = new Window { Content = view, Width = 1600, Height = 300 };
             window.Show();

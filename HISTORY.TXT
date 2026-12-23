@@ -154,6 +154,8 @@
 - Global: The columns of the tracker list can be resized with the mouse, a long error for example. In a small window the list no longer scrolls sideways when its texts have enough room
 - Global: The answer of a tracker that is too long for its column in the tracker list is shown in full when the mouse is over it
 - Global: A column of the list can be dragged narrower also while the list is empty. It could only be dragged wider there, which pushed the other columns together, and not back
+- Global: The name column of the list can be made wider with the mouse, for long names. Its edge did nothing
+- Global: A column of the list that is dragged wider takes its room from the name. The last columns were pushed together for it and cut short. One that is dragged narrower gives its room to the name, and no longer to the last column
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

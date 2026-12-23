@@ -16,13 +16,16 @@ namespace RatioMaster.App.Views.Controls
     /// <summary>
     /// The widths of the columns of a list. The declared ones suit the English texts; many translations are longer, and a header
     /// cut short is hard to read even with its ellipsis and tooltip. So a column gets the room that its header needs, and what it
-    /// usually shows, and it keeps that where the window is too narrow for all of them: then the list scrolls. Narrower than that
-    /// is only a column that somebody has made so.
+    /// usually shows, and it keeps that where the window is too narrow for all of them: then the list scrolls. A column that
+    /// somebody has dragged has the width it was given.
     /// </summary>
     public sealed class ColumnWidths
     {
         /// <summary>How narrow a column can be dragged.</summary>
         private const double Least = 40;
+
+        /// <summary>More than the sum of the widths can be wrong by. The grid would take the last digits for a width it has no room for.</summary>
+        private const double RoundingError = 1e-9;
 
         private readonly DataGrid grid;
         private readonly Func<DataGridColumn, double> widthOfValues;
@@ -30,26 +33,23 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>The one column that has what the others leave.</summary>
         private readonly DataGridColumn restColumn;
 
-        /// <summary>What the view declares, before any saved width is applied.</summary>
+        /// <summary>What the view declares.</summary>
         private readonly Dictionary<DataGridColumn, (DataGridLength Width, double MinWidth)> declared;
 
         /// <summary>The widths of the columns that nobody has set one for: the declared ones, or what the texts of this language need.</summary>
         private readonly Dictionary<DataGridColumn, double> usual;
 
-        /// <summary>What the columns cannot do without in this language, once their headers are measured.</summary>
+        /// <summary>What the columns cannot do without: the declared least widths, and more where the texts of this language need it.</summary>
         private readonly Dictionary<DataGridColumn, double> needed = [];
 
-        /// <summary>The widths that somebody has set. The column with the rest has its one only while the list scrolls.</summary>
+        /// <summary>The widths that somebody has set. For the column with the rest that is the least one.</summary>
         private readonly Dictionary<DataGridColumn, double> chosen = [];
 
         /// <summary>The columns of which that is not sure, until their header is measured.</summary>
         private readonly HashSet<DataGridColumn> unsure = [];
 
-        /// <summary>What was left of the columns that somebody dragged others over.</summary>
-        private readonly Dictionary<DataGridColumn, double> squeezed = [];
-
-        /// <summary>The header that is pressed, and the widths the columns had then: the one they want, and what they got of it.</summary>
-        private (DataGridColumnHeader Header, Dictionary<DataGridColumn, (double Wanted, double Actual)> Widths)? pressed;
+        /// <summary>The header that is pressed, and the widths the columns had then.</summary>
+        private (DataGridColumnHeader Header, Dictionary<DataGridColumn, DataGridLength> Widths)? pressed;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnWidths"/> class for a list with one column that has a star for its
@@ -64,14 +64,28 @@ namespace RatioMaster.App.Views.Controls
             this.restColumn = grid.Columns.Single(column => column.Width.IsStar);
             this.declared = grid.Columns.ToDictionary(column => column, column => (column.Width, column.MinWidth));
             this.usual = grid.Columns.ToDictionary(column => column, column => column.Width.Value);
+
+            // Next to a star the grid itself shares the room when a column is dragged, and cuts the last ones short for it. The
+            // one with the star cannot be dragged at all.
+            this.restColumn.Width = new DataGridLength(this.restColumn.MinWidth);
             foreach (var column in grid.Columns)
             {
+                if (this.declared[column].Width.IsAbsolute)
+                {
+                    this.needed[column] = Math.Max(Least, column.MinWidth);
+                    column.MinWidth = Least;
+                }
+
                 column.PropertyChanged += this.OnColumnPropertyChanged;
             }
 
             // The arrow in the header takes its room from the text.
             grid.Sorting += (_, _) => this.Fit();
+
+            // The first comes in time for the layout of a window that is being resized. The other one is for a column that goes
+            // by its values, when a longer one has come.
             grid.SizeChanged += (_, _) => this.Share();
+            grid.LayoutUpdated += (_, _) => this.Share();
             grid.AddHandler(InputElement.PointerPressedEvent, this.OnPressed, RoutingStrategies.Tunnel);
             grid.PointerCaptureLost += (_, _) => this.OnLetGo();
         }
@@ -122,20 +136,16 @@ namespace RatioMaster.App.Views.Controls
         public double WidthToSave(DataGridColumn column) =>
             this.chosen.GetValueOrDefault(column, column == this.restColumn ? 0 : this.declared[column].Width.Value);
 
-        /// <summary>Gets the least room for a column. For one that goes by its values that is the one for the longest.</summary>
-        private static double LeastWidth(DataGridColumn column) =>
-            column.Width.IsAuto && column.Width.DesiredValue > column.MinWidth ? column.Width.DesiredValue : column.MinWidth;
-
         /// <summary>Lets go of a column that is resized or moved, and takes the pictures for that off the list.</summary>
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "OnLostMouseCapture")]
         private static extern void EndDrag(DataGridColumnHeader header);
 
         /// <summary>
-        /// Lets a column take the room that another one gives. The grid itself allows that only when a row has been shown, so in
-        /// an empty list a column could be dragged wider, but not back.
+        /// Gets the width that the list has for its columns. It can differ from that of the control by a part of a pixel, and one
+        /// more than it has room for makes the list scroll.
         /// </summary>
-        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IsInitialDesiredWidthDetermined")]
-        private static extern void LetTakeRoom(DataGridColumn column, bool value);
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_CellsWidth")]
+        private static extern double RoomIn(DataGrid grid);
 
         private void FitNow()
         {
@@ -144,16 +154,15 @@ namespace RatioMaster.App.Views.Controls
                 return;
             }
 
-            var isAnyTooNarrow = false;
             foreach (var header in this.grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = this.grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
-                if (column is null || !column.IsVisible || !this.HasOwnWidth(column))
+                if (column is null || !column.IsVisible || !this.declared[column].Width.IsAbsolute)
                 {
                     continue;
                 }
 
-                var forValues = Math.Max(Math.Ceiling(this.widthOfValues(column)), this.declared[column].MinWidth);
+                var forValues = Math.Max(Math.Ceiling(this.widthOfValues(column)), Math.Max(Least, this.declared[column].MinWidth));
                 header.Measure(Size.Infinity);
                 var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
                 header.InvalidateMeasure();
@@ -166,83 +175,63 @@ namespace RatioMaster.App.Views.Controls
 
                 this.needed[column] = Math.Max(forHeader, forValues);
                 this.usual[column] = Math.Max(this.usual[column], Math.Max(forHeader, forValues + 2));
-
-                // The grid squeezes its last columns first, down to this, also when others have room to spare.
-                var byHand = Math.Min(
-                    this.chosen.GetValueOrDefault(column, double.PositiveInfinity),
-                    this.squeezed.GetValueOrDefault(column, double.PositiveInfinity));
-                var least = Math.Min(this.needed[column], byHand);
-                isAnyTooNarrow |= least > column.ActualWidth;
-                column.MinWidth = least;
             }
 
-            this.Share(isAnyTooNarrow);
-        }
-
-        /// <summary>Gets a value indicating whether a column has a width in pixels: not the one with the rest, or one that goes by its values.</summary>
-        private bool HasOwnWidth(DataGridColumn column) => column.Width.IsAbsolute && column != this.restColumn;
-
-        /// <summary>
-        /// The grid makes room for a column that gets wider by squeezing the ones after it. While its columns cannot be
-        /// resized, each has its own width instead, and the one that takes what is left gives the room.
-        /// </summary>
-        private void ShareAgain()
-        {
-            var canResize = this.grid.CanUserResizeColumns;
-            this.grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, false);
-            this.grid.UpdateLayout();
-            this.grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, canResize);
+            this.Share();
         }
 
         /// <summary>
-        /// Shares the width of the list among the columns. Where there is not enough of it, the list scrolls, and they have only
-        /// what they need, so that there is less to scroll. The one that takes what is left gets a width of its own then: next to
-        /// one with a star the grid lets nobody resize a column while it scrolls.
+        /// Shares the width of the list among the columns. Where it is not enough for their usual widths they give what they can
+        /// spare, the last ones first, and where that is not enough either the list scrolls.
         /// </summary>
-        private void Share(bool isAnyTooNarrow = false)
+        private void Share()
         {
-            if (this.pressed is not null)
+            if (this.pressed is not null || this.grid.Bounds.Width <= 0)
             {
                 return;
             }
 
-            var isEnough = this.grid.Columns.Where(column => column.IsVisible).Sum(LeastWidth) <= this.grid.Bounds.Width;
-            var wasEnough = this.restColumn.Width.IsStar;
-
-            // Next to a star, the grid takes the room for a column that gets wider from the ones after it.
-            if (!isEnough && wasEnough)
+            var least = Math.Max(this.restColumn.MinWidth, this.chosen.GetValueOrDefault(this.restColumn));
+            var missing = least - this.LeftByOthers();
+            foreach (var column in this.Others().OrderByDescending(column => column.DisplayIndex))
             {
-                this.restColumn.Width = new DataGridLength(Math.Max(this.restColumn.MinWidth, this.chosen.GetValueOrDefault(this.restColumn)));
+                var width = this.FullWidth(column);
+                var spare = this.chosen.ContainsKey(column) ? 0 : width - this.needed.GetValueOrDefault(column, width);
+                var given = Math.Clamp(missing, 0, spare);
+                missing -= given;
+                SetWidth(column, width - given);
             }
 
-            foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
+            SetWidth(this.restColumn, least - Math.Min(missing, 0));
+
+            static void SetWidth(DataGridColumn column, double width)
             {
-                var width = this.OwnWidth(column, isEnough);
-                if (!column.Width.Value.Equals(width))
+                if (column.Width.IsAbsolute && !column.Width.Value.Equals(width))
                 {
                     column.Width = new DataGridLength(width);
-                    isAnyTooNarrow = true;
                 }
-            }
-
-            if (isEnough && !wasEnough)
-            {
-                this.restColumn.Width = this.declared[this.restColumn].Width;
-            }
-            else if (isEnough && isAnyTooNarrow)
-            {
-                this.ShareAgain();
             }
         }
 
-        private double OwnWidth(DataGridColumn column, bool isEnough)
+        private IEnumerable<DataGridColumn> Others() => this.grid.Columns.Where(column => column.IsVisible && column != this.restColumn);
+
+        /// <summary>Gets what is left of the width of the list when the other columns have all they want, which can be less than nothing.</summary>
+        private double LeftByOthers() => RoomIn(this.grid) - RoundingError - this.Others().Sum(this.FullWidth);
+
+        /// <summary>Gets the width of a column in a list that has room enough. For one that goes by its values that is the one for the longest.</summary>
+        private double FullWidth(DataGridColumn column)
         {
             if (this.chosen.TryGetValue(column, out var width))
             {
                 return width;
             }
 
-            return isEnough ? this.usual[column] : this.needed.GetValueOrDefault(column, this.usual[column]);
+            if (!column.Width.IsAuto)
+            {
+                return this.usual[column];
+            }
+
+            return column.Width.DesiredValue > column.MinWidth ? column.Width.DesiredValue : column.MinWidth;
         }
 
         private void OnColumnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -253,10 +242,6 @@ namespace RatioMaster.App.Views.Controls
             }
         }
 
-        /// <summary>
-        /// The list does not squeeze a column to less than its texts need, but somebody who drags the edge of a header can. One that
-        /// gets wider that way takes its room from those after it.
-        /// </summary>
         private void OnPressed(object? sender, PointerPressedEventArgs e)
         {
             if ((e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true) is not { } header)
@@ -264,12 +249,11 @@ namespace RatioMaster.App.Views.Controls
                 return;
             }
 
-            this.pressed = (header, this.grid.Columns.ToDictionary(column => column, column => (column.Width.Value, column.ActualWidth)));
-            foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
-            {
-                column.MinWidth = Math.Min(column.MinWidth, Least);
-                LetTakeRoom(column, true);
-            }
+            // Another button can be pressed in the middle of a drag.
+            this.pressed = (header, this.pressed?.Widths ?? this.grid.Columns.ToDictionary(column => column, column => column.Width));
+
+            // What the others leave it has anyway, so it cannot be dragged narrower than that.
+            this.restColumn.MinWidth = Math.Clamp(this.LeftByOthers(), this.restColumn.MinWidth, this.restColumn.ActualWidth);
         }
 
         private void OnLetGo()
@@ -282,31 +266,18 @@ namespace RatioMaster.App.Views.Controls
             // A dialog can open in the middle of it, and the grid does this only when the button is let go over a header.
             this.pressed = null;
             EndDrag(drag.Header);
-            foreach (var (column, (wanted, actual)) in drag.Widths)
+            this.restColumn.MinWidth = this.declared[this.restColumn].MinWidth;
+            foreach (var (column, width) in drag.Widths)
             {
-                // The one that is dragged, and not those that make room for it. After a click on an edge the grid wants what it
-                // shows, also where that is less than the column is to have, and one that went by its values has a width of its own.
-                var isSameAsBefore = column.ActualWidth.Equals(actual);
-                var isDragged = !isSameAsBefore || !this.declared[column].Width.IsAbsolute;
-                if (isDragged && column.Width.IsAbsolute && !column.Width.Value.Equals(wanted))
+                if (column.ActualWidth.Equals(width.DisplayValue))
+                {
+                    // After a click on its edge one that goes by its values would have a width of its own.
+                    column.Width = width;
+                }
+                else if (column.Width.IsAbsolute)
                 {
                     this.chosen[column] = column.Width.Value;
                     this.unsure.Remove(column);
-                }
-
-                if (isSameAsBefore)
-                {
-                    continue;
-                }
-
-                // Also one that has got a part of its room back.
-                if (column.ActualWidth < column.Width.Value)
-                {
-                    this.squeezed[column] = column.ActualWidth;
-                }
-                else
-                {
-                    this.squeezed.Remove(column);
                 }
             }
 
