@@ -18,6 +18,12 @@ namespace RatioMaster.Core.Settings
 
         public double Width { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether somebody has set the width. Up to 1.3.1 it was not saved, and the width could be
+        /// one the program had made for the header.
+        /// </summary>
+        public bool? IsWidthChosen { get; set; }
+
         public int DisplayIndex { get; set; }
     }
 }

@@ -47,7 +47,7 @@ namespace RatioMaster.Core.Tests.Settings
                 MinimizeToTray = false,
                 SkippedVersion = "1100",
                 DetailsPaneHeight = 321,
-                Columns = [new ColumnLayout { Name = "Name", Width = 200, DisplayIndex = 1, IsVisible = true }],
+                Columns = [new ColumnLayout { Name = "Name", Width = 200, IsWidthChosen = true, DisplayIndex = 1, IsVisible = true }],
                 DefaultTorrentSettings = new TorrentSettings
                 {
                     ClientName = "Deluge 2.1.1",

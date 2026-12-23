@@ -33,14 +33,17 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>What the view declares, before any saved width is applied.</summary>
         private readonly Dictionary<DataGridColumn, (DataGridLength Width, double MinWidth)> declared;
 
-        /// <summary>The widths of the columns that were only widened for the texts of this language.</summary>
-        private readonly Dictionary<DataGridColumn, double> fitted = [];
+        /// <summary>The columns whose width somebody has set.</summary>
+        private readonly HashSet<DataGridColumn> chosen = [];
+
+        /// <summary>Those of them of which that is not sure, until their header is measured.</summary>
+        private readonly HashSet<DataGridColumn> unsure = [];
 
         /// <summary>What was left of the columns that somebody dragged others over.</summary>
         private readonly Dictionary<DataGridColumn, double> squeezed = [];
 
-        /// <summary>The header that is pressed, and the widths the columns had then.</summary>
-        private (DataGridColumnHeader Header, Dictionary<DataGridColumn, double> Widths)? pressed;
+        /// <summary>The header that is pressed, and the widths the columns had then: the one they want, and what they got of it.</summary>
+        private (DataGridColumnHeader Header, Dictionary<DataGridColumn, (double Wanted, double Actual)> Widths)? pressed;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnWidths"/> class for a list with one column that has a star for its
@@ -72,14 +75,31 @@ namespace RatioMaster.App.Views.Controls
         /// </summary>
         public void Fit() => Dispatcher.UIThread.Post(this.FitNow, DispatcherPriority.Loaded);
 
-        /// <summary>Gives a column the width that was remembered for it.</summary>
-        public void Restore(DataGridColumn column, double width)
+        /// <summary>
+        /// Gives a column the width that was remembered for it, if somebody has chosen it. When <paramref name="isChosen"/> is null
+        /// that is not known.
+        /// </summary>
+        public void Restore(DataGridColumn column, double width, bool? isChosen = true)
         {
-            if (width >= Least && column != this.restColumn)
+            var mayBeChosen = isChosen ?? !width.Equals(this.declared[column].Width.Value);
+            if (!mayBeChosen || width < Least || column == this.restColumn)
             {
-                column.Width = new DataGridLength(width);
+                return;
+            }
+
+            column.Width = new DataGridLength(width);
+            this.chosen.Add(column);
+            if (isChosen is null)
+            {
+                this.unsure.Add(column);
             }
         }
+
+        /// <summary>
+        /// Gets a value indicating whether somebody has set the width of a column, or null when that is not known: a header that has
+        /// not been shown yet has not been measured either.
+        /// </summary>
+        public bool? IsChosen(DataGridColumn column) => this.unsure.Contains(column) ? null : this.chosen.Contains(column);
 
         /// <summary>
         /// Gets the width to remember. For a column that was only widened for its texts that is the declared one: the next start
@@ -92,12 +112,7 @@ namespace RatioMaster.App.Views.Controls
                 return 0;
             }
 
-            if (this.fitted.TryGetValue(column, out var width) && column.Width.Value.Equals(width))
-            {
-                return this.declared[column].Width.Value;
-            }
-
-            return column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth;
+            return this.chosen.Contains(column) ? column.Width.Value : this.declared[column].Width.Value;
         }
 
         /// <summary>Lets go of a column that is resized or moved, and takes the pictures for that off the list.</summary>
@@ -115,7 +130,7 @@ namespace RatioMaster.App.Views.Controls
             foreach (var header in this.grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = this.grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
-                if (column is null || !column.Width.IsAbsolute || column == this.restColumn)
+                if (column is null || !column.IsVisible || !column.Width.IsAbsolute || column == this.restColumn)
                 {
                     continue;
                 }
@@ -126,16 +141,16 @@ namespace RatioMaster.App.Views.Controls
                 header.InvalidateMeasure();
 
                 // 1.3.1 saved the widths it had made for the headers like those the user had set.
-                if (this.HasDefaultWidth(column) || column.Width.Value.Equals(forHeader))
+                if (this.unsure.Remove(column) && column.Width.Value.Equals(forHeader))
                 {
-                    var needed = Math.Max(forHeader, forValues + 2);
-                    if (needed > column.Width.Value)
-                    {
-                        column.Width = new DataGridLength(needed);
-                        isAnyWidthNew = true;
-                    }
+                    this.chosen.Remove(column);
+                }
 
-                    this.fitted[column] = column.Width.Value;
+                var needed = Math.Max(forHeader, forValues + 2);
+                if (needed > column.Width.Value && !this.chosen.Contains(column))
+                {
+                    column.Width = new DataGridLength(needed);
+                    isAnyWidthNew = true;
                 }
 
                 // The grid squeezes its last columns first, down to this, also when others have room to spare.
@@ -152,14 +167,6 @@ namespace RatioMaster.App.Views.Controls
 
             this.ShareTheRest();
         }
-
-        /// <summary>
-        /// Gets a value indicating whether nobody has set the width of a column. Goes by the one it wants, and not by the one it
-        /// has where the window is too narrow for all of them.
-        /// </summary>
-        private bool HasDefaultWidth(DataGridColumn column) =>
-            column.Width.Value.Equals(this.declared[column].Width.Value)
-                || (this.fitted.TryGetValue(column, out var width) && column.Width.Value.Equals(width));
 
         /// <summary>
         /// The grid makes room for a column that gets wider by squeezing the ones after it. While its columns cannot be
@@ -210,7 +217,7 @@ namespace RatioMaster.App.Views.Controls
                 return;
             }
 
-            this.pressed = (header, this.grid.Columns.ToDictionary(column => column, column => column.ActualWidth));
+            this.pressed = (header, this.grid.Columns.ToDictionary(column => column, column => (column.Width.Value, column.ActualWidth)));
             foreach (var column in this.grid.Columns.Where(column => column.Width.IsAbsolute && column != this.restColumn))
             {
                 column.MinWidth = Math.Min(column.MinWidth, Least);
@@ -227,13 +234,20 @@ namespace RatioMaster.App.Views.Controls
             // A dialog can open in the middle of it, and the grid does this only when the button is let go over a header.
             this.pressed = null;
             EndDrag(drag.Header);
-            foreach (var (column, width) in drag.Widths)
+            foreach (var (column, (wanted, actual)) in drag.Widths)
             {
-                if (column.ActualWidth < width)
+                // The one that is dragged, and not those that make room for it.
+                if (column != this.restColumn && !column.Width.Value.Equals(wanted))
+                {
+                    this.chosen.Add(column);
+                    this.unsure.Remove(column);
+                }
+
+                if (column.ActualWidth < actual)
                 {
                     this.squeezed[column] = column.ActualWidth;
                 }
-                else if (column.ActualWidth > width)
+                else if (column.ActualWidth > actual)
                 {
                     this.squeezed.Remove(column);
                 }

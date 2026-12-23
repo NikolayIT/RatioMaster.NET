@@ -60,7 +60,7 @@ namespace RatioMaster.App.Tests.Views
         {
             var (window, grid, widths) = Show("A header that is too long", "Another long header", "In");
             var column = grid.Columns[1];
-            DragEdge(window, column, 45 - column.ActualWidth);
+            HeaderMouse.DragEdge(window, column, 45 - column.ActualWidth);
             Assert.Equal(45, column.ActualWidth, 1.0);
             foreach (var width in new[] { 250, 1200 })
             {
@@ -73,6 +73,29 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>The width a header needs was taken for one that the program had made for it, and the column got wider again.</summary>
+        [Fact]
+        public Task AColumnCanBeDraggedToTheWidthOfItsHeader() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show(widthOfValues: 400, "A header that is too long", "Another long header");
+            var column = grid.Columns[1];
+            Assert.False(widths.IsChosen(column));
+            Assert.Equal(60, widths.WidthToSave(column));
+
+            var header = HeaderMouse.HeaderOf(window, column);
+            header.Measure(Size.Infinity);
+            var width = Math.Ceiling(header.DesiredSize.Width) + 2;
+            header.InvalidateMeasure();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(width < column.ActualWidth, $"{width} of {column.ActualWidth}");
+
+            HeaderMouse.DragEdge(window, column, width - column.ActualWidth);
+            Assert.Equal(width, column.ActualWidth);
+            Assert.True(widths.IsChosen(column));
+            Assert.Equal(width, widths.WidthToSave(column));
+            window.Close();
+        });
+
         [Fact]
         public Task AColumnThatIsDraggedWiderTakesItsRoomFromThoseAfterIt() => UiThread.Run(() =>
         {
@@ -81,7 +104,7 @@ namespace RatioMaster.App.Tests.Views
             Dispatcher.UIThread.RunJobs();
             var before = grid.Columns.Select(column => column.ActualWidth).ToList();
 
-            DragEdge(window, grid.Columns[1], 50);
+            HeaderMouse.DragEdge(window, grid.Columns[1], 50);
 
             double[] expected = [before[0], before[1] + 50, before[2], before[3] - 50];
             Assert.All(grid.Columns, column => Assert.Equal(expected[column.DisplayIndex], column.ActualWidth, 1.0));
@@ -100,7 +123,7 @@ namespace RatioMaster.App.Tests.Views
             var before = grid.Columns.Select(column => column.ActualWidth).ToList();
             Assert.Equal(needed, before.Sum(), 1.0);
 
-            DragEdge(window, grid.Columns[1], 50);
+            HeaderMouse.DragEdge(window, grid.Columns[1], 50);
 
             double[] expected = [before[0], before[1] + 50, before[2], before[3]];
             Assert.All(grid.Columns, column => Assert.Equal(expected[column.DisplayIndex], column.ActualWidth, 1.0));
@@ -123,7 +146,7 @@ namespace RatioMaster.App.Tests.Views
             var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
             var column = grid.Columns[1];
             var least = grid.Columns.Skip(2).Select(other => other.MinWidth).ToList();
-            var edge = EdgeOf(window, column);
+            var edge = HeaderMouse.EdgeOf(window, column);
             BreakOffDrag(window, edge, edge + new Point(-30, 0));
             var width = column.ActualWidth;
             Assert.Equal(least, grid.Columns.Skip(2).Select(other => other.MinWidth));
@@ -132,7 +155,7 @@ namespace RatioMaster.App.Tests.Views
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(width, column.ActualWidth);
 
-            DragEdge(window, column, 25);
+            HeaderMouse.DragEdge(window, column, 25);
             Assert.Equal(width + 25, column.ActualWidth, 1.0);
             window.Close();
         });
@@ -144,7 +167,7 @@ namespace RatioMaster.App.Tests.Views
             var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
             grid.CanUserReorderColumns = true;
             var headers = window.GetVisualDescendants().OfType<DataGridColumnHeader>().Count();
-            var start = EdgeOf(window, grid.Columns[1]) + new Point(-60, 0);
+            var start = HeaderMouse.EdgeOf(window, grid.Columns[1]) + new Point(-60, 0);
             BreakOffDrag(window, start, start + new Point(80, 0));
             Assert.Equal(headers, window.GetVisualDescendants().OfType<DataGridColumnHeader>().Count());
             Assert.Equal([0, 1, 2, 3], grid.Columns.Select(column => column.DisplayIndex));
@@ -161,13 +184,15 @@ namespace RatioMaster.App.Tests.Views
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(grid.Columns[1].ActualWidth > before, $"{grid.Columns[1].ActualWidth}");
-            Assert.DoesNotContain(HeaderOf(window, grid.Columns[1]).GetVisualDescendants().OfType<TextBlock>(), text => text.TextLayout.TextLines[0].HasCollapsed);
+            Assert.DoesNotContain(HeaderMouse.HeaderOf(window, grid.Columns[1]).GetVisualDescendants().OfType<TextBlock>(), text => text.TextLayout.TextLines[0].HasCollapsed);
             Assert.Equal(60, widths.WidthToSave(grid.Columns[1]));
             window.Close();
         });
 
         /// <summary>Shows a list with a column that has the rest and one for each of the headers, all with a width of 60.</summary>
-        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(params string[] headers)
+        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(params string[] headers) => Show(0, headers);
+
+        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(double widthOfValues, params string[] headers)
         {
             var grid = new DataGrid { CanUserResizeColumns = true, ItemsSource = new[] { "one", "three" } };
             grid.Columns.Add(new DataGridTextColumn { Header = "Name", Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = NameMinWidth });
@@ -182,21 +207,12 @@ namespace RatioMaster.App.Tests.Views
                 });
             }
 
-            var widths = new ColumnWidths(grid);
+            var widths = new ColumnWidths(grid, _ => widthOfValues);
             var window = new Window { Content = grid, Width = 1200, Height = 200 };
             window.Show();
             widths.Fit();
             Dispatcher.UIThread.RunJobs();
             return (window, grid, widths);
-        }
-
-        private static DataGridColumnHeader HeaderOf(Window window, DataGridColumn column) =>
-            window.GetVisualDescendants().OfType<DataGridColumnHeader>().Single(header => Equals(header.Content, column.Header));
-
-        private static Point EdgeOf(Window window, DataGridColumn column)
-        {
-            var header = HeaderOf(window, column);
-            return header.TranslatePoint(new Point(header.Bounds.Width - 2, header.Bounds.Height / 2), window)!.Value;
         }
 
         /// <summary>Drags a header until something else takes the mouse, and lets go of the button outside the headers.</summary>
@@ -210,17 +226,6 @@ namespace RatioMaster.App.Tests.Views
             window.MouseMove(to);
             pointer!.Capture(null);
             window.MouseUp(new Point(20, 180), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        private static void DragEdge(Window window, DataGridColumn column, double by)
-        {
-            var edge = EdgeOf(window, column);
-            window.MouseMove(edge);
-            window.MouseDown(edge, MouseButton.Left);
-            window.MouseMove(edge + new Point(by / 2, 0));
-            window.MouseMove(edge + new Point(by, 0));
-            window.MouseUp(edge + new Point(by, 0), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
         }
     }

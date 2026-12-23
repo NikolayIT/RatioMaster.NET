@@ -99,12 +99,14 @@ namespace RatioMaster.App.Tests.Views
             var columns = window.TorrentGrid.Columns.ToDictionary(column => (string)column.Tag!);
             Assert.True(columns["Downloaded"].Width.Value > declared["Downloaded"]);
             Assert.True(columns["Update in"].Width.Value > declared["Update in"]);
-            columns["Update in"].Width = new DataGridLength(222);
+            var width = columns["Leechers"].ActualWidth + 20;
+            HeaderMouse.DragEdge(window, columns["Leechers"], 20);
             window.Close();
 
-            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => column.Width);
-            Assert.Equal(declared["Downloaded"], saved["Downloaded"]);
-            Assert.Equal(222, saved["Update in"]);
+            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => (column.Width, column.IsWidthChosen));
+            Assert.Equal((declared["Downloaded"], false), saved["Downloaded"]);
+            Assert.Equal((declared["Update in"], false), saved["Update in"]);
+            Assert.Equal((width, true), saved["Leechers"]);
         });
 
         /// <summary>1.3.1 saved the widths it had made for the headers, and they are too narrow for the headers of another language.</summary>
@@ -121,7 +123,8 @@ namespace RatioMaster.App.Tests.Views
             {
                 Columns = [.. app.ViewModel.Settings.Columns.Select(column => column with
                 {
-                    Width = column.Name switch { "Update in" => fitted, "Leechers" => fitted + 1, _ => column.Width },
+                    Width = column.Name switch { "Update in" => fitted, "Leechers" or "Total time" => fitted + 1, _ => column.Width },
+                    IsWidthChosen = null,
                 })],
             });
 
@@ -129,9 +132,13 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(fitted, window.TorrentGrid.Columns.Single(column => column.Tag is "Update in").Width.Value);
             window.Close();
 
-            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => column.Width);
-            Assert.Equal(declared["Update in"], saved["Update in"]);
-            Assert.Equal(fitted + 1, saved["Leechers"]);
+            var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => (column.Width, column.IsWidthChosen));
+            Assert.Equal((declared["Update in"], false), saved["Update in"]);
+            Assert.Equal((declared["Seeds"], false), saved["Seeds"]);
+            Assert.Equal((fitted + 1, true), saved["Leechers"]);
+
+            // Hidden, so there is no header to compare it with.
+            Assert.Equal((fitted + 1, null), saved["Total time"]);
         });
 
         /// <summary>1.3.1 let somebody make a column narrower than its texts.</summary>
@@ -144,7 +151,7 @@ namespace RatioMaster.App.Tests.Views
             Show(app.ViewModel).Close();
             app.ViewModel.ApplySettings(app.ViewModel.Settings with
             {
-                Columns = [.. app.ViewModel.Settings.Columns.Select(column => column.Name == "Client" ? column with { Width = 60 } : column)],
+                Columns = [.. app.ViewModel.Settings.Columns.Select(column => column.Name == "Client" ? column with { Width = 60, IsWidthChosen = null } : column)],
             });
 
             var window = Show(app.ViewModel, width);

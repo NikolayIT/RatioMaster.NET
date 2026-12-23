@@ -597,7 +597,7 @@ namespace RatioMaster.App.Views
                 }
 
                 column.IsVisible = layout.IsVisible || column == this.NameColumn;
-                this.columnWidths.Restore(column, layout.Width);
+                this.columnWidths.Restore(column, layout.Width, layout.IsWidthChosen);
             }
 
             // Reorder only when the saved layout covers exactly the current columns.
@@ -621,6 +621,7 @@ namespace RatioMaster.App.Views
                 Name = ColumnName(column),
                 IsVisible = column.IsVisible,
                 Width = this.columnWidths.WidthToSave(column),
+                IsWidthChosen = this.columnWidths.IsChosen(column),
                 DisplayIndex = column.DisplayIndex,
             }).ToList();
 
