@@ -96,6 +96,24 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>1.3.1 saved the widths it had made for the headers like chosen ones, but it never made a column narrower.</summary>
+        [Fact]
+        public Task ANarrowWidthOfAnEarlierVersionWasChosenAlsoWhenItFitsTheHeader() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Out");
+            var (wide, narrow) = (grid.Columns[1], grid.Columns[2]);
+            var (forWide, forNarrow) = (wide.MinWidth, narrow.MinWidth);
+            Assert.True(forWide > 60 && forNarrow is > 40 and < 60, $"{forWide}, {forNarrow}");
+            widths.Restore(wide, forWide, isChosen: null);
+            widths.Restore(narrow, forNarrow, isChosen: null);
+            widths.Fit();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([false, true], [widths.IsChosen(wide), widths.IsChosen(narrow)]);
+            Assert.Equal([60, forNarrow], [widths.WidthToSave(wide), widths.WidthToSave(narrow)]);
+            Assert.Equal([forWide, forNarrow], [wide.ActualWidth, narrow.ActualWidth]);
+            window.Close();
+        });
+
         [Fact]
         public Task AColumnThatIsDraggedWiderTakesItsRoomFromThoseAfterIt() => UiThread.Run(() =>
         {

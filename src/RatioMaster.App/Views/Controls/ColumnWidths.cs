@@ -96,7 +96,9 @@ namespace RatioMaster.App.Views.Controls
 
             column.Width = new DataGridLength(width);
             this.chosen.Add(column);
-            if (isChosen is null)
+
+            // 1.3.1 made columns wider for their headers, and never narrower.
+            if (isChosen is null && width > this.declared[column].Width.Value)
             {
                 this.unsure.Add(column);
             }
@@ -151,7 +153,7 @@ namespace RatioMaster.App.Views.Controls
                 var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
                 header.InvalidateMeasure();
 
-                // 1.3.1 saved the widths it had made for the headers like those the user had set.
+                // The widths it had made were saved like those the user had set.
                 if (this.unsure.Remove(column) && column.Width.Value.Equals(forHeader))
                 {
                     this.chosen.Remove(column);
