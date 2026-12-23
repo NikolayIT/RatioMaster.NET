@@ -136,11 +136,7 @@ def killed(stage):
 
 def many(stage):
     """All 300 torrents of a folder are announced, and all of them say goodbye in the few seconds the program has for it."""
-    folder = stage.folder / "many"
-    folder.mkdir()
-    for number in range(300):
-        stage.torrent(f"number {number:03}.iso", folder)
-    program = stage.start(folder)
+    program = stage.start(stage.folder_of_torrents(300))
     stage.wait_for_events(program, started=300)
     program.wait_until_shown()
     time.sleep(A_MOMENT)

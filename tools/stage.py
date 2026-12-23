@@ -29,12 +29,13 @@ SETTINGS = {
     "checkForUpdatesOnStartup": False,
     "addTorrentsWithoutDialog": True,
     "startTorrentsImmediately": True,
-    "minimizeToTray": False,
-    "closeToTray": False,
     "window": {"x": 40, "y": 60, "width": 940, "height": 600},
     # With a port for the peers, the firewalls of Windows and macOS ask whether it may be open.
     "defaultTorrentSettings": {"useTcpListener": False},
 }
+if sys.platform != "darwin":
+    # Closing the window ends the program. On a Mac nothing here closes it but the steps for the menu bar.
+    SETTINGS |= {"minimizeToTray": False, "closeToTray": False}
 
 PROXIES = ("http_proxy", "https_proxy", "all_proxy", "no_proxy")
 
@@ -125,16 +126,25 @@ class Stage:
         """Makes a torrent of the tracker, and gets the path of its file."""
         return write_torrent(folder or self.folder, name, self.tracker.url)
 
-    def environment(self, **changes):
+    def folder_of_torrents(self, count):
+        """Makes a folder with so many torrents, and gets its path."""
+        folder = self.folder / "many"
+        folder.mkdir()
+        for number in range(1, count + 1):
+            self.torrent(f"number {number:04}.iso", folder)
+        return folder
+
+    def variables(self):
         """What the program wants from the internet goes to the tracker, which refuses it and remembers that it was asked."""
         proxy = {"http_proxy": self.tracker.address, "https_proxy": self.tracker.address}
-        usual = {name: value for name, value in os.environ.items() if name.lower() not in PROXIES}
-        return {**usual, **proxy, "RATIOMASTER_CONFIG_DIR": str(self.config), **changes}
+        return {**proxy, "RATIOMASTER_CONFIG_DIR": str(self.config)}
 
     def start(self, *arguments, wrapper=(), **environment):
         """Starts the program, through another one if there is a wrapper, and does not wait for anything."""
         command = [*wrapper, self.executable, *arguments]
-        program = Program(command, self.environment(**environment), self.folder, self.folder / f"output {len(self.programs)}.txt")
+        usual = {name: value for name, value in os.environ.items() if name.lower() not in PROXIES}
+        output = self.folder / f"output {len(self.programs)}.txt"
+        program = Program(command, {**usual, **self.variables(), **environment}, self.folder, output)
         self.programs.append(program)
         return program
 
@@ -183,13 +193,15 @@ class Program:
     def windows(self):
         return screen.windows_of(self.pid)
 
-    def wait_for(self, condition, what, seconds=60):
-        """Waits for something the program does. The text says what, for the problem when it does not."""
+    def wait_for(self, condition, what, seconds=120):
+        """Waits for something the program does. The text says what, for the problem when it does not. The first start of a new
+        program can take a minute: the system looks for viruses in it.
+        """
         end = time.monotonic() + seconds
         while not condition():
             what_now = what() if callable(what) else what
             if not self.is_running():
-                raise Problem(f"The program ended with code {self.process.returncode} before {what_now}. {self.read_output()}")
+                raise Problem(f"The program ended {self.how_it_ended()} before {what_now}. {self.read_output()}")
             if time.monotonic() > end:
                 raise Problem(f"It took more than {seconds} seconds until {what_now}.")
             time.sleep(0.05)
@@ -232,6 +244,9 @@ class Program:
         if self.is_running():
             self.process.kill()
             self.process.wait()
+
+    def how_it_ended(self):
+        return f"with code {self.process.returncode}"
 
     def read_output(self):
         text = self.output.read_text(encoding="utf-8", errors="replace").strip()

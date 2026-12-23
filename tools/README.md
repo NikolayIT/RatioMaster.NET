@@ -6,6 +6,8 @@ The tests in `src` open no window and end no program. These tools do. They need 
 | Tool | What it is for |
 |---|---|
 | `round.py` | Does with the program what people do with it, and checks how it takes that. |
+| `measure.py` | Measures the processor time, the memory and the open files of the program while it has many torrents. |
+| `compare_packages.py` | Names what is different between the packages of two versions. |
 | `tracker.py` | A tracker on this computer that does what it is told: answer slowly, with an error, or not at all. |
 | `torrents.py` | Makes .torrent files with nothing real behind them. |
 | `ui.ps1` | Uses the windows of a running program on Windows from the command line, without the mouse. |
