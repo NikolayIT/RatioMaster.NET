@@ -92,6 +92,27 @@ namespace RatioMaster.App.Views.Controls
         }
 
         /// <summary>
+        /// Gets the width that a column needs for the longest of these values. The size of the text and the space before it are
+        /// the ones in the styles of the list.
+        /// </summary>
+        public static double WidthOf(DataGrid grid, double fontSize, double spaceBefore, params IEnumerable<string> values)
+        {
+            ArgumentNullException.ThrowIfNull(grid);
+
+            // The last two are for what is lost where a pixel of the screen is not one of the window, as each part begins on a
+            // whole one.
+            var text = new TextBlock { FontFamily = grid.FontFamily, FontSize = fontSize, Padding = new Thickness(spaceBefore, 0, 8 + 2, 0) };
+            return values.Select(WidthOf).DefaultIfEmpty().Max();
+
+            double WidthOf(string value)
+            {
+                text.Text = value;
+                text.Measure(Size.Infinity);
+                return text.DesiredSize.Width;
+            }
+        }
+
+        /// <summary>
         /// Gives every column the room it needs. The header of a column that was hidden, or one that has got an arrow, can be
         /// measured after the next layout only.
         /// </summary>

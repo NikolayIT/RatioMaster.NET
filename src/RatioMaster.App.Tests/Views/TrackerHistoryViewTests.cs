@@ -31,6 +31,20 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>A tracker is waited for for a minute. Ten seconds were too much for the column in a language with a long unit.</summary>
+        [Theory]
+        [InlineData(1600)]
+        [InlineData(500)]
+        public Task ALongResponseTimeIsNotCutShort(double width) => UiThread.Run(() =>
+        {
+            var (window, grid) = Show(DateTimeOffset.UnixEpoch, exchange => exchange with { DurationMs = 60_000 });
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(grid.GetVisualDescendants().OfType<TextBlock>(), text => text.Text is "60000 ms");
+            Assert.Empty(CutShort(grid));
+            window.Close();
+        });
+
         [Fact]
         public Task TheColumnsCanBeResized() => UiThread.Run(() =>
         {
@@ -97,9 +111,9 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(width, grid.Bounds.Width, 1.0);
         }
 
-        private static void Add(TrackerHistoryViewModel viewModel, DateTimeOffset timestamp)
+        private static void Add(TrackerHistoryViewModel viewModel, DateTimeOffset timestamp, Func<TrackerExchange, TrackerExchange>? change = null)
         {
-            viewModel.Enqueue(new TrackerExchange
+            var exchange = new TrackerExchange
             {
                 Timestamp = timestamp,
                 Kind = "get",
@@ -110,14 +124,15 @@ namespace RatioMaster.App.Tests.Views
                 Incomplete = 7,
                 PeerCount = 12,
                 DurationMs = 48,
-            });
+            };
+            viewModel.Enqueue(change?.Invoke(exchange) ?? exchange);
             viewModel.Drain();
         }
 
-        private static (Window Window, DataGrid Grid) Show(DateTimeOffset timestamp)
+        private static (Window Window, DataGrid Grid) Show(DateTimeOffset timestamp, Func<TrackerExchange, TrackerExchange>? change = null)
         {
             var viewModel = new TrackerHistoryViewModel();
-            Add(viewModel, timestamp);
+            Add(viewModel, timestamp, change);
             var view = new TrackerHistoryView { DataContext = viewModel };
             var window = new Window { Content = view, Width = 1600, Height = 300 };
             window.Show();

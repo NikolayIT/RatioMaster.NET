@@ -558,21 +558,9 @@ namespace RatioMaster.App.Views
                 "Ratio" => [Formatting.Ratio(1000)],
                 _ => [],
             };
-            if (values.Length == 0)
-            {
-                return 0;
-            }
 
-            // As in the styles of the list: the size of the text, and the space beside it. A state has an icon before it. The
-            // rest is for what is lost where a pixel of the screen is not one of the window, as each part begins on a whole one.
-            var padding = new Thickness(ColumnName(column) == "Status" ? 25 : 8, 0, 8 + 2, 0);
-            var text = new TextBlock { FontFamily = this.TorrentGrid.FontFamily, FontSize = 13, Padding = padding };
-            return values.Max(value =>
-            {
-                text.Text = value;
-                text.Measure(Size.Infinity);
-                return text.DesiredSize.Width;
-            });
+            // A state has an icon before it.
+            return ColumnWidths.WidthOf(this.TorrentGrid, fontSize: 13, spaceBefore: ColumnName(column) == "Status" ? 25 : 8, values);
         }
 
         private void ApplyColumnLayout(IReadOnlyList<ColumnLayout> layouts)

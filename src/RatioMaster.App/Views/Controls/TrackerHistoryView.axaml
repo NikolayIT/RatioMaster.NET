@@ -38,7 +38,7 @@
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnPeers}" Width="65" MinWidth="50" Binding="{Binding PeerCount, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnLatency}" Width="80" MinWidth="74" Binding="{Binding DurationMs, Mode=OneWay, StringFormat={x:Static res:Strings.MillisecondsFormat}}"
+          <DataGridTextColumn Tag="Latency" Header="{x:Static res:Strings.ColumnLatency}" Width="80" MinWidth="74" Binding="{Binding DurationMs, Mode=OneWay, StringFormat={x:Static res:Strings.MillisecondsFormat}}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />
         </DataGrid.Columns>

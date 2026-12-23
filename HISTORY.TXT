@@ -1,3 +1,5 @@
+---=== 1.4.1 (not released yet) ===---
+- RM: The Tracker tab shows response times of ten seconds or more in full in Japanese. The column was a few pixels too narrow for them
 ---=== 1.4.0 (23-12-2026) ===---
 - Global: The program starts with DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 set, which .NET programs need on a Linux without the ICU library (issue #62). Since 1.2.0 it closed there before its window appeared, because in that mode .NET refuses to create the cultures the translations are stored under unless the program allows it
 - RM: Starting many torrents at once is also fast while the client they emulate runs (issue #60). Each torrent read the whole memory of that client for itself; the values found are now used again for 5 seconds, so torrents started together read it once. The Regenerate button still reads it every time. Thanks to elgegeto
