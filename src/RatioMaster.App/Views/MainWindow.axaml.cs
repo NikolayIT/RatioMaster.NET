@@ -597,7 +597,10 @@ namespace RatioMaster.App.Views
                 }
 
                 column.IsVisible = layout.IsVisible || column == this.NameColumn;
-                this.columnWidths.Restore(column, layout.Width, layout.IsWidthChosen);
+
+                // 1.0 and 1.1 had this width for the states. They saved it for everybody, and the later versions kept it.
+                var isOldDefault = layout is { Name: "Status", Width: 115, IsWidthChosen: null };
+                this.columnWidths.Restore(column, layout.Width, isOldDefault ? false : layout.IsWidthChosen);
             }
 
             // Reorder only when the saved layout covers exactly the current columns.

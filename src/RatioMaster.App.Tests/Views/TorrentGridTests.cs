@@ -141,6 +141,28 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal((fitted + 1, null), saved["Total time"]);
         });
 
+        /// <summary>They had less room for the states than the versions since, too little for ten of the languages.</summary>
+        [Theory]
+        [InlineData(115, null, false)]
+        [InlineData(115, true, true)]
+        [InlineData(116, null, true)]
+        public Task TheWidthTheFirstVersionsHadForTheStatesIsNotOneTheUserChose(double width, bool? isChosen, bool isKept) => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            Show(app.ViewModel).Close();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with
+            {
+                Columns = [.. app.ViewModel.Settings.Columns.Select(column => column.Name == "Status" ? column with { Width = width, IsWidthChosen = isChosen } : column)],
+            });
+
+            var window = Show(app.ViewModel, width: 2400);
+            var shown = window.TorrentGrid.Columns.Single(column => column.Tag is "Status").ActualWidth;
+            Assert.True(isKept ? shown.Equals(width) : shown >= 135, $"{shown}");
+            window.Close();
+            var saved = app.ViewModel.Settings.Columns.Single(column => column.Name == "Status");
+            Assert.Equal((isKept ? width : 135, isKept), (saved.Width, saved.IsWidthChosen));
+        });
+
         /// <summary>1.3.1 let somebody make a column narrower than its texts.</summary>
         [Theory]
         [InlineData(2400)]
