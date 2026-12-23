@@ -27,11 +27,7 @@ namespace RatioMaster.App.Views
         /// <summary>The torrent list keeps at least this much room whatever the pane height.</summary>
         private const double ListMinHeight = 120;
 
-        /// <summary>The column widths the view declares, before any saved layout is applied.</summary>
-        private readonly Dictionary<DataGridColumn, DataGridLength> defaultColumnWidths = [];
-
-        /// <summary>The widths of the columns that were only widened for the texts of this language.</summary>
-        private readonly Dictionary<DataGridColumn, double> fittedColumnWidths = [];
+        private readonly ColumnWidths columnWidths;
 
         /// <summary>Runs until the window has been where it is for a moment.</summary>
         private readonly DispatcherTimer settleTimer = new() { Interval = TimeSpan.FromSeconds(3) };
@@ -63,12 +59,7 @@ namespace RatioMaster.App.Views
         public MainWindow()
         {
             this.InitializeComponent();
-            foreach (var column in this.TorrentGrid.Columns)
-            {
-                this.defaultColumnWidths[column] = column.Width;
-                column.PropertyChanged += this.OnColumnPropertyChanged;
-            }
-
+            this.columnWidths = new ColumnWidths(this.TorrentGrid, this.WidthOfValues);
             if (Localization.IsRightToLeft)
             {
                 this.FlowDirection = FlowDirection.RightToLeft;
@@ -91,7 +82,7 @@ namespace RatioMaster.App.Views
             this.PositionChanged += (_, _) => this.OnPlacementChanged();
             this.settleTimer.Tick += (_, _) => this.SettlePlacement();
 
-            this.Opened += (_, _) => this.FitColumns();
+            this.Opened += (_, _) => this.columnWidths.Fit();
             this.BuildColumnsMenu();
         }
 
@@ -319,9 +310,6 @@ namespace RatioMaster.App.Views
                 sorts.Clear();
                 e.Handled = true;
             }
-
-            // The arrow in the header takes its room from the text.
-            this.FitColumns();
         }
 
         // ---- Toolbar ----------------------------------------------------------
@@ -555,36 +543,6 @@ namespace RatioMaster.App.Views
             }
         }
 
-        private void OnColumnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == DataGridColumn.IsVisibleProperty)
-            {
-                this.FitColumns();
-            }
-        }
-
-        /// <summary>
-        /// Translated texts can be longer than the English defaults allow for; widths the user set are kept. The header of a
-        /// column that was hidden can be measured after the next layout only.
-        /// </summary>
-        private void FitColumns() => Dispatcher.UIThread.Post(
-            () =>
-            {
-                foreach (var column in DataGridHeaders.Fit(this.TorrentGrid, this.HasDefaultWidth, this.WidthOfValues))
-                {
-                    this.fittedColumnWidths[column] = column.Width.Value;
-                }
-            },
-            DispatcherPriority.Loaded);
-
-        /// <summary>
-        /// Gets a value indicating whether nobody has set the width of a column. Goes by the one it wants, and not by the one it
-        /// has where the window is too narrow for all of them.
-        /// </summary>
-        private bool HasDefaultWidth(DataGridColumn column) =>
-            column.Width.Value.Equals(this.defaultColumnWidths[column].Value)
-                || (this.fittedColumnWidths.TryGetValue(column, out var fitted) && column.Width.Value.Equals(fitted));
-
         /// <summary>
         /// Gets the width of the longest a column usually shows: the names of the states, a client like most of them, and
         /// numbers with their units.
@@ -639,10 +597,7 @@ namespace RatioMaster.App.Views
                 }
 
                 column.IsVisible = layout.IsVisible || column == this.NameColumn;
-                if (layout.Width >= 40 && !column.Width.IsStar)
-                {
-                    column.Width = new DataGridLength(layout.Width);
-                }
+                this.columnWidths.Restore(column, layout.Width);
             }
 
             // Reorder only when the saved layout covers exactly the current columns.
@@ -665,28 +620,9 @@ namespace RatioMaster.App.Views
             {
                 Name = ColumnName(column),
                 IsVisible = column.IsVisible,
-                Width = this.WidthToSave(column),
+                Width = this.columnWidths.WidthToSave(column),
                 DisplayIndex = column.DisplayIndex,
             }).ToList();
-
-        /// <summary>
-        /// Gets the width to remember. For a column that was only widened for its texts that is the default one: the next
-        /// start can be in another language, where they need another width.
-        /// </summary>
-        private double WidthToSave(DataGridColumn column)
-        {
-            if (column.Width.IsStar)
-            {
-                return 0;
-            }
-
-            if (this.fittedColumnWidths.TryGetValue(column, out var fitted) && column.Width.Value.Equals(fitted))
-            {
-                return this.defaultColumnWidths[column].Value;
-            }
-
-            return column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth;
-        }
 
         private void OnSearchBoxKeyDown(object? sender, KeyEventArgs e)
         {

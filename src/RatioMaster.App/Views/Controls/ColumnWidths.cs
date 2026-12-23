@@ -1,0 +1,238 @@
+namespace RatioMaster.App.Views.Controls
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    using Avalonia;
+    using Avalonia.Controls;
+    using Avalonia.Controls.Primitives;
+    using Avalonia.Input;
+    using Avalonia.Interactivity;
+    using Avalonia.Threading;
+    using Avalonia.VisualTree;
+
+    /// <summary>
+    /// The widths of the columns of a list. The declared ones suit the English texts; many translations are longer, and a header
+    /// cut short is hard to read even with its ellipsis and tooltip. So a column gets the room that its header needs, and what it
+    /// usually shows, and it keeps that where the window is too narrow for all of them: then the list scrolls. Narrower than that
+    /// is only a column that somebody has made so.
+    /// </summary>
+    public sealed class ColumnWidths
+    {
+        /// <summary>How narrow a column can be dragged.</summary>
+        private const double Least = 40;
+
+        private readonly DataGrid grid;
+        private readonly Func<DataGridColumn, double> widthOfValues;
+
+        /// <summary>The one column that has what the others leave.</summary>
+        private readonly DataGridColumn restColumn;
+
+        /// <summary>What the view declares, before any saved width is applied.</summary>
+        private readonly Dictionary<DataGridColumn, (DataGridLength Width, double MinWidth)> declared;
+
+        /// <summary>The widths of the columns that were only widened for the texts of this language.</summary>
+        private readonly Dictionary<DataGridColumn, double> fitted = [];
+
+        /// <summary>What was left of the columns that somebody dragged others over.</summary>
+        private readonly Dictionary<DataGridColumn, double> squeezed = [];
+
+        /// <summary>The widths when a header was pressed, until it is let go.</summary>
+        private Dictionary<DataGridColumn, double>? pressed;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ColumnWidths"/> class for a list with one column that has a star for its
+        /// width. <paramref name="widthOfValues"/> gives what a column needs for the values it usually shows, if that is more than
+        /// its declared least width.
+        /// </summary>
+        public ColumnWidths(DataGrid grid, Func<DataGridColumn, double>? widthOfValues = null)
+        {
+            ArgumentNullException.ThrowIfNull(grid);
+            this.grid = grid;
+            this.widthOfValues = widthOfValues ?? (_ => 0);
+            this.restColumn = grid.Columns.Single(column => column.Width.IsStar);
+            this.declared = grid.Columns.ToDictionary(column => column, column => (column.Width, column.MinWidth));
+            foreach (var column in grid.Columns)
+            {
+                column.PropertyChanged += this.OnColumnPropertyChanged;
+            }
+
+            // The arrow in the header takes its room from the text.
+            grid.Sorting += (_, _) => this.Fit();
+            grid.SizeChanged += (_, _) => this.ShareTheRest();
+            grid.AddHandler(InputElement.PointerPressedEvent, this.OnPressed, RoutingStrategies.Tunnel);
+            grid.PointerCaptureLost += (_, _) => this.OnLetGo();
+        }
+
+        /// <summary>
+        /// Gives every column the room it needs. The header of a column that was hidden, or one that has got an arrow, can be
+        /// measured after the next layout only.
+        /// </summary>
+        public void Fit() => Dispatcher.UIThread.Post(this.FitNow, DispatcherPriority.Loaded);
+
+        /// <summary>Gives a column the width that was remembered for it.</summary>
+        public void Restore(DataGridColumn column, double width)
+        {
+            if (width >= Least && column != this.restColumn)
+            {
+                column.Width = new DataGridLength(width);
+            }
+        }
+
+        /// <summary>
+        /// Gets the width to remember. For a column that was only widened for its texts that is the declared one: the next start
+        /// can be in another language, where they need another width.
+        /// </summary>
+        public double WidthToSave(DataGridColumn column)
+        {
+            if (column == this.restColumn)
+            {
+                return 0;
+            }
+
+            if (this.fitted.TryGetValue(column, out var width) && column.Width.Value.Equals(width))
+            {
+                return this.declared[column].Width.Value;
+            }
+
+            return column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth;
+        }
+
+        private void FitNow()
+        {
+            if (this.pressed is not null)
+            {
+                return;
+            }
+
+            var isAnyWidthNew = false;
+            foreach (var header in this.grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
+            {
+                var column = this.grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
+                if (column is null || !column.Width.IsAbsolute || column == this.restColumn)
+                {
+                    continue;
+                }
+
+                var forValues = Math.Max(Math.Ceiling(this.widthOfValues(column)), this.declared[column].MinWidth);
+                header.Measure(Size.Infinity);
+                var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
+                header.InvalidateMeasure();
+
+                // 1.3.1 saved the widths it had made for the headers like those the user had set.
+                if (this.HasDefaultWidth(column) || column.Width.Value.Equals(forHeader))
+                {
+                    var needed = Math.Max(forHeader, forValues + 2);
+                    if (needed > column.Width.Value)
+                    {
+                        column.Width = new DataGridLength(needed);
+                        isAnyWidthNew = true;
+                    }
+
+                    this.fitted[column] = column.Width.Value;
+                }
+
+                // The grid squeezes its last columns first, down to this, also when others have room to spare.
+                var byHand = Math.Min(column.Width.Value, this.squeezed.GetValueOrDefault(column, double.PositiveInfinity));
+                var least = Math.Min(Math.Max(forHeader, forValues), byHand);
+                isAnyWidthNew |= least > column.ActualWidth;
+                column.MinWidth = least;
+            }
+
+            if (isAnyWidthNew)
+            {
+                this.ShareAgain();
+            }
+
+            this.ShareTheRest();
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether nobody has set the width of a column. Goes by the one it wants, and not by the one it
+        /// has where the window is too narrow for all of them.
+        /// </summary>
+        private bool HasDefaultWidth(DataGridColumn column) =>
+            column.Width.Value.Equals(this.declared[column].Width.Value)
+                || (this.fitted.TryGetValue(column, out var width) && column.Width.Value.Equals(width));
+
+        /// <summary>
+        /// The grid makes room for a column that gets wider by squeezing the ones after it. While its columns cannot be
+        /// resized, each has its own width instead, and the one that takes what is left gives the room.
+        /// </summary>
+        private void ShareAgain()
+        {
+            var canResize = this.grid.CanUserResizeColumns;
+            this.grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, false);
+            this.grid.UpdateLayout();
+            this.grid.SetCurrentValue(DataGrid.CanUserResizeColumnsProperty, canResize);
+        }
+
+        /// <summary>
+        /// Where there is not enough room for all the columns, the one that has the rest gets a width of its own: next to one with
+        /// a star the grid lets nobody resize a column when it scrolls.
+        /// </summary>
+        private void ShareTheRest()
+        {
+            if (this.pressed is not null)
+            {
+                return;
+            }
+
+            var isEnough = this.grid.Columns.Where(column => column.IsVisible).Sum(column => column.MinWidth) <= this.grid.Bounds.Width;
+            if (isEnough != this.restColumn.Width.IsStar)
+            {
+                this.restColumn.Width = isEnough ? this.declared[this.restColumn].Width : new DataGridLength(this.restColumn.MinWidth);
+            }
+        }
+
+        private void OnColumnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == DataGridColumn.IsVisibleProperty)
+            {
+                this.Fit();
+            }
+        }
+
+        /// <summary>
+        /// The list does not squeeze a column to less than its texts need, but somebody who drags the edge of a header can. One that
+        /// gets wider that way takes its room from those after it.
+        /// </summary>
+        private void OnPressed(object? sender, PointerPressedEventArgs e)
+        {
+            if ((e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true) is null)
+            {
+                return;
+            }
+
+            this.pressed = this.grid.Columns.ToDictionary(column => column, column => column.ActualWidth);
+            foreach (var column in this.grid.Columns.Where(column => column.Width.IsAbsolute && column != this.restColumn))
+            {
+                column.MinWidth = Math.Min(column.MinWidth, Least);
+            }
+        }
+
+        private void OnLetGo()
+        {
+            if (this.pressed is not { } widths)
+            {
+                return;
+            }
+
+            this.pressed = null;
+            foreach (var (column, width) in widths)
+            {
+                if (column.ActualWidth < width)
+                {
+                    this.squeezed[column] = column.ActualWidth;
+                }
+                else if (column.ActualWidth > width)
+                {
+                    this.squeezed.Remove(column);
+                }
+            }
+
+            this.Fit();
+        }
+    }
+}

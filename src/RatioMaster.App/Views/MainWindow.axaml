@@ -216,7 +216,7 @@
                   AutomationProperties.Name="{Binding ListSummary}">
           <!-- The least widths have room for the usual values: where the window is too narrow for them, the list scrolls.
                Those of the states, the clients, the sizes, the speeds and the ratio are measured (see WidthOfValues), and
-               the headers get their room as well (see DataGridHeaders). -->
+               the headers get their room as well (see ColumnWidths). -->
           <DataGrid.Columns>
             <DataGridTextColumn Tag="Name" Header="{x:Static res:Strings.Name}" Binding="{Binding DisplayName, Mode=OneWay}" SortMemberPath="DisplayName" Width="*" MinWidth="180" />
             <DataGridTemplateColumn Tag="Status" Header="{x:Static res:Strings.Status}" Width="135" MinWidth="80" SortMemberPath="State">

@@ -134,6 +134,25 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal(fitted + 1, saved["Leechers"]);
         });
 
+        /// <summary>1.3.1 let somebody make a column narrower than its texts.</summary>
+        [Theory]
+        [InlineData(2400)]
+        [InlineData(900)]
+        public Task AColumnSomebodyMadeNarrowStaysSo(double width) => UiThread.Run(() =>
+        {
+            using var app = new TestApp();
+            Show(app.ViewModel).Close();
+            app.ViewModel.ApplySettings(app.ViewModel.Settings with
+            {
+                Columns = [.. app.ViewModel.Settings.Columns.Select(column => column.Name == "Client" ? column with { Width = 60 } : column)],
+            });
+
+            var window = Show(app.ViewModel, width);
+            Assert.Equal(60, window.TorrentGrid.Columns.Single(column => column.Tag is "Client").ActualWidth);
+            window.Close();
+            Assert.Equal(60, app.ViewModel.Settings.Columns.Single(column => column.Name == "Client").Width);
+        });
+
         [Theory]
         [InlineData(1)]
         [InlineData(1.25)]

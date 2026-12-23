@@ -1,0 +1,195 @@
+namespace RatioMaster.App.Tests.Views
+{
+    using System.ComponentModel;
+
+    using Avalonia;
+    using Avalonia.Controls;
+    using Avalonia.Data;
+    using Avalonia.Headless;
+    using Avalonia.Input;
+    using Avalonia.Threading;
+    using Avalonia.VisualTree;
+
+    using RatioMaster.App.Views.Controls;
+
+    /// <summary>The columns of a list, which grow with the headers of the language and can be dragged with the mouse.</summary>
+    public sealed class ColumnWidthsTests
+    {
+        private const double NameMinWidth = 100;
+
+        [Fact]
+        public Task AWiderColumnTakesTheRoomFromTheOneThatHasTheRest() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "In");
+            var columns = grid.Columns;
+            Assert.True(grid.CanUserResizeColumns);
+            Assert.True(columns[1].Width.Value > 100, $"{columns[1].Width.Value}");
+            Assert.True(columns[2].Width.Value > 100, $"{columns[2].Width.Value}");
+            Assert.Equal(columns[1].Width.Value, columns[1].ActualWidth);
+            Assert.Equal(columns[2].Width.Value, columns[2].ActualWidth);
+            Assert.Equal(60, columns[3].ActualWidth);
+            Assert.Equal(grid.Bounds.Width, columns.Sum(column => column.ActualWidth), 3.0);
+            window.Close();
+        });
+
+        /// <summary>The last one gave its room away first, although the others had more than they needed.</summary>
+        [Fact]
+        public Task AHeaderIsNotCutShortForWantOfRoomButByTheUser() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("In", "A header the user has cut short", "Another long header");
+            var (wide, narrow, last) = (grid.Columns[1], grid.Columns[2], grid.Columns[3]);
+            widths.Restore(wide, 200);
+            widths.Restore(narrow, 45);
+            widths.Fit();
+            Dispatcher.UIThread.RunJobs();
+            var lastWidth = last.ActualWidth;
+            Assert.True(lastWidth > 100, $"{lastWidth}");
+
+            window.Width = NameMinWidth + 200 + 45 + lastWidth - 50;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(lastWidth, last.ActualWidth);
+            Assert.Equal(45, narrow.ActualWidth);
+            Assert.True(wide.ActualWidth < 200, $"{wide.ActualWidth}");
+            Assert.Equal([200, 45, 60], grid.Columns.Skip(1).Select(widths.WidthToSave));
+            window.Close();
+        });
+
+        [Fact]
+        public Task AColumnCanBeDraggedNarrowerThanItsHeader() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header", "In");
+            var column = grid.Columns[1];
+            DragEdge(window, column, 45 - column.ActualWidth);
+            Assert.Equal(45, column.ActualWidth, 1.0);
+            foreach (var width in new[] { 250, 1200 })
+            {
+                window.Width = width;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(45, column.ActualWidth, 1.0);
+            }
+
+            Assert.Equal(45, widths.WidthToSave(column), 1.0);
+            window.Close();
+        });
+
+        [Fact]
+        public Task AColumnThatIsDraggedWiderTakesItsRoomFromThoseAfterIt() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header", "The last long header");
+            window.Width = NameMinWidth + grid.Columns.Skip(1).Sum(column => column.ActualWidth) + 10;
+            Dispatcher.UIThread.RunJobs();
+            var before = grid.Columns.Select(column => column.ActualWidth).ToList();
+
+            DragEdge(window, grid.Columns[1], 50);
+
+            double[] expected = [before[0], before[1] + 50, before[2], before[3] - 50];
+            Assert.All(grid.Columns, column => Assert.Equal(expected[column.DisplayIndex], column.ActualWidth, 1.0));
+            Assert.Equal(60, widths.WidthToSave(grid.Columns[3]));
+            window.Close();
+        });
+
+        /// <summary>Next to a column with a star the grid lets nobody resize one while it scrolls.</summary>
+        [Fact]
+        public Task AColumnCanBeDraggedWiderWhereTheListScrolls() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
+            var needed = NameMinWidth + grid.Columns.Skip(1).Sum(column => column.ActualWidth);
+            window.Width = needed - 20;
+            Dispatcher.UIThread.RunJobs();
+            var before = grid.Columns.Select(column => column.ActualWidth).ToList();
+            Assert.Equal(needed, before.Sum(), 1.0);
+
+            DragEdge(window, grid.Columns[1], 50);
+
+            double[] expected = [before[0], before[1] + 50, before[2], before[3]];
+            Assert.All(grid.Columns, column => Assert.Equal(expected[column.DisplayIndex], column.ActualWidth, 1.0));
+
+            window.Width = 1200;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(grid.Columns[0].Width.IsStar);
+            Assert.Equal(before[1] + 50, grid.Columns[1].ActualWidth, 1.0);
+            Assert.Equal(grid.Bounds.Width, grid.Columns.Sum(column => column.ActualWidth), 3.0);
+            window.Close();
+        });
+
+        /// <summary>A dialog can open while the button of the mouse is down.</summary>
+        [Fact]
+        public Task ADragThatIsBrokenOffLeavesTheHeadersTheirRoom() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
+            var least = grid.Columns.Select(column => column.MinWidth).ToList();
+            var edge = EdgeOf(window, grid.Columns[1]);
+            IPointer? pointer = null;
+            grid.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
+            window.MouseDown(edge, MouseButton.Left);
+            Assert.Equal(40, grid.Columns[1].MinWidth);
+
+            pointer!.Capture(null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(least, grid.Columns.Select(column => column.MinWidth));
+            window.MouseUp(edge, MouseButton.Left);
+            window.Close();
+        });
+
+        /// <summary>The arrow beside the text took its room.</summary>
+        [Fact]
+        public Task TheHeaderTheListIsSortedByIsShownInFull() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header", "The last long header");
+            var before = grid.Columns[1].ActualWidth;
+            grid.Columns[1].Sort(ListSortDirection.Ascending);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(grid.Columns[1].ActualWidth > before, $"{grid.Columns[1].ActualWidth}");
+            Assert.DoesNotContain(HeaderOf(window, grid.Columns[1]).GetVisualDescendants().OfType<TextBlock>(), text => text.TextLayout.TextLines[0].HasCollapsed);
+            Assert.Equal(60, widths.WidthToSave(grid.Columns[1]));
+            window.Close();
+        });
+
+        /// <summary>Shows a list with a column that has the rest and one for each of the headers, all with a width of 60.</summary>
+        private static (Window Window, DataGrid Grid, ColumnWidths Widths) Show(params string[] headers)
+        {
+            var grid = new DataGrid { CanUserResizeColumns = true, ItemsSource = new[] { "one", "three" } };
+            grid.Columns.Add(new DataGridTextColumn { Header = "Name", Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = NameMinWidth });
+            foreach (var header in headers)
+            {
+                grid.Columns.Add(new DataGridTextColumn
+                {
+                    Header = header,
+                    Binding = new Binding(nameof(string.Length)),
+                    SortMemberPath = nameof(string.Length),
+                    Width = new DataGridLength(60),
+                });
+            }
+
+            var widths = new ColumnWidths(grid);
+            var window = new Window { Content = grid, Width = 1200, Height = 200 };
+            window.Show();
+            widths.Fit();
+            Dispatcher.UIThread.RunJobs();
+            return (window, grid, widths);
+        }
+
+        private static DataGridColumnHeader HeaderOf(Window window, DataGridColumn column) =>
+            window.GetVisualDescendants().OfType<DataGridColumnHeader>().Single(header => Equals(header.Content, column.Header));
+
+        private static Point EdgeOf(Window window, DataGridColumn column)
+        {
+            var header = HeaderOf(window, column);
+            return header.TranslatePoint(new Point(header.Bounds.Width - 2, header.Bounds.Height / 2), window)!.Value;
+        }
+
+        private static void DragEdge(Window window, DataGridColumn column, double by)
+        {
+            var edge = EdgeOf(window, column);
+            window.MouseMove(edge);
+            window.MouseDown(edge, MouseButton.Left);
+            window.MouseMove(edge + new Point(by / 2, 0));
+            window.MouseMove(edge + new Point(by, 0));
+            window.MouseUp(edge + new Point(by, 0), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+}
