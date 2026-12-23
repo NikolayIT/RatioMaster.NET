@@ -14,6 +14,7 @@
   "news.title": "Tin mới nhất",
   "news.download": "Tải xuống",
   "news.changelog": "Nhật ký thay đổi",
+  "news.v14": "Hơn 100 lỗi đã được sửa sau khi chúng tôi rà soát kỹ từng phần của chương trình. Torrent và cài đặt không còn bị mất khi tệp bị hỏng hoặc ổ đĩa chưa được kết nối, tracker phản hồi chậm không còn làm hụt lượng tải lên, chương trình không còn cản trở Windows tắt máy, và không còn chữ nào bị cắt, dù bạn dùng ngôn ngữ nào trong số 38 ngôn ngữ. Ngoài ra còn có điều kiện dừng mới theo tỷ lệ tải lên/tải xuống.",
   "news.v131": "Bản sửa lỗi cho macOS, nơi phiên bản 1.3.0 tự đóng nửa giây sau khi khởi động, trước khi cửa sổ của nó xuất hiện. Không có gì thay đổi trên Windows và Linux.",
   "news.v13": "Torrent nay tiếp tục từ chỗ đã đạt được sau khi khởi động lại, mọi torrent của cùng một client dùng chung một cổng như ở client thật, cảnh báo của tracker được hiển thị trong nhật ký, và lệnh Tệp > Thêm torrent từ thư mục... thêm cùng lúc bao nhiêu torrent tùy thích.",
   "news.v12": "Chương trình nay đã có 38 ngôn ngữ, trang web này cũng vậy. Mã của các client mã nguồn đóng đã được phân tích trực tiếp: giả lập mới cho BitComet 2.22 và BitTorrent 7.11.0, uTorrent 3.6.0 ở bản dựng hiện tại, cùng các phiên bản hiện hành của qBittorrent, Deluge, rTorrent, Vuze và BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET là một ứng dụng nhỏ, chạy độc lập, chuyên làm giả số liệu tải lên và tải xuống của một torrent gửi tới hầu hết các tracker BitTorrent.",
   "download.notAClient": "Điều đó có nghĩa là chương trình <strong>không</strong> dựa vào client BitTorrent của bạn (qBittorrent, uTorrent, Azureus, BitComet và các client khác) và sẽ <strong>không</strong> tải xuống hay tải lên các tệp của torrent. Nó chỉ có thể làm giả số liệu tải xuống và tải lên được báo cáo cho tracker.",
-  "download.emulations": "RatioMaster.NET tích hợp sẵn giả lập cho 32 phiên bản của các client BitTorrent phổ biến nhất: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent và Gnome BT. Phiên bản 1.3 là một tệp duy nhất, độc lập: không cần cài đặt, không cần .NET Framework hay Mono.",
+  "download.emulations": "RatioMaster.NET tích hợp sẵn giả lập cho 32 phiên bản của các client BitTorrent phổ biến nhất: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent và Gnome BT. Phiên bản 1.4 là một tệp duy nhất, độc lập: không cần cài đặt, không cần .NET Framework hay Mono.",
   "download.windowsTitle": "Windows 10 và 11",
   "download.windows": "Tải xuống cho Windows",
   "download.windowsArm": "Windows trên ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Sao chép Peer ID, khóa, cổng và số peer từ uTorrent, Azureus, BitComet hoặc ABC đang chạy.",
   "features.speeds": "Chọn được tốc độ tải lên và tải xuống, có thể cộng thêm một lượng ngẫu nhiên và chọn tốc độ ngẫu nhiên mới ở mỗi lần cập nhật tới tracker.",
   "features.tracker": "Tuân theo chu kỳ thông báo của tracker, gửi yêu cầu scrape để lấy số seeder và leecher, và đi theo các chuyển hướng.",
-  "features.stopConditions": "Tự động dừng sau một khoảng thời gian, hoặc khi số seeder, số leecher, lượng đã tải lên, đã tải xuống hay tỷ lệ leecher/seeder vượt ngưỡng.",
+  "features.stopConditions": "Tự động dừng sau một khoảng thời gian, hoặc khi số seeder, số leecher, lượng đã tải lên, đã tải xuống, tỷ lệ leecher/seeder hay tỷ lệ tải lên/tải xuống vượt ngưỡng.",
   "features.noLeechers": "Tạm dừng tải lên khi tracker báo không có leecher: không ai tải xuống thì cũng chẳng có ai nhận dữ liệu tải lên.",
   "features.connectable": "Phản hồi yêu cầu bắt tay của peer trên cổng đã thông báo để torrent trông như có thể kết nối tới.",
   "features.network": "Hoạt động với tracker <code>http</code> và <code>https</code>, qua IPv4 và IPv6, trực tiếp hoặc qua proxy HTTP CONNECT, SOCKS4, SOCKS4a hay SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Nhật ký thay đổi của chương trình",
   "changelog.full": "Toàn bộ nhật ký thay đổi từ năm 2005 có trong <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: điều kiện dừng mới “Khi tỷ lệ tải lên/tải xuống ≥”. Cột “Tỷ lệ” nay có giá trị cả với torrent đang chia sẻ: lượng đã tải lên so với kích thước của torrent, như trong qBittorrent.",
+  "changelog.v140.speeds": "RM: tốc độ hiển thị trong danh sách, trên thanh trạng thái và ở khay hệ thống nay bao gồm cả phần do “+ ngẫu nhiên” cộng thêm. Trước đây phần này không được tính vào, nên tốc độ ngẫu nhiên trông như không hoạt động, dù số liệu báo cáo cho tracker vẫn đúng.",
+  "changelog.v140.counting": "RM: trong lúc chờ tracker phản hồi, lượng tải lên, lượng tải xuống và thời gian chạy nay vẫn được tính tiếp, còn các điều kiện dừng vẫn có hiệu lực, như ở client thật. Khi máy tính được đánh thức khỏi chế độ ngủ, lần cập nhật đến hạn trong lúc máy ngủ sẽ được gửi đi ngay.",
+  "changelog.v140.trackers": "RM: khi nhận được một trang web thay vì phản hồi của tracker, chẳng hạn trang báo lỗi 502, chương trình nay coi đó là một lần gửi thông báo thất bại và thử lại sau 1 phút, 2 phút, 4 phút, v.v. Trước đây, trường hợp này bị coi là thông báo đã được chấp nhận. Thẻ “Tracker” nay cũng liệt kê các lần gửi thông báo thất bại, kèm theo lý do.",
+  "changelog.v140.identity": "RM: một torrent có mặt hai lần trong danh sách với hai tracker khác nhau nay gửi thông báo tới cả hai bằng cùng một Peer ID và khóa, giống như một torrent duy nhất ở client thật.",
+  "changelog.v140.stopping": "RM: việc dừng torrent nay diễn ra nhanh chóng. Chương trình không còn gửi thông báo dừng tới tracker chưa từng phản hồi, chỉ chờ các tracker khác tối đa 20 giây, và cửa sổ đóng ngay khi thoát chương trình.",
+  "changelog.v140.sessions": "RM: các torrent của một phiên nay vẫn được khôi phục kể cả khi tệp .torrent của chúng đã bị di chuyển hoặc xóa, hay nằm trên ổ đĩa chưa được kết nối.",
+  "changelog.v140.files": "Chung: cài đặt và torrent không còn bị mất. Tệp bị hỏng được giữ lại dưới dạng bản sao thay vì bị ghi đè bằng cài đặt mặc định, và khi khởi động chương trình lần nữa, cửa sổ đang mở sẽ hiện lên thay vì có thêm một chương trình thứ hai chạy với cùng các tệp đó.",
+  "changelog.v140.shutdown": "Chung: chương trình không còn cản trở Windows tắt máy, khởi động lại hay đăng xuất. Chương trình sẽ dừng các torrent, báo cho tracker của chúng và lưu phiên trước khi đóng.",
+  "changelog.v140.settings": "Chung: các ô số trong cài đặt của torrent nay chỉ cho phép nhập số, và nếu có ô bị bỏ trống, tên ô đó sẽ hiện bên cạnh các nút. Trước đây, nội dung không phải là số bị bỏ qua mà không có thông báo nào.",
+  "changelog.v140.layout": "Chung: dù bạn dùng ngôn ngữ nào trong số 38 ngôn ngữ, không còn nội dung nào bị cắt trong danh sách torrent hay trong các hộp thoại, kể cả khi cửa sổ hẹp, chữ lớn hoặc màn hình nhỏ.",
+  "changelog.v140.opening": "Chung: có thể kéo thả torrent, phiên và cả thư mục vào cửa sổ hoặc chỉ định chúng trên dòng lệnh, còn biến môi trường <code>RATIOMASTER_CONFIG_DIR</code> cho phép đặt cài đặt vào một thư mục khác, chẳng hạn trên USB.",
+  "changelog.v140.performance": "RM: việc bắt đầu cùng lúc nhiều torrent nay nhanh cả khi client mà chúng giả lập đang chạy, còn việc thêm hàng nghìn torrent, hoặc torrent từ một ổ đĩa chậm, không còn làm cửa sổ bị treo.",
+  "changelog.v140.linux": "Chung: chương trình lại khởi động được trên hệ thống Linux không có thư viện ICU khi <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> được đặt. Kể từ phiên bản 1.2.0, chương trình tự đóng trong trường hợp này trước khi cửa sổ xuất hiện.",
+  "changelog.v140.more": "Chung: và hơn 100 lỗi nhỏ khác đã được sửa, tất cả đều được liệt kê trong <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Chung: chương trình lại khởi động được trên macOS. Phiên bản 1.3.0 tự đóng trên đó nửa giây sau khi khởi động, trước khi cửa sổ của nó xuất hiện.",
 

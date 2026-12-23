@@ -14,6 +14,7 @@
   "news.title": "Legfrissebb hírek",
   "news.download": "Letöltés",
   "news.changelog": "Változásnapló",
+  "news.v14": "Több mint 100 javítás, miután a program minden részét alaposan átnéztük. A torrentek és a beállítások akkor is megmaradnak, ha egy fájl megsérült vagy egy meghajtó hiányzik, lassú tracker miatt már nem vész el feltöltés, a Windows fennakadás nélkül leállítható, és a 38 nyelv egyikén sem vágódik le semmilyen szöveg. Új leállítási feltétel is van: a feltöltés/letöltés arány.",
   "news.v131": "Javítás macOS-re, ahol az 1.3.0-s verzió fél másodperccel az indítása után bezárult, mielőtt megjelent volna az ablaka. Windowson és Linuxon semmi sem változik.",
   "news.v13": "A torrentek mostantól újraindítás után onnan folytatják, ahol tartottak, egy kliens összes torrentje egyetlen közös portot használ, ugyanúgy, mint egy valódi kliensben, a trackerfigyelmeztetések megjelennek a naplóban, a Fájl > Torrentek hozzáadása mappából... menüpont pedig egyszerre tetszőleges számú torrentet ad hozzá.",
   "news.v12": "A program mostantól 38 nyelven beszél, és ez a weboldal is. A zárt forráskódú kliensek működését a saját kódjukból olvastuk ki: új a BitComet 2.22 és a BitTorrent 7.11.0 emulációja, az uTorrent 3.6.0 a jelenlegi buildjére frissült, a qBittorrent, a Deluge, az rTorrent, a Vuze és a BitTornado pedig naprakész.",
@@ -25,7 +26,7 @@
 
   "download.lead": "A RatioMaster.NET egy kis méretű, önálló alkalmazás, amely hamis feltöltési és letöltési statisztikákat jelent egy torrentről szinte az összes BitTorrent-trackernek.",
   "download.notAClient": "Ez azt jelenti, hogy <strong>nem</strong> támaszkodik az Ön BitTorrent-kliensére (qBittorrent, uTorrent, Azureus, BitComet és mások), és <strong>nem</strong> tölti le vagy fel a torrent fájljait. Csak a trackernek jelentett letöltési és feltöltési statisztikát tudja meghamisítani.",
-  "download.emulations": "A RatioMaster.NET a leggyakrabban használt BitTorrent-kliensek 32 verziójának beépített emulációját tartalmazza: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent és Gnome BT. Az 1.3-es verzió egyetlen önálló fájl: nincs mit telepíteni, és nem kell hozzá sem .NET Framework, sem Mono.",
+  "download.emulations": "A RatioMaster.NET a leggyakrabban használt BitTorrent-kliensek 32 verziójának beépített emulációját tartalmazza: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent és Gnome BT. Az 1.4-es verzió egyetlen önálló fájl: nincs mit telepíteni, és nem kell hozzá sem .NET Framework, sem Mono.",
   "download.windowsTitle": "Windows 10 és 11",
   "download.windows": "Letöltés Windowsra",
   "download.windowsArm": "ARM-alapú Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Átmásolja a peer ID-t, a kulcsot, a portot és a peerek számát egy futó uTorrentből, Azureusból, BitCometből vagy ABC-ből.",
   "features.speeds": "Választható feltöltési és letöltési sebesség, opcionális véletlenszerű többlettel és minden trackerfrissítéskor új véletlenszerű sebességgel.",
   "features.tracker": "Betartja a tracker bejelentési időközét, scrape-lekéréssel lekérdezi a seedek és leecherek számát, és követi az átirányításokat.",
-  "features.stopConditions": "Automatikusan leáll adott idő után, vagy ha a seedek vagy a leecherek száma, a feltöltött vagy a letöltött adatmennyiség, illetve a leecherek és seedek aránya átlép egy megadott határt.",
+  "features.stopConditions": "Automatikusan leáll adott idő után, vagy ha a seedek vagy a leecherek száma, a feltöltött vagy a letöltött adatmennyiség, a leecherek és seedek aránya, illetve a feltöltés/letöltés arány átlép egy megadott határt.",
   "features.noLeechers": "Szünetelteti a feltöltést, amíg a tracker nem jelent leechert: ha senki sem tölt le, nincs kinek feltölteni.",
   "features.connectable": "Válaszol a bejelentett porton érkező peerkézfogásokra, így a torrent elérhetőnek látszik.",
   "features.network": "Működik <code>http</code>- és <code>https</code>-trackerekkel, IPv4-en és IPv6-on, közvetlenül vagy HTTP CONNECT, SOCKS4, SOCKS4a vagy SOCKS5 típusú proxyn keresztül.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "A program változásnaplója",
   "changelog.full": "A 2005 óta vezetett teljes változásnapló a <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> fájlban található.",
+
+  "changelog.v140.ratio": "RM: új leállítási feltétel: „Ha a feltöltés/letöltés arány ≥”. Az „Arány” oszlop mostantól a seedelő torrenteknél is mutat számot: a feltöltött mennyiséget a torrent méretéhez viszonyítva, ugyanúgy, mint a qBittorrent.",
+  "changelog.v140.speeds": "RM: a lista, az állapotsor és az értesítési terület a véletlenszerű többlettel együtt mutatja a sebességeket. Korábban ez kimaradt, ezért úgy tűnt, hogy a véletlenszerű sebességek nem működnek, pedig a trackerek a helyes mennyiségeket kapták.",
+  "changelog.v140.counting": "RM: a számlálók és a futási idő akkor is haladnak, a leállítási feltételek pedig akkor is érvényesülnek, amikor a tracker válasza késik, ugyanúgy, mint egy valódi kliensben. Ha egy frissítés ideje akkor jött el, amikor a számítógép alvó állapotban volt, a program az ébredés után azonnal elküldi.",
+  "changelog.v140.trackers": "RM: ha a tracker válasza helyett egy weboldal érkezik, például egy 502-es hiba, az sikertelen bejelentésnek számít, és a program 1, 2, 4 stb. perc múlva újrapróbálkozik. Korábban ez elfogadott bejelentésnek számított. A „Tracker” lap mostantól a sikertelen bejelentéseket is felsorolja, az okukkal együtt.",
+  "changelog.v140.identity": "RM: ha egy torrent két különböző trackerrel kétszer szerepel a listában, a bejelentéseiben mindkettőnél ugyanazt a peer ID-t és kulcsot használja, ahogy a valódi kliensekben egy több trackerrel rendelkező torrent is teszi.",
+  "changelog.v140.stopping": "RM: a leállítás gyors. A program már nem értesíti róla azt a trackert, amely egyszer sem válaszolt, a többire legfeljebb 20 másodpercig vár, kilépéskor pedig az ablak azonnal bezárul.",
+  "changelog.v140.sessions": "RM: a munkamenet torrentjei akkor is visszaállnak, ha a .torrent fájljukat áthelyezték vagy törölték, vagy ha az egy nem csatlakoztatott meghajtón van.",
+  "changelog.v140.files": "Általános: a beállítások és a torrentek többé nem vesznek el. A sérült fájlt a program másolatként megőrzi, ahelyett hogy az alapértelmezésekkel felülírná, és ha már fut, az újbóli indítás a nyitott ablakot hozza előtérbe, nem pedig egy második példányt indít el ugyanazokkal a fájlokkal.",
+  "changelog.v140.shutdown": "Általános: a program többé nem akadályozza a Windows leállítását, újraindítását és a kijelentkezést. Előbb leállítja a torrenteket, értesíti a trackereiket, és menti a munkamenetet.",
+  "changelog.v140.settings": "Általános: a torrent beállításaiban a számokat olyan mezőkbe kell beírni, amelyek csak számot fogadnak el, és ha egy mező üresen maradt, a neve megjelenik a gombok mellett. Korábban a program szó nélkül figyelmen kívül hagyta, ami nem szám volt.",
+  "changelog.v140.layout": "Általános: a 38 nyelv egyikén sem vágódik le többé semmi, sem a torrentlistában, sem a párbeszédpaneleken, még keskeny ablakban, nagy betűmérettel vagy kis képernyőn sem.",
+  "changelog.v140.opening": "Általános: torrentek, munkamenetek és egész mappák is az ablakra húzhatók vagy megadhatók a parancssorban, a <code>RATIOMASTER_CONFIG_DIR</code> környezeti változóval pedig másik mappa adható meg a beállításokhoz, például egy pendrive-on.",
+  "changelog.v140.performance": "RM: sok torrent egyszerre történő indítása akkor is gyors, ha az általuk emulált kliens fut, több ezer torrent vagy lassú meghajtón lévő torrentek hozzáadása pedig már nem blokkolja az ablakot.",
+  "changelog.v140.linux": "Általános: a program ismét elindul az ICU-könyvtár nélküli Linuxon, ha a <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> környezeti változó be van állítva. Az 1.2.0-s verzió óta ott bezárult, mielőtt megjelent volna az ablaka.",
+  "changelog.v140.more": "Általános: továbbá több mint 100 kisebb javítás, amelyek mindegyike megtalálható a <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> fájlban.",
 
   "changelog.v131.macos": "Általános: a program ismét elindul macOS-en. Az 1.3.0-s verzió ott fél másodperccel az indítása után bezárult, mielőtt megjelent volna az ablaka.",
 

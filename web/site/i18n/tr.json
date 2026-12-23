@@ -14,6 +14,7 @@
   "news.title": "Son haberler",
   "news.download": "İndir",
   "news.changelog": "Değişiklik günlüğü",
+  "news.v14": "Programın her bölümü uzun uzun gözden geçirildi ve 100’den fazla düzeltme yapıldı. Torrent’ler ve ayarlar bozuk dosyalar ya da bağlı olmayan sürücüler yüzünden artık kaybolmuyor, yavaş bir izleyici gönderilen miktarı azaltmıyor, program Windows’un kapanmasını geciktirmiyor ve 38 dilin hiçbirinde hiçbir metin kesilmiyor. Ayrıca gönderme/indirme oranı için yeni bir durdurma koşulu var.",
   "news.v131": "macOS için bir düzeltme: 1.3.0 sürümü orada açıldıktan yarım saniye sonra, penceresi görünmeden önce kendiliğinden kapanıyordu. Windows ve Linux’ta hiçbir şey değişmiyor.",
   "news.v13": "Torrent’ler artık yeniden başlatmanın ardından kaldıkları yerden devam ediyor, aynı istemcinin tüm torrent’leri gerçek bir istemcide olduğu gibi tek bir bağlantı noktasını paylaşıyor, izleyici uyarıları günlükte gösteriliyor ve Dosya > Klasörden torrent ekle... ile istediğiniz sayıda torrent tek seferde eklenebiliyor.",
   "news.v12": "Program artık 38 dil konuşuyor, bu site de öyle. Kapalı kaynaklı istemcilerin kendi kodları doğrudan incelendi: yeni BitComet 2.22 ve BitTorrent 7.11.0 öykünmeleri, güncel derlemesiyle uTorrent 3.6.0 ve qBittorrent, Deluge, rTorrent, Vuze ile BitTornado’nun güncel sürümleri.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET, bir torrent’in gönderme ve indirme istatistiklerini neredeyse tüm BitTorrent izleyicilerine sahte olarak bildiren küçük ve bağımsız bir uygulamadır.",
   "download.notAClient": "Yani program BitTorrent istemcinize (qBittorrent, uTorrent, Azureus, BitComet ve diğerleri) <strong>bağlı değildir</strong> ve bir torrent’in dosyalarını <strong>ne indirir ne de gönderir</strong>. Yapabildiği tek şey, izleyiciye sahte indirme ve gönderme istatistikleri bildirmektir.",
-  "download.emulations": "RatioMaster.NET, en yaygın kullanılan BitTorrent istemcilerinin 32 sürümü için yerleşik öykünmeler içerir: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ve Gnome BT. 1.3 sürümü kendi başına çalışan tek bir dosyadır: kurulacak bir şey yoktur, .NET Framework ve Mono gerekmez.",
+  "download.emulations": "RatioMaster.NET, en yaygın kullanılan BitTorrent istemcilerinin 32 sürümü için yerleşik öykünmeler içerir: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ve Gnome BT. 1.4 sürümü kendi başına çalışan tek bir dosyadır: kurulacak bir şey yoktur, .NET Framework ve Mono gerekmez.",
   "download.windowsTitle": "Windows 10 ve 11",
   "download.windows": "Windows için indir",
   "download.windowsArm": "ARM tabanlı Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Çalışan bir uTorrent, Azureus, BitComet veya ABC’den kişi kimliğini, anahtarı, bağlantı noktasını ve kişi sayısını kopyalar.",
   "features.speeds": "Seçilebilir gönderme ve indirme hızları; hıza isteğe bağlı olarak eklenen rastgele bir miktar ve her izleyici güncellemesinde yeni bir rastgele hız.",
   "features.tracker": "İzleyicinin duyuru aralığına uyar, gönderen ve çeken sayıları için scrape yapar ve yönlendirmeleri izler.",
-  "features.stopConditions": "Belirli bir süre sonra ya da gönderen, çeken, gönderilen, indirilen veya çeken/gönderen oranı bir sınırı geçtiğinde kendiliğinden durur.",
+  "features.stopConditions": "Belirli bir süre sonra ya da gönderen, çeken, gönderilen, indirilen, çeken/gönderen oranı veya gönderme/indirme oranı bir sınırı geçtiğinde kendiliğinden durur.",
   "features.noLeechers": "İzleyici hiç çeken bildirmediği sürece gönderimi duraklatır: indiren kimse yoksa gönderilecek kimse de yoktur.",
   "features.connectable": "Duyurulan bağlantı noktasında kişilerden gelen el sıkışma isteklerini yanıtlar; böylece torrent bağlantı kabul ediyor gibi görünür.",
   "features.network": "<code>http</code> ve <code>https</code> izleyicileriyle, IPv4 ve IPv6 üzerinden, doğrudan ya da HTTP CONNECT, SOCKS4, SOCKS4a veya SOCKS5 proxy’si aracılığıyla çalışır.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Programın değişiklik günlüğü",
   "changelog.full": "2005’ten bu yana tüm değişiklik günlüğü <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> dosyasındadır.",
+
+  "changelog.v140.ratio": "RM: yeni “Gönderme/indirme oranı ≥” durdurma koşulu. “Oran” sütunu artık, qBittorrent’te olduğu gibi, yalnızca gönderim yapan torrent’ler için de bir değer gösteriyor: gönderdikleri miktarın torrent’in boyutuna oranı.",
+  "changelog.v140.speeds": "RM: liste, durum çubuğu ve bildirim alanı simgesi, hızları artık rastgele kısımlarıyla birlikte gösteriyor. Önceden bu kısım gösterilmediği için, izleyicilere doğru miktarlar bildirildiği hâlde rastgele hızlar çalışmıyormuş gibi görünüyordu.",
+  "changelog.v140.counting": "RM: bir izleyicinin yanıtı geciktiğinde sayaçlar, çalışma süresi ve durdurma koşulları, gerçek bir istemcide olduğu gibi işlemeye devam ediyor. Bilgisayar uykudan uyandığında bu arada zamanı gelmiş olan bir güncelleme hemen gönderiliyor.",
+  "changelog.v140.trackers": "RM: izleyicinin yanıtı yerine gelen bir web sayfası, örneğin bir 502 hatası, başarısız bir duyuru sayılıyor ve duyuru 1, 2, 4 dakika gibi giderek uzayan aralıklarla yeniden deneniyor. Önceden duyuru kabul edilmiş sayılıyordu. “İzleyici” sekmesi artık başarısız duyuruları da nedenleriyle birlikte listeliyor.",
+  "changelog.v140.identity": "RM: listede farklı izleyicilerle iki kez yer alan bir torrent, ikisine de aynı kişi kimliği ve aynı anahtarla duyuru yapıyor; gerçek bir istemcide birden fazla izleyicisi olan bir torrent de böyle yapar.",
+  "changelog.v140.stopping": "RM: durdurma artık hızlı. Hiç yanıt vermemiş bir izleyiciye artık haber verilmiyor, diğerlerinin yanıtı en fazla 20 saniye bekleniyor ve programdan çıkıldığında pencere hemen kapanıyor.",
+  "changelog.v140.sessions": "RM: bir oturumdaki torrent’ler, .torrent dosyaları taşınmış ya da silinmiş olsa veya bağlı olmayan bir sürücüde bulunsa bile geri geliyor.",
+  "changelog.v140.files": "Genel: ayarlar ve torrent’ler artık kaybolmuyor. Bozuk bir dosya, varsayılanlarla değiştirilmek yerine kopya olarak saklanıyor. Program zaten açıkken bir kez daha başlatılırsa aynı dosyalarla ikinci bir kopyası çalıştırılmıyor; bunun yerine açık olan pencere öne geliyor.",
+  "changelog.v140.shutdown": "Genel: program artık Windows’un kapatılmasını, yeniden başlatılmasını veya Windows oturumunun kapatılmasını engellemiyor. Önce torrent’leri durduruyor, izleyicilerine haber veriyor ve kendi oturumunu kaydediyor.",
+  "changelog.v140.settings": "Genel: bir torrent’in ayarlarındaki sayısal değerler yalnızca sayı kabul eden alanlara yazılıyor ve boş bırakılan bir alan, düğmelerin yanında adıyla belirtiliyor. Önceden sayı olmayan girişler hiçbir uyarı verilmeden yok sayılıyordu.",
+  "changelog.v140.layout": "Genel: artık 38 dilin hiçbirinde, ne torrent listesinde ne de iletişim kutularında hiçbir şey kesilmiyor; pencere dar, yazı büyük ya da ekran küçük olsa bile.",
+  "changelog.v140.opening": "Genel: torrent’ler, oturumlar ve içlerindeki torrent’lerle birlikte klasörler pencereye sürüklenip bırakılabiliyor ya da komut satırından verilebiliyor; <code>RATIOMASTER_CONFIG_DIR</code> ortam değişkeni de ayarların başka bir klasörde, örneğin bir USB bellekte tutulmasını sağlıyor.",
+  "changelog.v140.performance": "RM: çok sayıda torrent’i aynı anda başlatmak, öykündükleri istemci çalışırken de hızlı; binlerce torrent’i ya da yavaş bir sürücüdeki torrent’leri eklemek de artık pencereyi dondurmuyor.",
+  "changelog.v140.linux": "Genel: program, ICU kitaplığı bulunmayan bir Linux’ta <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> ortam değişkeni ayarlıyken yine açılıyor. 1.2.0 sürümünden beri orada, penceresi görünmeden önce kendiliğinden kapanıyordu.",
+  "changelog.v140.more": "Genel: ayrıca 100’den fazla küçük düzeltme daha; hepsi <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> dosyasında.",
 
   "changelog.v131.macos": "Genel: program macOS üzerinde yine açılıyor. 1.3.0 sürümü orada açıldıktan yarım saniye sonra, penceresi görünmeden önce kendiliğinden kapanıyordu.",
 

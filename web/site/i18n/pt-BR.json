@@ -14,6 +14,7 @@
   "news.title": "Últimas notícias",
   "news.download": "Baixar",
   "news.changelog": "Histórico de versões",
+  "news.v14": "Mais de 100 correções, depois de uma longa revisão de cada parte do programa. Os torrents e as configurações resistem a arquivos corrompidos e a unidades que não estão conectadas, um rastreador lento não reduz mais o total enviado, o programa não atrasa mais o desligamento do Windows e nenhum texto aparece cortado em nenhum dos 38 idiomas. Há também uma nova condição de parada para a proporção upload/download.",
   "news.v131": "Uma correção para macOS, onde a versão 1.3.0 fechava meio segundo depois de ser aberta, antes de sua janela aparecer. Nada muda no Windows e no Linux.",
   "news.v13": "Após uma reinicialização, os torrents agora continuam de onde pararam, todos os torrents de um mesmo cliente compartilham uma única porta como em um cliente real, os avisos do rastreador aparecem no log, e Arquivo > Adicionar torrents de uma pasta... adiciona de uma vez quantos torrents você quiser.",
   "news.v12": "O programa agora fala 38 idiomas, e este site também. Os clientes de código fechado foram analisados a partir do próprio código: novas emulações do BitComet 2.22 e do BitTorrent 7.11.0, o uTorrent 3.6.0 no build atual e as versões atuais do qBittorrent, Deluge, rTorrent, Vuze e BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "O RatioMaster.NET é um pequeno aplicativo independente que simula as estatísticas de upload e download de um torrent junto a quase todos os rastreadores BitTorrent.",
   "download.notAClient": "Isso significa que ele <strong>não</strong> depende do seu cliente BitTorrent (qBittorrent, uTorrent, Azureus, BitComet e outros) e <strong>não</strong> baixa nem envia os arquivos de um torrent. Ele só consegue falsificar as estatísticas de download e upload informadas ao rastreador.",
-  "download.emulations": "O RatioMaster.NET traz emulações de 32 versões dos clientes BitTorrent mais usados: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent e Gnome BT. A versão 1.3 é um único arquivo autônomo: nada para instalar, sem .NET Framework e sem Mono.",
+  "download.emulations": "O RatioMaster.NET traz emulações de 32 versões dos clientes BitTorrent mais usados: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent e Gnome BT. A versão 1.4 é um único arquivo autônomo: nada para instalar, sem .NET Framework e sem Mono.",
   "download.windowsTitle": "Windows 10 e 11",
   "download.windows": "Baixar para Windows",
   "download.windowsArm": "Windows em ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Copia o peer ID, a chave, a porta e o número de peers de um uTorrent, Azureus, BitComet ou ABC em execução.",
   "features.speeds": "Velocidades de upload e download à sua escolha, com variação aleatória opcional e uma nova velocidade aleatória a cada atualização do rastreador.",
   "features.tracker": "Respeita o intervalo de anúncio do rastreador, consulta via scrape o número de seeds e leechers e segue redirecionamentos.",
-  "features.stopConditions": "Para automaticamente após um tempo definido, ou quando seeds, leechers, total enviado, total baixado ou a proporção leechers/seeds ultrapassam um limite.",
+  "features.stopConditions": "Para automaticamente após um tempo definido, ou quando seeds, leechers, total enviado, total baixado, a proporção leechers/seeds ou a proporção upload/download ultrapassam um limite.",
   "features.noLeechers": "Pausa o upload enquanto o rastreador não informar nenhum leecher: se ninguém está baixando, não há para quem enviar dados.",
   "features.connectable": "Responde aos handshakes recebidos de peers na porta anunciada, para que o torrent pareça conectável.",
   "features.network": "Funciona com rastreadores <code>http</code> e <code>https</code>, em IPv4 e IPv6, diretamente ou por meio de um proxy HTTP CONNECT, SOCKS4, SOCKS4a ou SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Histórico de versões do programa",
   "changelog.full": "O histórico completo desde 2005 está em <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: nova condição de parada “Quando a proporção upload/download ≥”. A coluna “Proporção” agora mostra um valor também para os torrents que só semeiam: o que eles enviaram em relação ao tamanho do torrent, como no qBittorrent.",
+  "changelog.v140.speeds": "RM: a lista, a barra de status e o ícone da bandeja mostram as velocidades já com a parte aleatória. Antes, ela ficava de fora, então as velocidades aleatórias pareciam não funcionar, embora os valores informados aos rastreadores estivessem certos.",
+  "changelog.v140.counting": "RM: os contadores, o tempo de execução e as condições de parada continuam funcionando enquanto um rastreador demora a responder, como em um cliente real. Quando o computador sai da suspensão, uma atualização que tenha ficado atrasada nesse meio-tempo é enviada imediatamente.",
+  "changelog.v140.trackers": "RM: uma página web no lugar da resposta do rastreador, como a de um erro 502, conta como um anúncio que falhou, e ele é repetido após 1 minuto, 2, 4 e assim por diante. Antes, ela passava por um anúncio aceito. A aba “Rastreador” agora lista também os anúncios que falharam, com o motivo.",
+  "changelog.v140.identity": "RM: um torrent que está duas vezes na lista, com rastreadores diferentes, anuncia aos dois com o mesmo peer ID e a mesma chave, como faz um torrent com vários rastreadores em um cliente real.",
+  "changelog.v140.stopping": "RM: parar torrents agora é rápido. Um rastreador que nunca respondeu não é mais avisado da parada, os outros são aguardados por no máximo 20 segundos, e a janela fecha imediatamente quando você sai do programa.",
+  "changelog.v140.sessions": "RM: os torrents de uma sessão voltam mesmo quando seus arquivos .torrent foram movidos ou excluídos, ou estão em uma unidade que não está conectada.",
+  "changelog.v140.files": "Geral: as configurações e os torrents não se perdem mais. Um arquivo corrompido é mantido como cópia, em vez de ser substituído pelas configurações padrão, e abrir o programa de novo traz para a frente a janela que já está aberta, em vez de executar uma segunda instância com os mesmos arquivos.",
+  "changelog.v140.shutdown": "Geral: o programa não impede mais o Windows de desligar, reiniciar ou encerrar a sessão do usuário. Antes disso, os torrents são parados, os rastreadores são avisados e a sessão do programa é salva.",
+  "changelog.v140.settings": "Geral: os valores numéricos das configurações de um torrent são digitados em campos que só aceitam números, e um campo deixado em branco é indicado ao lado dos botões. Antes, o que não fosse número era ignorado sem nenhum aviso.",
+  "changelog.v140.layout": "Geral: nada mais aparece cortado em nenhum dos 38 idiomas, nem na lista de torrents nem nas caixas de diálogo, mesmo em uma janela estreita, com texto grande ou em uma tela pequena.",
+  "changelog.v140.opening": "Geral: torrents, sessões e pastas inteiras podem ser arrastados para a janela ou informados na linha de comando, e a variável de ambiente <code>RATIOMASTER_CONFIG_DIR</code> permite guardar as configurações em outra pasta, por exemplo em um pen drive.",
+  "changelog.v140.performance": "RM: iniciar muitos torrents de uma vez é rápido mesmo quando o cliente que eles emulam está em execução, e adicionar milhares de torrents, ou torrents de uma unidade lenta, não trava mais a janela.",
+  "changelog.v140.linux": "Geral: o programa volta a abrir em um Linux sem a biblioteca ICU quando a variável de ambiente <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> está definida. Desde a versão 1.2.0, ele fechava lá antes de sua janela aparecer.",
+  "changelog.v140.more": "Geral: além disso, mais de 100 correções menores, todas em <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Geral: o programa volta a abrir no macOS. Lá, a versão 1.3.0 fechava meio segundo depois de ser aberta, antes de sua janela aparecer.",
 

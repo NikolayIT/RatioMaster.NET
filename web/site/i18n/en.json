@@ -14,6 +14,7 @@
   "news.title": "Latest news",
   "news.download": "Download",
   "news.changelog": "Changelog",
+  "news.v14": "More than 100 fixes, after a long look at every part of the program. Torrents and settings survive damaged files and missing drives, a slow tracker no longer costs upload, Windows shuts down without being held up, and no text is cut off in any of the 38 languages. There is also a new stop condition for the upload/download ratio.",
   "news.v131": "A fix for macOS, where version 1.3.0 closed half a second after it was started, before its window appeared. Nothing changes on Windows and Linux.",
   "news.v13": "Torrents now continue from where they got to after a restart, all torrents of one client share one port as in a real client, tracker warnings show in the log, and File > Add torrents from folder... adds any number of torrents at once.",
   "news.v12": "The program now speaks 38 languages, and so does this site. The closed-source clients were read from their own code: new BitComet 2.22 and BitTorrent 7.11.0 emulations, uTorrent 3.6.0 at its current build, and current qBittorrent, Deluge, rTorrent, Vuze and BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET is a small standalone application which fakes upload and download stats of a torrent to almost all BitTorrent trackers.",
   "download.notAClient": "This means that it does <strong>not</strong> rely on your BitTorrent client (qBittorrent, uTorrent, Azureus, BitComet and others) and it will <strong>not</strong> download or upload the files of a torrent. It can only fake the download and upload statistics reported to the tracker.",
-  "download.emulations": "RatioMaster.NET has built-in emulations of 32 versions of the most commonly used BitTorrent clients: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent and Gnome BT. Version 1.3 is a single self-contained file: nothing to install, no .NET Framework and no Mono.",
+  "download.emulations": "RatioMaster.NET has built-in emulations of 32 versions of the most commonly used BitTorrent clients: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent and Gnome BT. Version 1.4 is a single self-contained file: nothing to install, no .NET Framework and no Mono.",
   "download.windowsTitle": "Windows 10 and 11",
   "download.windows": "Download for Windows",
   "download.windowsArm": "Windows on ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Copies the peer id, key, port and peer count out of a running uTorrent, Azureus, BitComet or ABC.",
   "features.speeds": "Selectable upload and download speeds, with optional random jitter and a fresh random speed on every tracker update.",
   "features.tracker": "Honours the tracker’s announce interval, scrapes for seeders and leechers, and follows redirects.",
-  "features.stopConditions": "Stops automatically after a time, or when seeders, leechers, uploaded, downloaded or the leecher/seeder ratio crosses a limit.",
+  "features.stopConditions": "Stops automatically after a time, or when seeders, leechers, uploaded, downloaded, the leecher/seeder ratio or the upload/download ratio crosses a limit.",
   "features.noLeechers": "Pauses the upload while the tracker reports no leechers: with nobody downloading there is nobody to upload to.",
   "features.connectable": "Answers incoming peer handshakes on the announced port so the torrent looks connectable.",
   "features.network": "Works with <code>http</code> and <code>https</code> trackers, over IPv4 and IPv6, directly or through an HTTP CONNECT, SOCKS4, SOCKS4a or SOCKS5 proxy.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Program changelog",
   "changelog.full": "The full changelog since 2005 is in <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: new stop condition “When upload/download ratio ≥”. The Ratio column now has a number for seeds as well: what they uploaded against the size of the torrent, as in qBittorrent.",
+  "changelog.v140.speeds": "RM: the list, the status bar and the tray show the speeds with their random part. They used to leave it out, so random speeds looked as if they did not work, although the trackers were told the right amounts.",
+  "changelog.v140.counting": "RM: the counters, the running time and the stop conditions go on while a tracker takes its time to answer, as in a real client. When the computer wakes up from sleep, an update that fell due meanwhile is sent at once.",
+  "changelog.v140.trackers": "RM: a web page in the place of a tracker’s answer, an error 502 for example, counts as a failed announce and is tried again after 1 minute, 2, 4 and so on. It used to pass for an accepted one. The Tracker tab lists failed announces too, with the reason.",
+  "changelog.v140.identity": "RM: a torrent that is in the list twice with different trackers announces to both with the same peer id and key, as one torrent with several trackers does in a real client.",
+  "changelog.v140.stopping": "RM: stopping is quick. A tracker that never answered is not told about it any more, the others are waited for 20 seconds at most, and the window closes at once when the program quits.",
+  "changelog.v140.sessions": "RM: the torrents of a session come back also when their .torrent files were moved or deleted, or are on a drive that is not connected.",
+  "changelog.v140.files": "Global: settings and torrents no longer get lost. A damaged file is kept as a copy instead of being replaced with the defaults, and starting the program again brings up the window that is already open instead of running a second copy on the same files.",
+  "changelog.v140.shutdown": "Global: the program no longer keeps Windows from shutting down, restarting or signing out. It stops the torrents, tells their trackers and saves the session first.",
+  "changelog.v140.settings": "Global: the settings of a torrent are typed into boxes that take only numbers, and a box that is left empty is named next to the buttons. What was not a number used to be ignored without a word.",
+  "changelog.v140.layout": "Global: nothing is cut off any more in any of the 38 languages, neither in the torrent list nor in the dialogs, also in a narrow window, with large text or on a small screen.",
+  "changelog.v140.opening": "Global: torrents, sessions and whole folders can be dropped on the window or given on the command line, and the environment variable <code>RATIOMASTER_CONFIG_DIR</code> puts the settings into another folder, on a USB stick for example.",
+  "changelog.v140.performance": "RM: starting many torrents at once is fast also while the client they emulate is running, and adding thousands of torrents, or torrents from a slow drive, no longer freezes the window.",
+  "changelog.v140.linux": "Global: the program starts again on a Linux without the ICU library when <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> is set. Since version 1.2.0 it closed there before its window appeared.",
+  "changelog.v140.more": "Global: and more than 100 smaller fixes, all of them in <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Global: the program starts on macOS again. Version 1.3.0 closed there half a second after it was started, before its window appeared.",
 

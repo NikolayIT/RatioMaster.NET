@@ -14,6 +14,7 @@
   "news.title": "Ultimele noutăți",
   "news.download": "Descărcare",
   "news.changelog": "Modificări",
+  "news.v14": "Peste 100 de corecții, în urma unei verificări îndelungate a tuturor părților programului. Fișierele deteriorate și unitățile neconectate nu mai duc la pierderea torrentelor sau a setărilor, încărcarea nu mai are de suferit din cauza unui tracker lent, programul nu mai întârzie închiderea Windows-ului, iar textele nu mai sunt trunchiate în niciuna dintre cele 38 de limbi. Există și o condiție de oprire nouă, bazată pe raportul încărcare/descărcare.",
   "news.v131": "O corecție pentru macOS, unde versiunea 1.3.0 se închidea la o jumătate de secundă după pornire, înainte să apară fereastra. Pe Windows și Linux nu se schimbă nimic.",
   "news.v13": "Torrentele continuă acum, după o repornire, de unde ajunseseră, toate torrentele aceluiași client folosesc în comun un singur port ca la un client real, avertismentele trackerului apar în jurnal, iar Fișier > Adaugă torrente dintr-un folder… adaugă deodată oricâte torrente.",
   "news.v12": "Programul vorbește acum 38 de limbi, la fel ca acest site. Clienții cu sursă închisă au fost studiați direct din propriul lor cod: emulări noi pentru BitComet 2.22 și BitTorrent 7.11.0, uTorrent 3.6.0 la build-ul actual și versiunile actuale de qBittorrent, Deluge, rTorrent, Vuze și BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET este o aplicație mică, de sine stătătoare, care raportează statistici false de încărcare și descărcare ale unui torrent către aproape toate trackerele BitTorrent.",
   "download.notAClient": "Asta înseamnă că <strong>nu</strong> depinde de clientul dumneavoastră BitTorrent (qBittorrent, uTorrent, Azureus, BitComet și alții) și <strong>nu</strong> descarcă și nici nu încarcă fișierele unui torrent. Poate doar să falsifice statisticile de descărcare și încărcare raportate trackerului.",
-  "download.emulations": "RatioMaster.NET include emulări pentru 32 de versiuni ale celor mai folosiți clienți BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent și Gnome BT. Versiunea 1.3 este un singur fișier autonom: nu trebuie instalat nimic și nu are nevoie nici de .NET Framework, nici de Mono.",
+  "download.emulations": "RatioMaster.NET include emulări pentru 32 de versiuni ale celor mai folosiți clienți BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent și Gnome BT. Versiunea 1.4 este un singur fișier autonom: nu trebuie instalat nimic și nu are nevoie nici de .NET Framework, nici de Mono.",
   "download.windowsTitle": "Windows 10 și 11",
   "download.windows": "Descărcare pentru Windows",
   "download.windowsArm": "Windows pe ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Copiază valorile pentru „ID partener”, „Cheie” și „Port”, precum și numărul de parteneri, dintr-un client uTorrent, Azureus, BitComet sau ABC care rulează.",
   "features.speeds": "Viteze de încărcare și descărcare la alegere, cu un adaos aleatoriu opțional și o nouă viteză aleatorie la fiecare anunț către tracker.",
   "features.tracker": "Respectă intervalul de anunț al trackerului, cere prin scrape numărul de seederi și leecheri și urmează redirecționările.",
-  "features.stopConditions": "Se oprește automat după un anumit timp sau când numărul de seederi sau de leecheri, totalul încărcat sau descărcat ori raportul leecheri/seederi trece de o limită.",
+  "features.stopConditions": "Se oprește automat după un anumit timp sau când numărul de seederi sau de leecheri, totalul încărcat sau descărcat, raportul leecheri/seederi ori raportul încărcare/descărcare trece de o limită.",
   "features.noLeechers": "Suspendă încărcarea cât timp trackerul nu raportează niciun leecher: când nimeni nu descarcă, nu are cui să încarce.",
   "features.connectable": "Răspunde la handshake-urile primite de la parteneri pe portul anunțat, astfel încât torrentul pare conectabil.",
   "features.network": "Funcționează cu trackere <code>http</code> și <code>https</code>, prin IPv4 și IPv6, direct sau printr-un proxy HTTP CONNECT, SOCKS4, SOCKS4a sau SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Istoricul modificărilor",
   "changelog.full": "Istoricul complet al modificărilor, din 2005 încoace, se află în <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: condiție de oprire nouă: „Când raportul încărcare/descărcare ≥”. Coloana Raport afișează acum o valoare și pentru torrentele care se distribuie: cât au încărcat față de dimensiunea torrentului, ca în qBittorrent.",
+  "changelog.v140.speeds": "RM: lista, bara de stare și zona de notificare afișează vitezele împreună cu partea lor aleatorie. Înainte, această parte lipsea, așa că vitezele aleatorii păreau să nu funcționeze, deși cantitățile raportate trackerelor erau corecte.",
+  "changelog.v140.counting": "RM: cât timp un tracker întârzie să răspundă, contoarele și timpul de rulare merg mai departe, iar condițiile de oprire rămân active, ca la un client real. Când computerul iese din repaus, o actualizare care ar fi trebuit trimisă între timp pleacă imediat.",
+  "changelog.v140.trackers": "RM: o pagină web primită în locul răspunsului unui tracker, de exemplu o eroare 502, contează ca anunț eșuat, iar anunțul este trimis din nou după 1 minut, apoi după 2, 4 și așa mai departe. Înainte, anunțul trecea drept acceptat. Fila Tracker afișează și anunțurile eșuate, împreună cu motivul.",
+  "changelog.v140.identity": "RM: un torrent care se află de două ori în listă, cu trackere diferite, se anunță la ambele cu același ID de partener și aceeași cheie, așa cum face, într-un client real, un torrent cu mai multe trackere.",
+  "changelog.v140.stopping": "RM: torrentele se opresc repede. Un tracker care nu a răspuns niciodată nu mai este înștiințat, răspunsul celorlalte este așteptat cel mult 20 de secunde, iar fereastra se închide imediat la ieșirea din program.",
+  "changelog.v140.sessions": "RM: torrentele unei sesiuni sunt restabilite chiar dacă fișierele lor .torrent au fost mutate sau șterse ori se află pe o unitate care nu este conectată.",
+  "changelog.v140.files": "General: setările și torrentele nu se mai pierd. Un fișier deteriorat este păstrat sub formă de copie, în loc să fie înlocuit cu valorile implicite, iar dacă programul este pornit a doua oară, apare fereastra deja deschisă, nu o a doua instanță care lucrează cu aceleași fișiere.",
+  "changelog.v140.shutdown": "General: programul nu mai împiedică închiderea sau repornirea Windows-ului și nici deconectarea utilizatorului. Mai întâi oprește torrentele, înștiințează trackerele lor și salvează sesiunea.",
+  "changelog.v140.settings": "General: setările numerice ale unui torrent se introduc în câmpuri care acceptă doar numere, iar numele unui câmp lăsat gol apare lângă butoane. Înainte, ceea ce nu era un număr era ignorat fără niciun avertisment.",
+  "changelog.v140.layout": "General: nimic nu mai este trunchiat în niciuna dintre cele 38 de limbi, nici în lista de torrente, nici în ferestrele de dialog, nici măcar într-o fereastră îngustă, cu text mare sau pe un ecran mic.",
+  "changelog.v140.opening": "General: puteți trage în fereastră sau indica în linia de comandă torrente, sesiuni și foldere întregi, iar variabila de mediu <code>RATIOMASTER_CONFIG_DIR</code> permite păstrarea setărilor în alt folder, de exemplu pe un stick USB.",
+  "changelog.v140.performance": "RM: pornirea simultană a multor torrente este acum rapidă și atunci când rulează clientul emulat, iar adăugarea a mii de torrente sau a unor torrente de pe o unitate lentă nu mai blochează fereastra.",
+  "changelog.v140.linux": "General: programul pornește din nou pe un sistem Linux fără biblioteca ICU atunci când este setată variabila <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Începând cu versiunea 1.2.0, acolo se închidea înainte să apară fereastra.",
+  "changelog.v140.more": "General: și peste 100 de corecții mai mici, toate enumerate în <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "General: programul pornește din nou pe macOS. Acolo, versiunea 1.3.0 se închidea la o jumătate de secundă după pornire, înainte să apară fereastra.",
 

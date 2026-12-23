@@ -14,6 +14,7 @@
   "news.title": "Berita terbaru",
   "news.download": "Unduh",
   "news.changelog": "Catatan perubahan",
+  "news.v14": "Lebih dari 100 perbaikan setelah setiap bagian program ditinjau secara menyeluruh. Torrent dan pengaturan tidak lagi hilang meskipun ada berkas yang rusak atau drive yang tidak terhubung, pelacak yang lambat tidak lagi mengurangi jumlah unggahan, program tidak lagi menghalangi Windows saat akan dimatikan, dan tidak ada lagi teks yang terpotong dalam bahasa mana pun dari 38 bahasa yang tersedia. Ada juga kondisi berhenti baru berdasarkan rasio unggah/unduh.",
   "news.v131": "Perbaikan untuk macOS: di sana, versi 1.3.0 tertutup sendiri setengah detik setelah dijalankan, sebelum jendelanya muncul. Tidak ada yang berubah di Windows dan Linux.",
   "news.v13": "Torrent kini melanjutkan dari titik yang sudah dicapainya setelah dimulai ulang, semua torrent dari satu klien memakai satu port bersama seperti pada klien asli, peringatan dari pelacak ditampilkan di log, dan perintah Berkas > Tambah torrent dari folder... menambahkan torrent sebanyak apa pun sekaligus.",
   "news.v12": "Program ini kini tersedia dalam 38 bahasa, begitu pula situs ini. Kode klien bersumber tertutup dianalisis secara langsung: emulasi baru BitComet 2.22 dan BitTorrent 7.11.0, uTorrent 3.6.0 pada build terbarunya, serta versi terkini qBittorrent, Deluge, rTorrent, Vuze, dan BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET adalah aplikasi kecil mandiri yang melaporkan statistik palsu tentang unggahan dan unduhan sebuah torrent ke hampir semua pelacak BitTorrent.",
   "download.notAClient": "Artinya, program ini <strong>tidak</strong> bergantung pada klien BitTorrent Anda (qBittorrent, uTorrent, Azureus, BitComet, dan lainnya) dan <strong>tidak</strong> akan mengunduh atau mengunggah berkas sebuah torrent. Program ini hanya dapat memalsukan statistik unduhan dan unggahan yang dilaporkan ke pelacak.",
-  "download.emulations": "RatioMaster.NET memiliki emulasi bawaan untuk 32 versi klien BitTorrent yang paling banyak digunakan: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent, dan Gnome BT. Versi 1.3 berupa satu berkas mandiri: tidak ada yang perlu dipasang, tanpa .NET Framework, dan tanpa Mono.",
+  "download.emulations": "RatioMaster.NET memiliki emulasi bawaan untuk 32 versi klien BitTorrent yang paling banyak digunakan: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent, dan Gnome BT. Versi 1.4 berupa satu berkas mandiri: tidak ada yang perlu dipasang, tanpa .NET Framework, dan tanpa Mono.",
   "download.windowsTitle": "Windows 10 dan 11",
   "download.windows": "Unduh untuk Windows",
   "download.windowsArm": "Windows di ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Menyalin ID peer, kunci, port, dan jumlah peer dari uTorrent, Azureus, BitComet, atau ABC yang sedang berjalan.",
   "features.speeds": "Kecepatan unggah dan unduh yang dapat dipilih, dengan tambahan acak opsional dan kecepatan acak baru pada setiap pembaruan ke pelacak.",
   "features.tracker": "Mematuhi interval pengumuman dari pelacak, melakukan scrape untuk jumlah seeder dan leecher, serta mengikuti pengalihan.",
-  "features.stopConditions": "Berhenti otomatis setelah waktu tertentu atau saat jumlah seeder, jumlah leecher, jumlah data yang diunggah, jumlah data yang diunduh, atau rasio leecher/seeder melewati batas.",
+  "features.stopConditions": "Berhenti otomatis setelah waktu tertentu atau saat jumlah seeder, jumlah leecher, jumlah data yang diunggah, jumlah data yang diunduh, rasio leecher/seeder, atau rasio unggah/unduh melewati batas.",
   "features.noLeechers": "Menjeda unggahan selama pelacak melaporkan tidak ada leecher: jika tidak ada yang mengunduh, tidak ada pula yang bisa menerima unggahan.",
   "features.connectable": "Membalas handshake masuk dari peer pada port yang diumumkan agar torrent tampak dapat dihubungi.",
   "features.network": "Bekerja dengan pelacak <code>http</code> dan <code>https</code>, melalui IPv4 dan IPv6, secara langsung atau lewat proksi HTTP CONNECT, SOCKS4, SOCKS4a, atau SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Catatan perubahan program",
   "changelog.full": "Catatan perubahan lengkap sejak 2005 ada di <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: kondisi berhenti baru “Jika rasio unggah/unduh ≥”. Kolom “Rasio” kini juga menampilkan angka untuk torrent yang sedang berbagi: jumlah data yang diunggah dibandingkan dengan ukuran torrent, seperti di qBittorrent.",
+  "changelog.v140.speeds": "RM: kecepatan yang ditampilkan di daftar, bilah status, dan baki sistem kini mencakup tambahan dari “+ acak”. Sebelumnya tambahan ini tidak disertakan, sehingga kecepatan acak tampak tidak berfungsi, padahal jumlah yang dilaporkan ke pelacak sudah benar.",
+  "changelog.v140.counting": "RM: selama menunggu respons pelacak, jumlah unggahan, jumlah unduhan, dan waktu berjalan kini terus dihitung dan kondisi berhenti tetap berlaku, seperti pada klien asli. Saat komputer bangun dari mode tidur, pembaruan yang jatuh tempo selama itu langsung dikirim.",
+  "changelog.v140.trackers": "RM: jika yang diterima adalah halaman web, bukan respons pelacak, misalnya halaman galat 502, program kini menganggapnya sebagai pengumuman yang gagal dan mencobanya lagi setelah 1 menit, 2 menit, 4 menit, dan seterusnya. Sebelumnya, hal itu dianggap sebagai pengumuman yang diterima pelacak. Tab “Pelacak” kini juga menampilkan pengumuman yang gagal beserta alasannya.",
+  "changelog.v140.identity": "RM: torrent yang ada dua kali di daftar dengan pelacak yang berbeda kini mengumumkan ke kedua pelacak dengan ID peer dan kunci yang sama, seperti satu torrent pada klien asli.",
+  "changelog.v140.stopping": "RM: menghentikan torrent kini berlangsung cepat. Pelacak yang belum pernah merespons tidak lagi diberi tahu, pelacak lainnya ditunggu paling lama 20 detik, dan jendela langsung tertutup saat Anda keluar dari program.",
+  "changelog.v140.sessions": "RM: torrent dari sebuah sesi kini tetap dipulihkan meskipun berkas .torrent-nya sudah dipindahkan atau dihapus, atau berada di drive yang tidak terhubung.",
+  "changelog.v140.files": "Umum: pengaturan dan torrent tidak lagi hilang. Berkas yang rusak disimpan sebagai salinan, bukan langsung diganti dengan pengaturan bawaan, dan bila program dijalankan sekali lagi, jendela yang sudah terbuka akan ditampilkan alih-alih menjalankan program kedua dengan berkas yang sama.",
+  "changelog.v140.shutdown": "Umum: program tidak lagi menghalangi Windows saat akan dimatikan, dimulai ulang, atau saat pengguna keluar dari akunnya. Program lebih dulu menghentikan torrent, memberi tahu pelacaknya, dan menyimpan sesi.",
+  "changelog.v140.settings": "Umum: kotak isian angka di pengaturan torrent kini hanya menerima angka, dan jika ada kotak yang dibiarkan kosong, namanya ditampilkan di samping tombol. Sebelumnya, isian yang bukan angka diabaikan tanpa pemberitahuan.",
+  "changelog.v140.layout": "Umum: tidak ada lagi yang terpotong dalam bahasa mana pun dari 38 bahasa yang tersedia, baik di daftar torrent maupun di dialog, termasuk saat jendela sempit, teks berukuran besar, atau layar kecil.",
+  "changelog.v140.opening": "Umum: torrent, sesi, dan folder beserta isinya kini dapat diseret ke jendela atau ditentukan di baris perintah, dan dengan variabel lingkungan <code>RATIOMASTER_CONFIG_DIR</code> pengaturan dapat disimpan di folder lain, misalnya di flash drive USB.",
+  "changelog.v140.performance": "RM: memulai banyak torrent sekaligus kini tetap cepat meskipun klien yang diemulasikan sedang berjalan, dan menambahkan ribuan torrent, atau torrent dari drive yang lambat, tidak lagi membuat jendela macet.",
+  "changelog.v140.linux": "Umum: program kembali dapat dijalankan di Linux yang tidak memiliki pustaka ICU jika <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> diatur. Sejak versi 1.2.0, program tertutup sendiri di sana sebelum jendelanya muncul.",
+  "changelog.v140.more": "Umum: dan lebih dari 100 perbaikan kecil lainnya, semuanya tercantum di <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Umum: program kembali dapat dijalankan di macOS. Di sana, versi 1.3.0 tertutup sendiri setengah detik setelah dijalankan, sebelum jendelanya muncul.",
 

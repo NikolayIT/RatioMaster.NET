@@ -14,6 +14,7 @@
   "news.title": "Novice",
   "news.download": "Prenesi",
   "news.changelog": "Seznam sprememb",
+  "news.v14": "Več kot 100 popravkov po temeljitem pregledu vseh delov programa. Torrenti in nastavitve se ne izgubijo več zaradi poškodovane datoteke ali nepriključenega pogona, počasen sledilnik ne ustavlja števca poslanih podatkov, program ne ovira zaustavitve sistema Windows, besedila pa niso odrezana v nobenem od 38 jezikov. Dodan je tudi nov pogoj za ustavitev glede na razmerje poslanih in prejetih podatkov.",
   "news.v131": "Popravek za macOS, kjer se je različica 1.3.0 zapirala pol sekunde po zagonu, preden se je prikazalo njeno okno. V sistemih Windows in Linux se nič ne spremeni.",
   "news.v13": "Torrenti po ponovnem zagonu zdaj nadaljujejo tam, kjer so ostali, vsi torrenti enega odjemalca si delijo ista vrata tako kot pri pravem odjemalcu, opozorila sledilnika so prikazana v dnevniku, ukaz Datoteka > Dodaj torrente iz mape... pa naenkrat doda poljubno število torrentov.",
   "news.v12": "Program zdaj govori 38 jezikov, prav tako ta spletna stran. Pri odjemalcih z zaprto kodo smo izhajali neposredno iz njihove lastne kode: novi emulaciji BitComet 2.22 in BitTorrent 7.11.0, uTorrent 3.6.0 v trenutni graditvi ter trenutne različice qBittorrent, Deluge, rTorrent, Vuze in BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET je majhen samostojen program, ki skoraj vsem sledilnikom BitTorrent sporoča ponarejeno statistiko pošiljanja in prejemanja torrenta.",
   "download.notAClient": "To pomeni, da <strong>ni</strong> odvisen od vašega odjemalca BitTorrent (qBittorrent, uTorrent, Azureus, BitComet in drugi) in da datotek torrenta <strong>ne</strong> prejema ne pošilja. Ponareja lahko samo statistiko prejemanja in pošiljanja, ki jo sporoča sledilniku.",
-  "download.emulations": "RatioMaster.NET ima vgrajene emulacije 32 različic najpogosteje uporabljanih odjemalcev BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent in Gnome BT. Različica 1.3 je ena sama samostojna datoteka: ničesar ni treba namestiti, .NET Framework in Mono pa nista potrebna.",
+  "download.emulations": "RatioMaster.NET ima vgrajene emulacije 32 različic najpogosteje uporabljanih odjemalcev BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent in Gnome BT. Različica 1.4 je ena sama samostojna datoteka: ničesar ni treba namestiti, .NET Framework in Mono pa nista potrebna.",
   "download.windowsTitle": "Windows 10 in 11",
   "download.windows": "Prenesi za Windows",
   "download.windowsArm": "Windows na ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Kopira ID soležnika, ključ, vrata in število soležnikov iz zagnanega odjemalca uTorrent, Azureus, BitComet ali ABC.",
   "features.speeds": "Nastavljive hitrosti pošiljanja in prejemanja, po želji z naključnim nihanjem in novo naključno hitrostjo ob vsaki posodobitvi pri sledilniku.",
   "features.tracker": "Upošteva interval obveščanja, ki ga določi sledilnik, z zahtevami scrape pridobiva število sejalcev in pijavk ter sledi preusmeritvam.",
-  "features.stopConditions": "Samodejno se ustavi po preteku časa ali ko število sejalcev ali pijavk, količina poslanih ali prejetih podatkov ali razmerje pijavk in sejalcev preseže mejo.",
+  "features.stopConditions": "Samodejno se ustavi po preteku časa ali ko število sejalcev ali pijavk, količina poslanih ali prejetih podatkov, razmerje pijavk in sejalcev ali razmerje poslanih in prejetih podatkov preseže mejo.",
   "features.noLeechers": "Začasno ustavi pošiljanje, ko sledilnik ne javlja nobene pijavke: če nihče ne prejema, ni nikogar, ki bi mu pošiljali.",
   "features.connectable": "Odgovarja na dohodna rokovanja soležnikov na vratih, sporočenih sledilniku, da je torrent videti dosegljiv.",
   "features.network": "Deluje s sledilniki <code>http</code> in <code>https</code>, v omrežjih IPv4 in IPv6, neposredno ali prek strežnika proxy HTTP CONNECT, SOCKS4, SOCKS4a ali SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Seznam sprememb programa",
   "changelog.full": "Celoten seznam sprememb od leta 2005 je v datoteki <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: nov pogoj za ustavitev »Ko je razmerje poslano/prejeto ≥«. Stolpec »Razmerje« zdaj prikazuje vrednost tudi pri torrentih, ki jih samo sejete: razmerje med količino poslanih podatkov in velikostjo torrenta, tako kot v programu qBittorrent.",
+  "changelog.v140.speeds": "RM: seznam, vrstica stanja in opis ikone v sistemski vrstici prikazujejo hitrosti skupaj z naključno vrednostjo, ki jo prišteva možnost »+ naključno«. Prej so jo izpuščali, zato je bilo videti, kot da naključne hitrosti ne delujejo, čeprav so se sledilnikom sporočale pravilne količine podatkov.",
+  "changelog.v140.counting": "RM: ko sledilnik odlaša z odgovorom, se števci in čas delovanja ne ustavijo več, pogoji za ustavitev pa se še naprej preverjajo, tako kot pri pravem odjemalcu. Ko se računalnik prebudi iz spanja, se takoj pošlje posodobitev, ki bi morala biti medtem že poslana.",
+  "changelog.v140.trackers": "RM: če namesto odgovora sledilnika pride spletna stran, na primer z napako 502, obvestilo sledilniku velja za neuspelo in se ponovi čez 1 minuto, nato čez 2, 4 in tako naprej. Prej je veljalo za sprejeto. Zavihek »Sledilnik« zdaj prikazuje tudi neuspela obvestila skupaj z razlogom.",
+  "changelog.v140.identity": "RM: torrent, ki je na seznamu dvakrat z različnima sledilnikoma, obema pošilja obvestila z istim ID-jem soležnika in istim ključem, tako kot to pri pravem odjemalcu počne en torrent z več sledilniki.",
+  "changelog.v140.stopping": "RM: ustavljanje torrentov je zdaj hitro. Sledilnik, ki se ni nikoli odzval, o tem ni več obveščen, na odgovor drugih se čaka največ 20 sekund, ob izhodu iz programa pa se okno zapre takoj.",
+  "changelog.v140.sessions": "RM: torrenti iz seje se vrnejo, tudi če so bile njihove datoteke .torrent premaknjene ali izbrisane ali pa so na pogonu, ki ni priključen.",
+  "changelog.v140.files": "Splošno: nastavitve in torrenti se ne izgubljajo več. Poškodovana datoteka se ohrani kot kopija, namesto da bi jo nadomestile privzete nastavitve. Če program zaženete še enkrat, se prikaže okno, ki je že odprto, namesto da bi se z istimi datotekami zagnal drugi primerek programa.",
+  "changelog.v140.shutdown": "Splošno: program ne preprečuje več zaustavitve in ponovnega zagona sistema Windows ter odjave iz njega. Preden se zapre, ustavi torrente, o tem obvesti njihove sledilnike in shrani sejo.",
+  "changelog.v140.settings": "Splošno: številska polja v nastavitvah torrenta zdaj sprejemajo samo števila, ime polja, ki je ostalo prazno, pa se izpiše ob gumbih. Prej je bilo vse, kar ni bilo število, prezrto brez kakršnega koli opozorila.",
+  "changelog.v140.layout": "Splošno: v nobenem od 38 jezikov ni več nič odrezano, ne na seznamu torrentov ne v pogovornih oknih, niti v ozkem oknu, pri velikem besedilu ali na majhnem zaslonu.",
+  "changelog.v140.opening": "Splošno: torrente, seje in cele mape lahko povlečete in spustite v okno ali jih navedete v ukazni vrstici, spremenljivka okolja <code>RATIOMASTER_CONFIG_DIR</code> pa omogoča, da so nastavitve v drugi mapi, na primer na ključku USB.",
+  "changelog.v140.performance": "RM: hkratni zagon številnih torrentov je hiter tudi takrat, ko je zagnan odjemalec, ki ga emulirajo, dodajanje več tisoč torrentov ali torrentov s počasnega pogona pa ne blokira več okna.",
+  "changelog.v140.linux": "Splošno: program se v Linuxu brez knjižnice ICU spet zažene, kadar je nastavljena spremenljivka okolja <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Od različice 1.2.0 se je tam zapiral, preden se je prikazalo njegovo okno.",
+  "changelog.v140.more": "Splošno: poleg tega še več kot 100 manjših popravkov; vsi so navedeni v datoteki <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Splošno: program se v sistemu macOS spet zažene. Različica 1.3.0 se je tam zapirala pol sekunde po zagonu, preden se je prikazalo njeno okno.",
 

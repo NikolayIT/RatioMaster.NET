@@ -14,6 +14,7 @@
   "news.title": "Naujausios žinios",
   "news.download": "Atsisiųsti",
   "news.changelog": "Pakeitimai",
+  "news.v14": "Daugiau nei 100 pataisymų, atidžiai peržiūrėjus kiekvieną programos dalį. Torentai ir nustatymai išlieka, net jei failas pažeistas ar diskas neprijungtas, lėtas seklys nebemažina išsiųsto kiekio, programa nebesulaiko Windows išjungimo, o tekstas nebenukerpamas, kad ir kuri iš 38 kalbų būtų pasirinkta. Be to, atsirado nauja stabdymo sąlyga – išsiuntimo/atsiuntimo santykis.",
   "news.v131": "Pataisymas, skirtas macOS sistemai, kurioje 1.3.0 versija užsidarydavo praėjus pusei sekundės po paleidimo, prieš pasirodant jos langui. Windows ir Linux sistemose niekas nesikeičia.",
   "news.v13": "Po paleidimo iš naujo torentai dabar tęsia nuo ten, kur buvo sustoję, visi vieno kliento torentai naudoja vieną bendrą prievadą, kaip tikrajame kliente, seklio įspėjimai rodomi žurnale, o komanda Failas > Pridėti torentus iš aplanko... vienu metu prideda bet kiek torentų.",
   "news.v12": "Programa dabar kalba 38 kalbomis, kaip ir ši svetainė. Uždarojo kodo klientai ištirti pagal jų pačių kodą: naujos BitComet 2.22 ir BitTorrent 7.11.0 emuliacijos, uTorrent 3.6.0 su dabartiniu leidimu ir naujausios qBittorrent, Deluge, rTorrent, Vuze bei BitTornado versijos.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET – tai nedidelė savarankiška programa, kuri beveik visiems BitTorrent sekliams pateikia suklastotą torento išsiuntimo ir atsiuntimo statistiką.",
   "download.notAClient": "Tai reiškia, kad ji <strong>nepriklauso</strong> nuo jūsų BitTorrent kliento (qBittorrent, uTorrent, Azureus, BitComet ir kitų) ir <strong>neatsisiunčia bei neišsiunčia</strong> torento failų. Ji gali tik suklastoti sekliui pateikiamą atsiuntimo ir išsiuntimo statistiką.",
-  "download.emulations": "RatioMaster.NET turi įtaisytas dažniausiai naudojamų BitTorrent klientų 32 versijų emuliacijas: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ir Gnome BT. 1.3 versija – tai vienas savarankiškas failas: nieko nereikia diegti, nereikia nei .NET Framework, nei Mono.",
+  "download.emulations": "RatioMaster.NET turi įtaisytas dažniausiai naudojamų BitTorrent klientų 32 versijų emuliacijas: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ir Gnome BT. 1.4 versija – tai vienas savarankiškas failas: nieko nereikia diegti, nereikia nei .NET Framework, nei Mono.",
   "download.windowsTitle": "Windows 10 ir 11",
   "download.windows": "Atsisiųsti Windows versiją",
   "download.windowsArm": "Windows ARM įrenginiams",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Nukopijuoja dalyvio ID, raktą, prievadą ir dalyvių skaičių iš veikiančio uTorrent, Azureus, BitComet ar ABC.",
   "features.speeds": "Pasirenkami išsiuntimo ir atsiuntimo greičiai su pasirinktiniu atsitiktiniu priedu ir nauju atsitiktiniu greičiu kiekvieno pranešimo sekliui metu.",
   "features.tracker": "Laikosi seklio nurodyto pranešimų intervalo, scrape užklausomis sužino skleidėjų ir siuntėjų skaičių ir vykdo peradresavimus.",
-  "features.stopConditions": "Automatiškai sustoja po nustatyto laiko arba kai skleidėjų ar siuntėjų skaičius, išsiųstas ar atsiųstas kiekis arba siuntėjų ir skleidėjų santykis peržengia ribą.",
+  "features.stopConditions": "Automatiškai sustoja po nustatyto laiko arba kai skleidėjų ar siuntėjų skaičius, išsiųstas ar atsiųstas kiekis, siuntėjų ir skleidėjų santykis arba išsiuntimo/atsiuntimo santykis peržengia ribą.",
   "features.noLeechers": "Pristabdo išsiuntimą, kol seklys nepraneša apie jokius siuntėjus: kai niekas neatsisiunčia, nėra kam išsiųsti.",
   "features.connectable": "Atsako į įeinančius dalyvių „handshake“ pranešimus sekliui nurodytame prievade, todėl torentas atrodo pasiekiamas.",
   "features.network": "Veikia su <code>http</code> ir <code>https</code> sekliais per IPv4 ir IPv6, tiesiogiai arba per HTTP CONNECT, SOCKS4, SOCKS4a ar SOCKS5 įgaliotąjį serverį.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Programos pakeitimų istorija",
   "changelog.full": "Visa pakeitimų istorija nuo 2005 metų pateikta faile <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: nauja stabdymo sąlyga „Kai išsiuntimo/atsiuntimo santykis ≥“. Stulpelyje „Santykis“ dabar yra skaičius ir prie skleidžiamų torentų: išsiųstas kiekis, palyginti su torento dydžiu, kaip ir programoje qBittorrent.",
+  "changelog.v140.speeds": "RM: sąraše, būsenos juostoje ir pranešimų srityje greičiai rodomi su atsitiktiniu priedu. Anksčiau jis būdavo praleidžiamas, todėl atrodė, kad atsitiktiniai greičiai neveikia, nors sekliams buvo pranešami teisingi kiekiai.",
+  "changelog.v140.counting": "RM: skaitikliai ir veikimo laikas nebesustoja, o stabdymo sąlygos veikia ir tada, kai seklys delsia atsakyti, kaip tikrajame kliente. Atnaujinimas, kurio laikas atėjo, kol kompiuteris buvo užmigdytas, išsiunčiamas iš karto kompiuteriui pabudus.",
+  "changelog.v140.trackers": "RM: jei vietoj seklio atsakymo gaunamas tinklalapis, pavyzdžiui, klaida 502, pranešimas laikomas nepavykusiu ir bandoma dar kartą po 1, 2, 4 minučių ir taip toliau. Anksčiau jis būdavo laikomas priimtu. Skirtuke „Seklys“ dabar rodomi ir nepavykę pranešimai su priežastimi.",
+  "changelog.v140.identity": "RM: torentas, kuris sąraše yra du kartus su skirtingais sekliais, abiem praneša naudodamas tą patį dalyvio ID ir raktą, kaip tikrajame kliente tai daro vienas torentas su keliais sekliais.",
+  "changelog.v140.stopping": "RM: torentai sustabdomi greitai. Sekliui, kuris nė karto neatsakė, apie tai nebepranešama, kitų laukiama ne ilgiau kaip 20 sekundžių, o išeinant iš programos langas užsidaro iš karto.",
+  "changelog.v140.sessions": "RM: seanso torentai atkuriami ir tada, kai jų .torrent failai buvo perkelti ar ištrinti arba yra neprijungtame diske.",
+  "changelog.v140.files": "Bendra: nustatymai ir torentai nebeprarandami. Pažeistas failas išsaugomas kaip kopija, užuot jį pakeitus numatytaisiais nustatymais, o dar kartą paleidus jau veikiančią programą parodomas jos atvertas langas ir nebepaleidžiamas antras jos egzempliorius, kuris naudotų tuos pačius failus.",
+  "changelog.v140.shutdown": "Bendra: programa nebetrukdo išjungti ar iš naujo paleisti Windows arba atsijungti. Prieš tai ji sustabdo torentus, praneša apie tai jų sekliams ir įrašo seansą.",
+  "changelog.v140.settings": "Bendra: į skaičiams skirtus torento nustatymų laukus galima įrašyti tik skaičius, o jei kuris nors laukas lieka tuščias, jo pavadinimas nurodomas šalia mygtukų. Anksčiau reikšmės, kuri nebuvo skaičius, programa tyliai nepaisydavo.",
+  "changelog.v140.layout": "Bendra: kad ir kuri iš 38 kalbų būtų pasirinkta, niekas nebenukerpama nei torentų sąraše, nei dialogo languose, net jei langas siauras, tekstas didelis ar ekranas mažas.",
+  "changelog.v140.opening": "Bendra: torentus, seansus ir ištisus aplankus galima nutempti į langą arba nurodyti komandų eilutėje, o aplinkos kintamuoju <code>RATIOMASTER_CONFIG_DIR</code> galima pasirinkti kitą nustatymų aplanką, pavyzdžiui, USB atmintinėje.",
+  "changelog.v140.performance": "RM: daugelio torentų paleidimas vienu metu yra greitas ir tada, kai veikia jų emuliuojamas klientas, o tūkstančių torentų arba torentų iš lėto disko pridėjimas nebeblokuoja lango.",
+  "changelog.v140.linux": "Bendra: programa vėl paleidžiama Linux sistemoje be ICU bibliotekos, kai nustatytas aplinkos kintamasis <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Nuo 1.2.0 versijos ji ten užsidarydavo prieš pasirodant jos langui.",
+  "changelog.v140.more": "Bendra: taip pat daugiau nei 100 smulkesnių pataisymų, visi jie išvardyti faile <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Bendra: programa vėl paleidžiama macOS sistemoje. 1.3.0 versija ten užsidarydavo praėjus pusei sekundės po paleidimo, prieš pasirodant jos langui.",
 

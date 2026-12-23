@@ -14,6 +14,7 @@
   "news.title": "Uusimmat uutiset",
   "news.download": "Lataa",
   "news.changelog": "Muutosloki",
+  "news.v14": "Yli 100 korjausta: ohjelman jokainen osa käytiin perusteellisesti läpi. Torrentit ja asetukset säilyvät, vaikka tiedosto olisi vioittunut tai asema puuttuisi, hidas seurantapalvelin ei enää pienennä lähetettyä määrää, Windows sammuu viivytyksettä, eikä mikään teksti katkea yhdelläkään 38 kielestä. Uutta on myös jakosuhteeseen perustuva pysäytysehto.",
   "news.v131": "Korjaus macOS:lle, jossa versio 1.3.0 sulkeutui itsestään puoli sekuntia käynnistämisen jälkeen, ennen kuin sen ikkuna tuli näkyviin. Windowsissa ja Linuxissa mikään ei muutu.",
   "news.v13": "Torrentit jatkavat nyt uudelleenkäynnistyksen jälkeen siitä, mihin ne jäivät, saman asiakasohjelman kaikki torrentit käyttävät yhteistä porttia kuten oikeassa asiakasohjelmassa, seurantapalvelimen varoitukset näkyvät lokissa, ja Tiedosto > Lisää torrentit kansiosta... lisää kerralla kuinka monta torrentia tahansa.",
   "news.v12": "Ohjelma puhuu nyt 38 kieltä, ja niin puhuu tämä sivustokin. Suljetun lähdekoodin asiakasohjelmien toiminta selvitettiin niiden omasta koodista: mukana ovat BitComet 2.22:n ja BitTorrent 7.11.0:n uudet emuloinnit, uTorrent 3.6.0 nykyisellä koontiversiollaan sekä ajantasaiset qBittorrent, Deluge, rTorrent, Vuze ja BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET on pieni itsenäinen sovellus, joka väärentää torrentin lähetys- ja lataustilastot lähes kaikille BitTorrent-seurantapalvelimille.",
   "download.notAClient": "Tämä tarkoittaa, että se <strong>ei</strong> ole riippuvainen BitTorrent-asiakasohjelmastasi (qBittorrent, uTorrent, Azureus, BitComet ja muut) <strong>eikä</strong> lataa tai lähetä torrentin tiedostoja. Se voi ainoastaan väärentää seurantapalvelimelle ilmoitetut lataus- ja lähetystilastot.",
-  "download.emulations": "RatioMaster.NET sisältää valmiit emuloinnit yleisimpien BitTorrent-asiakasohjelmien 32 versiosta: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ja Gnome BT. Versio 1.3 on yksi itsenäinen tiedosto: ei mitään asennettavaa, ei .NET Frameworkia eikä Monoa.",
+  "download.emulations": "RatioMaster.NET sisältää valmiit emuloinnit yleisimpien BitTorrent-asiakasohjelmien 32 versiosta: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent ja Gnome BT. Versio 1.4 on yksi itsenäinen tiedosto: ei mitään asennettavaa, ei .NET Frameworkia eikä Monoa.",
   "download.windowsTitle": "Windows 10 ja 11",
   "download.windows": "Lataa Windowsille",
   "download.windowsArm": "ARM-pohjainen Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Kopioi vertais-ID:n, avaimen, portin ja vertaisten määrän käynnissä olevasta uTorrentista, Azureuksesta, BitCometista tai ABC:stä.",
   "features.speeds": "Valittavat lähetys- ja latausnopeudet, valinnainen satunnainen lisä ja uusi satunnainen nopeus aina, kun seurantapalvelimelle ilmoitetaan.",
   "features.tracker": "Noudattaa seurantapalvelimen ilmoitusväliä, selvittää jakajien ja lataajien määrän scrape-kyselyillä ja seuraa uudelleenohjauksia.",
-  "features.stopConditions": "Pysähtyy automaattisesti tietyn ajan kuluttua tai kun jakajien tai lataajien lukumäärä, lähetetyn tai ladatun datan määrä tai lataajien ja jakajien suhde ohittaa asetetun rajan.",
+  "features.stopConditions": "Pysähtyy automaattisesti tietyn ajan kuluttua tai kun jakajien tai lataajien lukumäärä, lähetetyn tai ladatun datan määrä, lataajien ja jakajien suhde tai jakosuhde ohittaa asetetun rajan.",
   "features.noLeechers": "Keskeyttää lähetyksen, kun seurantapalvelin ei ilmoita yhtään lataajaa: kun kukaan ei lataa, ei ole ketään, jolle lähettää.",
   "features.connectable": "Vastaa vertaisten saapuviin kättelyihin ilmoitetussa portissa, jotta torrent näyttää olevan tavoitettavissa.",
   "features.network": "Toimii <code>http</code>- ja <code>https</code>-seurantapalvelimien kanssa IPv4- ja IPv6-yhteyksillä, suoraan tai välityspalvelimen kautta (HTTP CONNECT, SOCKS4, SOCKS4a tai SOCKS5).",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Ohjelman muutosloki",
   "changelog.full": "Koko muutosloki vuodesta 2005 alkaen on tiedostossa <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: uusi pysäytysehto ”Kun jakosuhde ≥”. ”Jakosuhde”-sarakkeessa on nyt luku myös jaettavilla torrenteilla: lähetetty määrä suhteessa torrentin kokoon, kuten qBittorrentissa.",
+  "changelog.v140.speeds": "RM: luettelo, tilarivi ja ilmaisinalue näyttävät nopeudet satunnainen lisä mukaan luettuna. Aiemmin lisä jätettiin pois, joten vaikutti siltä, etteivät satunnaiset nopeudet toimi, vaikka seurantapalvelimille ilmoitettiin oikeat määrät.",
+  "changelog.v140.counting": "RM: laskurit ja käyntiaika etenevät ja pysäytysehdot toimivat myös silloin, kun seurantapalvelimen vastaus viipyy, kuten oikeassa asiakasohjelmassa. Jos päivityksen aika tuli tietokoneen ollessa lepotilassa, päivitys lähetetään heti, kun tietokone herää.",
+  "changelog.v140.trackers": "RM: jos seurantapalvelimen vastauksen sijaan tulee verkkosivu, esimerkiksi virhe 502, ilmoitus katsotaan epäonnistuneeksi ja sitä yritetään uudelleen 1, 2, 4 jne. minuutin kuluttua. Aiemmin se tulkittiin hyväksytyksi. ”Seurantapalvelin”-välilehti näyttää nyt myös epäonnistuneet ilmoitukset syineen.",
+  "changelog.v140.identity": "RM: torrent, joka on luettelossa kahdesti eri seurantapalvelimilla, ilmoittaa nyt kummallekin samalla vertais-ID:llä ja avaimella, kuten oikeassa asiakasohjelmassa yksi torrent ilmoittaa kaikille seurantapalvelimilleen.",
+  "changelog.v140.stopping": "RM: pysäyttäminen on nopeaa. Seurantapalvelimelle, joka ei ole vastannut kertaakaan, ei enää ilmoiteta pysäytyksestä, muita odotetaan enintään 20 sekuntia, ja ikkuna sulkeutuu heti, kun ohjelma lopetetaan.",
+  "changelog.v140.sessions": "RM: istunnon torrentit palautuvat myös silloin, kun niiden .torrent-tiedostot on siirretty tai poistettu tai ne ovat asemalla, joka ei ole kytkettynä.",
+  "changelog.v140.files": "Yleistä: asetukset ja torrentit eivät enää katoa. Vioittunut tiedosto säilytetään kopiona sen sijaan, että se korvattaisiin oletuksilla. Jos ohjelma on jo käynnissä, sen käynnistäminen uudelleen tuo esiin avoinna olevan ikkunan eikä käynnistä rinnalle ohjelman toista kopiota, joka käyttäisi samoja tiedostoja.",
+  "changelog.v140.shutdown": "Yleistä: ohjelma ei enää estä Windowsin sammuttamista tai uudelleenkäynnistämistä eikä uloskirjautumista. Sitä ennen se pysäyttää torrentit, ilmoittaa siitä niiden seurantapalvelimille ja tallentaa istunnon.",
+  "changelog.v140.settings": "Yleistä: torrentin asetusten luvut syötetään kenttiin, jotka hyväksyvät vain lukuja, ja jos jokin kenttä jää tyhjäksi, sen nimi kerrotaan painikkeiden vieressä. Aiemmin arvo, joka ei ollut luku, ohitettiin sanaakaan sanomatta.",
+  "changelog.v140.layout": "Yleistä: mikään ei enää leikkaudu pois yhdelläkään 38 kielestä, ei torrenttiluettelossa eikä valintaikkunoissa, ei edes kapeassa ikkunassa, suurella tekstikoolla tai pienellä näytöllä.",
+  "changelog.v140.opening": "Yleistä: torrentteja, istuntoja ja kokonaisia kansioita voi pudottaa ikkunaan tai antaa komentorivillä, ja ympäristömuuttujalla <code>RATIOMASTER_CONFIG_DIR</code> asetukset voi sijoittaa toiseen kansioon, esimerkiksi USB-tikulle.",
+  "changelog.v140.performance": "RM: monen torrentin käynnistäminen kerralla on nopeaa myös silloin, kun niiden emuloima asiakasohjelma on käynnissä, eikä ikkuna enää jumiudu, kun lisätään tuhansia torrentteja tai torrentteja hitaalta asemalta.",
+  "changelog.v140.linux": "Yleistä: ohjelma käynnistyy taas Linuxissa, josta puuttuu ICU-kirjasto, kun ympäristömuuttuja <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> on asetettu. Versiosta 1.2.0 lähtien se sulkeutui siellä itsestään, ennen kuin sen ikkuna tuli näkyviin.",
+  "changelog.v140.more": "Yleistä: lisäksi yli 100 pienempää korjausta, jotka kaikki on lueteltu tiedostossa <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Yleistä: ohjelma käynnistyy taas macOS:ssä. Versio 1.3.0 sulkeutui siellä itsestään puoli sekuntia käynnistämisen jälkeen, ennen kuin sen ikkuna tuli näkyviin.",
 

@@ -14,6 +14,7 @@
   "news.title": "Novosti",
   "news.download": "Preuzmi",
   "news.changelog": "Popis promjena",
+  "news.v14": "Više od 100 ispravaka nakon temeljitog pregleda svih dijelova programa. Torrenti i postavke više se ne gube zbog oštećene datoteke ili nepriključenog diska, spor tracker ne zaustavlja brojač poslanih podataka, program ne sprječava isključivanje sustava Windows, a tekst nije odsječen ni na jednom od 38 jezika. Dodan je i novi uvjet zaustavljanja prema omjeru slanja i preuzimanja.",
   "news.v131": "Ispravak za macOS, gdje se verzija 1.3.0 zatvarala pola sekunde nakon pokretanja, prije nego što se pojavio njezin prozor. Na sustavima Windows i Linux ništa se ne mijenja.",
   "news.v13": "Torrenti nakon ponovnog pokretanja sada nastavljaju ondje gdje su stali, svi torrenti jednog klijenta dijele jedan port kao kod stvarnog klijenta, upozorenja trackera prikazuju se u zapisniku, a naredba Datoteka > Dodaj torrente iz mape... odjednom dodaje proizvoljan broj torrenata.",
   "news.v12": "Program sada govori 38 jezika, kao i ova stranica. Klijenti zatvorenog koda proučeni su izravnom analizom njihova koda: nove emulacije klijenata BitComet 2.22 i BitTorrent 7.11.0, uTorrent 3.6.0 u trenutačnom izdanju te aktualni qBittorrent, Deluge, rTorrent, Vuze i BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET mala je samostalna aplikacija koja gotovo svim BitTorrent trackerima prikazuje lažne statistike slanja i preuzimanja torrenta.",
   "download.notAClient": "To znači da <strong>ne</strong> ovisi o vašem BitTorrent klijentu (qBittorrent, uTorrent, Azureus, BitComet i drugi) i da <strong>neće</strong> preuzimati ni slati datoteke torrenta. Može samo lažirati statistike preuzimanja i slanja koje se prijavljuju trackeru.",
-  "download.emulations": "RatioMaster.NET ima ugrađene emulacije 32 verzije najčešće korištenih BitTorrent klijenata: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent i Gnome BT. Verzija 1.3 jedna je samostalna datoteka: ništa se ne instalira, a nisu potrebni ni .NET Framework ni Mono.",
+  "download.emulations": "RatioMaster.NET ima ugrađene emulacije 32 verzije najčešće korištenih BitTorrent klijenata: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent i Gnome BT. Verzija 1.4 jedna je samostalna datoteka: ništa se ne instalira, a nisu potrebni ni .NET Framework ni Mono.",
   "download.windowsTitle": "Windows 10 i 11",
   "download.windows": "Preuzmi za Windows",
   "download.windowsArm": "Windows za ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Kopira peer ID, ključ, port i broj peerova iz pokrenutog klijenta uTorrent, Azureus, BitComet ili ABC.",
   "features.speeds": "Odabir brzine slanja i preuzimanja, po želji s nasumičnim odstupanjima i novom nasumičnom brzinom pri svakom ažuriranju na trackeru.",
   "features.tracker": "Poštuje interval najave koji zadaje tracker, scrape zahtjevima doznaje broj seedera i leechera te slijedi preusmjeravanja.",
-  "features.stopConditions": "Automatski se zaustavlja nakon zadanog vremena ili kad broj seedera ili leechera, količina poslanih ili preuzetih podataka ili omjer leechera i seedera prijeđe granicu.",
+  "features.stopConditions": "Automatski se zaustavlja nakon zadanog vremena ili kad broj seedera ili leechera, količina poslanih ili preuzetih podataka, omjer leechera i seedera ili omjer slanja i preuzimanja prijeđe granicu.",
   "features.noLeechers": "Pauzira slanje dok tracker ne javlja nijednog leechera: kad nitko ne preuzima, nema kome slati.",
   "features.connectable": "Odgovara na dolazna rukovanja peerova na najavljenom portu kako bi torrent izgledao dostupan za spajanje.",
   "features.network": "Radi s <code>http</code> i <code>https</code> trackerima, u mrežama IPv4 i IPv6, izravno ili preko proxyja HTTP CONNECT, SOCKS4, SOCKS4a ili SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Popis promjena programa",
   "changelog.full": "Potpuni popis promjena od 2005. godine nalazi se u datoteci <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: novi uvjet zaustavljanja „Kad je omjer slanja/preuzimanja ≥“. Stupac „Omjer“ sada prikazuje vrijednost i za torrente koje samo seedate: omjer količine poslanih podataka i veličine torrenta, kao u programu qBittorrent.",
+  "changelog.v140.speeds": "RM: popis, traka stanja i opis ikone u području obavijesti prikazuju brzine zajedno s nasumičnom vrijednošću koju dodaje opcija „+ nasumično“. Prije su je izostavljali, pa je izgledalo kao da nasumične brzine ne rade, iako su se trackerima prijavljivale ispravne količine podataka.",
+  "changelog.v140.counting": "RM: dok tracker odugovlači s odgovorom, brojači i vrijeme rada više se ne zaustavljaju, a uvjeti zaustavljanja i dalje se provjeravaju, kao kod stvarnog klijenta. Kad se računalo probudi iz mirovanja, odmah se šalje ažuriranje koje je u međuvremenu trebalo biti poslano.",
+  "changelog.v140.trackers": "RM: ako umjesto odgovora trackera stigne web-stranica, primjerice s pogreškom 502, najava se smatra neuspjelom i ponavlja se nakon 1 minute, zatim nakon 2, 4 i tako dalje. Prije se smatrala prihvaćenom. Kartica „Tracker“ sada prikazuje i neuspjele najave zajedno s razlogom.",
+  "changelog.v140.identity": "RM: torrent koji je na popisu dvaput, s različitim trackerima, svakom od njih šalje najave s istim peer ID-om i ključem, kao što to u stvarnom klijentu čini jedan torrent s više trackera.",
+  "changelog.v140.stopping": "RM: zaustavljanje torrenata sada je brzo. Tracker koji nijednom nije odgovorio više se o tome ne obavještava, na odgovor ostalih čeka se najviše 20 sekundi, a pri izlasku iz programa prozor se odmah zatvara.",
+  "changelog.v140.sessions": "RM: torrenti iz sesije vraćaju se i kad su njihove datoteke .torrent premještene ili izbrisane ili se nalaze na disku koji nije priključen.",
+  "changelog.v140.files": "Općenito: postavke i torrenti više se ne gube. Oštećena datoteka čuva se kao kopija umjesto da je zamijene zadane postavke. Ako program pokrenete još jednom, pojavit će se prozor koji je već otvoren umjesto da se s istim datotekama pokrene drugi primjerak programa.",
+  "changelog.v140.shutdown": "Općenito: program više ne sprječava isključivanje i ponovno pokretanje sustava Windows ni odjavu. Prije zatvaranja zaustavlja torrente, o tome obavještava njihove trackere i sprema sesiju.",
+  "changelog.v140.settings": "Općenito: brojčana polja u postavkama torrenta sada prihvaćaju samo brojeve, a naziv polja koje je ostalo prazno ispisuje se uz gumbe. Prije se sve što nije bilo broj zanemarivalo bez ikakva upozorenja.",
+  "changelog.v140.layout": "Općenito: ni na jednom od 38 jezika ništa se više ne odsijeca, ni na popisu torrenata ni u dijaloškim okvirima, čak ni u uskom prozoru, uz velik tekst ili na malom zaslonu.",
+  "changelog.v140.opening": "Općenito: torrente, sesije i cijele mape možete povući i ispustiti u prozor ili navesti u naredbenom retku, a varijabla okruženja <code>RATIOMASTER_CONFIG_DIR</code> omogućuje da se postavke nalaze u drugoj mapi, primjerice na USB sticku.",
+  "changelog.v140.performance": "RM: istodobno pokretanje mnogo torrenata brzo je i kad radi klijent koji emuliraju, a dodavanje tisuća torrenata ili torrenata sa sporog diska više ne blokira prozor.",
+  "changelog.v140.linux": "Općenito: program se opet pokreće na Linuxu bez biblioteke ICU kad je postavljena varijabla okruženja <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Od verzije 1.2.0 ondje se zatvarao prije nego što se pojavio njegov prozor.",
+  "changelog.v140.more": "Općenito: uz to i više od 100 manjih ispravaka; svi su navedeni u datoteci <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Općenito: program se opet pokreće na sustavu macOS. Verzija 1.3.0 ondje se zatvarala pola sekunde nakon pokretanja, prije nego što se pojavio njezin prozor.",
 

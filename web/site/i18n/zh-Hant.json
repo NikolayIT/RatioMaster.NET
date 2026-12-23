@@ -14,6 +14,7 @@
   "news.title": "最新消息",
   "news.download": "下載",
   "news.changelog": "更新記錄",
+  "news.v14": "我們仔細檢查了程式的每個部分，修正了 100 多個問題。即使檔案損毀或磁碟機未連接，Torrent 與設定也不會遺失；追蹤器回應緩慢時，不再損失上傳量；程式不再阻止 Windows 關機；38 種語言的文字都不再被截斷。此外，還新增了一個停止條件：上傳/下載比率。",
   "news.v131": "修正了 1.3.0 版在 macOS 上啟動半秒後、視窗出現之前就自行結束的問題。在 Windows 與 Linux 上沒有任何變更。",
   "news.v13": "現在，Torrent 在重新啟動後會從上次的進度繼續，同一用戶端的所有 Torrent 會像真實用戶端一樣共用一個連接埠，追蹤器警告會顯示在記錄中，還可以透過「檔案 > 從資料夾新增 Torrent...」一次新增任意數量的 Torrent。",
   "news.v12": "程式與本網站現已支援 38 種語言。對於封閉原始碼的用戶端，我們直接分析了用戶端本身的程式碼：新增 BitComet 2.22 與 BitTorrent 7.11.0 模擬，uTorrent 3.6.0 更新至目前的組建，qBittorrent、Deluge、rTorrent、Vuze 與 BitTornado 也都更新至最新版本。",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET 是一款小巧的獨立應用程式，可向幾乎所有 BitTorrent 追蹤器回報偽造的 Torrent 上傳量與下載量。",
   "download.notAClient": "也就是說，它<strong>不</strong>依賴您的 BitTorrent 用戶端（qBittorrent、uTorrent、Azureus、BitComet 等），也<strong>不會</strong>下載或上傳 Torrent 中的檔案。它只能偽造向追蹤器回報的下載量與上傳量。",
-  "download.emulations": "RatioMaster.NET 內建最常用 BitTorrent 用戶端 32 個版本的模擬：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent 與 Gnome BT。1.3 版只有一個獨立檔案：無須安裝，也不需要 .NET Framework 或 Mono。",
+  "download.emulations": "RatioMaster.NET 內建最常用 BitTorrent 用戶端 32 個版本的模擬：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent 與 Gnome BT。1.4 版只有一個獨立檔案：無須安裝，也不需要 .NET Framework 或 Mono。",
   "download.windowsTitle": "Windows 10 與 11",
   "download.windows": "下載 Windows 版",
   "download.windowsArm": "ARM 版 Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "從執行中的 uTorrent、Azureus、BitComet 或 ABC 複製對等節點 ID、金鑰、連接埠與對等節點數。",
   "features.speeds": "可自由設定上傳與下載速度，並可選擇加入隨機波動，以及在每次向追蹤器回報時隨機選取新的速度。",
   "features.tracker": "遵守追蹤器的回報間隔，透過 Scrape 取得做種者與下載者數量，並會跟隨重新導向。",
-  "features.stopConditions": "可在執行一段時間後自動停止，也可在做種者人數、下載者人數、已上傳量、已下載量或下載者/做種者比率達到設定的門檻時自動停止。",
+  "features.stopConditions": "可在執行一段時間後自動停止，也可在做種者人數、下載者人數、已上傳量、已下載量、下載者/做種者比率或上傳/下載比率達到設定的門檻時自動停止。",
   "features.noLeechers": "當追蹤器顯示沒有下載者時暫停上傳：沒有人在下載，也就沒有可以上傳的對象。",
   "features.connectable": "在回報的連接埠上回應其他對等節點發起的交握，讓 Torrent 看起來可以連線。",
   "features.network": "支援 <code>http</code> 與 <code>https</code> 追蹤器，支援 IPv4 與 IPv6，可直接連線，也可透過 HTTP CONNECT、SOCKS4、SOCKS4a 或 SOCKS5 代理伺服器連線。",
@@ -67,6 +68,22 @@
 
   "changelog.title": "程式更新記錄",
   "changelog.full": "自 2005 年以來的完整更新記錄請見 <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>。",
+
+  "changelog.v140.ratio": "RM：新增停止條件「上傳/下載比率 ≥」。「分享率」欄位現在也會為正在做種的 Torrent 顯示數值，也就是上傳量與 Torrent 大小的比率，與 qBittorrent 的做法相同。",
+  "changelog.v140.speeds": "RM：清單、狀態列與系統匣中顯示的速度，現在包含「+ 隨機」增加的部分。以往沒有計入這一部分，看起來就像隨機速度沒有作用，儘管向追蹤器回報的數量一直是正確的。",
+  "changelog.v140.counting": "RM：等待追蹤器回應時，上傳量、下載量與執行時間現在會繼續累計，停止條件也照常生效，與真實用戶端一致。電腦從睡眠中喚醒後，會立即送出睡眠期間到期的更新。",
+  "changelog.v140.trackers": "RM：如果收到的不是追蹤器的回應，而是一個網頁（例如 502 錯誤），現在會視為回報失敗，並依 1 分鐘、2 分鐘、4 分鐘……的間隔重試。以往，這種情況會被當成回報成功。「追蹤器」索引標籤現在也會列出失敗的回報及其原因。",
+  "changelog.v140.identity": "RM：同一個 Torrent 以不同的追蹤器在清單中出現兩次時，現在會使用相同的對等節點 ID 與金鑰向兩個追蹤器回報，就像真實用戶端中的一個 Torrent 那樣。",
+  "changelog.v140.stopping": "RM：停止 Torrent 現在很快就能完成。不再向從未回應過的追蹤器傳送停止通知，對其他追蹤器最多等待 20 秒；結束程式時，視窗會立即關閉。",
+  "changelog.v140.sessions": "RM：即使 .torrent 檔案已被移動或刪除，或者位於未連接的磁碟機上，工作階段中的 Torrent 現在也能還原。",
+  "changelog.v140.files": "全域：設定與 Torrent 不再遺失。損毀的檔案會保留一份副本，而不是直接被預設設定取代；再次啟動程式時，會顯示已經開啟的視窗，而不是再執行一個使用相同檔案的程式。",
+  "changelog.v140.shutdown": "全域：程式不再阻止 Windows 關機、重新啟動或登出。它會先停止 Torrent、通知各個追蹤器並儲存工作階段。",
+  "changelog.v140.settings": "全域：Torrent 設定中的數值方塊現在只能輸入數字；如果有數值方塊留空，按鈕旁邊會顯示它的名稱。以往，非數字的內容會直接被忽略，沒有任何提示。",
+  "changelog.v140.layout": "全域：在全部 38 種語言中，無論是 Torrent 清單還是對話方塊，都不再有內容被截斷，即使視窗很窄、文字較大或螢幕較小也是如此。",
+  "changelog.v140.opening": "全域：現在可以將 Torrent、工作階段以及整個資料夾拖放到視窗中，或透過命令列指定；環境變數 <code>RATIOMASTER_CONFIG_DIR</code> 可將設定儲存到其他資料夾，例如 USB 隨身碟上的資料夾。",
+  "changelog.v140.performance": "RM：即使所模擬的用戶端正在執行，一次啟動大量 Torrent 現在也很快；新增數千個 Torrent 或從慢速磁碟機新增 Torrent 時，視窗不再停止回應。",
+  "changelog.v140.linux": "全域：在沒有 ICU 程式庫的 Linux 上，設定 <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> 後，程式又可以啟動了。自 1.2.0 版起，程式在這種環境下會在視窗出現之前自行結束。",
+  "changelog.v140.more": "全域：還有 100 多項較小的修正，全部列在 <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> 中。",
 
   "changelog.v131.macos": "全域：程式在 macOS 上又可以啟動了。1.3.0 版在 macOS 上啟動半秒後、視窗出現之前就會自行結束。",
 

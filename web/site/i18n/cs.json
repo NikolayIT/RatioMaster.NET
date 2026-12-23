@@ -14,6 +14,7 @@
   "news.title": "Novinky",
   "news.download": "Stáhnout",
   "news.changelog": "Historie změn",
+  "news.v14": "Více než 100 oprav po důkladném prověření všech částí programu. Torrenty ani nastavení se už neztratí kvůli poškozenému souboru nebo nepřipojenému disku, pomalý tracker nezastavuje počítadlo odeslaných dat, program nebrání vypnutí Windows a texty se neořezávají v žádném z 38 jazyků. Přibyla také nová podmínka zastavení podle poměru odeslaných a stažených dat.",
   "news.v131": "Oprava pro macOS, kde se verze 1.3.0 zavírala půl sekundy po spuštění, než se objevilo její okno. V systémech Windows a Linux se nic nemění.",
   "news.v13": "Torrenty nyní po restartu pokračují tam, kde přestaly, všechny torrenty jednoho klienta sdílejí jeden port jako ve skutečném klientovi, varování trackeru se zobrazují v protokolu a příkaz Soubor > Přidat torrenty ze složky... přidá najednou libovolný počet torrentů.",
   "news.v12": "Program nyní mluví 38 jazyky a tento web také. U klientů s uzavřeným kódem se vycházelo přímo z jejich vlastního kódu: nové emulace BitComet 2.22 a BitTorrent 7.11.0, uTorrent 3.6.0 v aktuálním sestavení a aktuální qBittorrent, Deluge, rTorrent, Vuze a BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET je malá samostatná aplikace, která falšuje statistiky odesílání a stahování torrentu hlášené téměř všem trackerům sítě BitTorrent.",
   "download.notAClient": "To znamená, že <strong>nezávisí</strong> na vašem klientovi BitTorrent (qBittorrent, uTorrent, Azureus, BitComet a další) a <strong>nebude</strong> stahovat ani odesílat soubory torrentu. Dokáže pouze falšovat statistiky stahování a odesílání hlášené trackeru.",
-  "download.emulations": "RatioMaster.NET obsahuje vestavěné emulace 32 verzí nejpoužívanějších klientů BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent a Gnome BT. Verze 1.3 je jediný samostatný soubor: nic se neinstaluje a není potřeba .NET Framework ani Mono.",
+  "download.emulations": "RatioMaster.NET obsahuje vestavěné emulace 32 verzí nejpoužívanějších klientů BitTorrent: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent a Gnome BT. Verze 1.4 je jediný samostatný soubor: nic se neinstaluje a není potřeba .NET Framework ani Mono.",
   "download.windowsTitle": "Windows 10 a 11",
   "download.windows": "Stáhnout pro Windows",
   "download.windowsArm": "Windows na ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Zkopíruje peer ID, klíč, port a počet peerů ze spuštěného klienta uTorrent, Azureus, BitComet nebo ABC.",
   "features.speeds": "Nastavitelné rychlosti odesílání a stahování, volitelně s náhodným kolísáním a s novou náhodnou rychlostí při každé aktualizaci u trackeru.",
   "features.tracker": "Dodržuje interval oznamování určený trackerem, přes scrape zjišťuje počet seedů a leecherů a při přesměrování přechází na cílovou adresu.",
-  "features.stopConditions": "Automaticky se zastaví po uplynutí času nebo když počet seedů či leecherů, objem odeslaných či stažených dat nebo poměr leecherů a seedů překročí stanovenou mez.",
+  "features.stopConditions": "Automaticky se zastaví po uplynutí času nebo když počet seedů či leecherů, objem odeslaných či stažených dat, poměr leecherů a seedů nebo poměr odeslaných a stažených dat překročí stanovenou mez.",
   "features.noLeechers": "Pozastaví odesílání, když tracker nehlásí žádné leechery: když nikdo nestahuje, není komu odesílat.",
   "features.connectable": "Odpovídá na příchozí handshaky peerů na oznámeném portu, takže torrent vypadá jako připojitelný.",
   "features.network": "Funguje s trackery <code>http</code> i <code>https</code>, v sítích IPv4 i IPv6, přímo nebo přes proxy HTTP CONNECT, SOCKS4, SOCKS4a či SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Historie změn programu",
   "changelog.full": "Úplná historie změn od roku 2005 je v souboru <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: nová podmínka zastavení „Když poměr odesláno/staženo ≥“. Sloupec „Poměr“ nyní ukazuje hodnotu i u torrentů, které jen seedujete: poměr odeslaných dat k velikosti torrentu, stejně jako v programu qBittorrent.",
+  "changelog.v140.speeds": "RM: seznam, stavový řádek i popisek ikony v oznamovací oblasti zobrazují rychlosti včetně toho, co k nim přičítá možnost „+ náhodná hodnota“. Dříve to vynechávaly, takže náhodné rychlosti vypadaly, jako by nefungovaly, i když se trackerům hlásily správné objemy dat.",
+  "changelog.v140.counting": "RM: když si tracker dává s odpovědí na čas, počítadla ani doba běhu se už nezastavují a podmínky zastavení se dál vyhodnocují, stejně jako ve skutečném klientovi. Po probuzení počítače z režimu spánku se ihned odešle aktualizace, která měla mezitím proběhnout.",
+  "changelog.v140.trackers": "RM: když místo odpovědi trackeru přijde webová stránka, například s chybou 502, oznámení se považuje za neúspěšné a opakuje se po 1 minutě, potom po 2, 4 a tak dále. Dříve platilo za přijaté. Karta „Tracker“ nyní ukazuje i neúspěšná oznámení včetně důvodu.",
+  "changelog.v140.identity": "RM: torrent, který je v seznamu dvakrát s různými trackery, posílá oběma oznámení se stejným peer ID a klíčem, tak jako to ve skutečném klientovi dělá jeden torrent s několika trackery.",
+  "changelog.v140.stopping": "RM: zastavení torrentů je nyní rychlé. Trackeru, který ani jednou neodpověděl, se už nic neoznamuje, na odpověď ostatních se čeká nejvýše 20 sekund a při ukončení programu se okno zavře ihned.",
+  "changelog.v140.sessions": "RM: torrenty z relace se vrátí i tehdy, když byly jejich soubory .torrent přesunuty či smazány nebo když jsou na disku, který není připojený.",
+  "changelog.v140.files": "Obecné: nastavení ani torrenty se už neztrácejí. Poškozený soubor se zachová jako kopie, místo aby ho nahradilo výchozí nastavení. Když program spustíte znovu, zobrazí se jeho už otevřené okno, místo aby se nad stejnými soubory spustil podruhé.",
+  "changelog.v140.shutdown": "Obecné: program už nebrání vypnutí a restartování Windows ani odhlášení uživatele. Před ukončením zastaví torrenty, oznámí to jejich trackerům a uloží relaci.",
+  "changelog.v140.settings": "Obecné: číselná pole v nastavení torrentu nyní přijímají jen čísla a název pole, které zůstalo prázdné, se objeví vedle tlačítek. Dříve se vše, co nebylo číslo, ignorovalo bez jakéhokoli upozornění.",
+  "changelog.v140.layout": "Obecné: v žádném z 38 jazyků se už nic neořezává ani v seznamu torrentů, ani v dialozích, a to ani v úzkém okně, při velkém písmu nebo na malé obrazovce.",
+  "changelog.v140.opening": "Obecné: torrenty, relace i celé složky lze přetáhnout do okna nebo zadat v příkazovém řádku a proměnná prostředí <code>RATIOMASTER_CONFIG_DIR</code> umožňuje mít nastavení v jiné složce, například na USB flash disku.",
+  "changelog.v140.performance": "RM: spuštění mnoha torrentů najednou je rychlé i tehdy, když běží klient, kterého emulují, a přidávání tisíců torrentů nebo torrentů z pomalého disku už neblokuje okno.",
+  "changelog.v140.linux": "Obecné: program se opět spouští v Linuxu bez knihovny ICU, když je nastavena proměnná prostředí <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Od verze 1.2.0 se tam zavíral dříve, než se objevilo jeho okno.",
+  "changelog.v140.more": "Obecné: a k tomu více než 100 menších oprav; všechny najdete v souboru <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Obecné: program se v systému macOS opět spouští. Verze 1.3.0 se tam zavírala půl sekundy po spuštění, než se objevilo její okno.",
 

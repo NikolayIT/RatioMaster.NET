@@ -14,6 +14,7 @@
   "news.title": "Lajmet e fundit",
   "news.download": "Shkarko",
   "news.changelog": "Ndryshimet",
+  "news.v14": "Më shumë se 100 rregullime, pas një shqyrtimi të gjatë të çdo pjese të programit. Torrentët dhe cilësimet nuk humbasin më për shkak të skedarëve të dëmtuar ose të disqeve që mungojnë, një gjurmues i ngadaltë nuk e pakëson më sasinë e ngarkuar, programi nuk e vonon më fikjen e Windows dhe asnjë tekst nuk shfaqet i prerë në asnjërën prej 38 gjuhëve. Ka edhe një kusht të ri ndalimi për raportin ngarkim/shkarkim.",
   "news.v131": "Rregullim për macOS, ku versioni 1.3.0 mbyllej gjysmë sekonde pas nisjes, para se të shfaqej dritarja e tij. Në Windows dhe Linux nuk ndryshon asgjë.",
   "news.v13": "Pas rinisjes, torrentët tani vazhdojnë nga aty ku kishin mbetur, të gjithë torrentët e një klienti ndajnë të njëjtën portë, si në një klient të vërtetë, paralajmërimet e gjurmuesit shfaqen në ditar dhe komanda Skedari > Shto torrentë nga një dosje... shton njëherësh sa torrentë të doni.",
   "news.v12": "Programi tani flet 38 gjuhë, po ashtu edhe ky sajt. Klientët me kod të mbyllur u studiuan drejtpërdrejt nga kodi i tyre: emulime të reja për BitComet 2.22 dhe BitTorrent 7.11.0, uTorrent 3.6.0 në ndërtimin e tij aktual, si dhe versionet aktuale të qBittorrent, Deluge, rTorrent, Vuze dhe BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET është një aplikacion i vogël dhe i pavarur që u raporton pothuajse të gjithë gjurmuesve BitTorrent statistika të falsifikuara ngarkimi dhe shkarkimi për një torrent.",
   "download.notAClient": "Kjo do të thotë se <strong>nuk</strong> varet nga klienti juaj BitTorrent (qBittorrent, uTorrent, Azureus, BitComet e të tjerë) dhe <strong>nuk</strong> i shkarkon apo i ngarkon skedarët e një torrenti. Mund të falsifikojë vetëm statistikat e shkarkimit dhe të ngarkimit që i raportohen gjurmuesit.",
-  "download.emulations": "RatioMaster.NET ka të integruara emulimet e 32 versioneve të klientëve BitTorrent më të përdorur: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent dhe Gnome BT. Versioni 1.3 është një skedar i vetëm i pavarur: asgjë për të instaluar, pa .NET Framework dhe pa Mono.",
+  "download.emulations": "RatioMaster.NET ka të integruara emulimet e 32 versioneve të klientëve BitTorrent më të përdorur: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent dhe Gnome BT. Versioni 1.4 është një skedar i vetëm i pavarur: asgjë për të instaluar, pa .NET Framework dhe pa Mono.",
   "download.windowsTitle": "Windows 10 dhe 11",
   "download.windows": "Shkarko për Windows",
   "download.windowsArm": "Windows në ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Kopjon ID-në e kolegut, çelësin, portën dhe numrin e kolegëve nga një uTorrent, Azureus, BitComet ose ABC në ekzekutim.",
   "features.speeds": "Shpejtësi ngarkimi dhe shkarkimi sipas zgjedhjes, me një shtesë të rastësishme opsionale dhe një shpejtësi të re të rastësishme në çdo përditësim te gjurmuesi.",
   "features.tracker": "Respekton intervalin e lajmërimeve të gjurmuesit, dërgon kërkesa scrape për numrin e mbjellësve dhe të shkarkuesve, dhe ndjek ridrejtimet.",
-  "features.stopConditions": "Ndalet automatikisht pas një kohe të caktuar ose kur numri i mbjellësve, numri i shkarkuesve, sasia e ngarkuar, sasia e shkarkuar ose raporti shkarkues/mbjellës kalon një kufi.",
+  "features.stopConditions": "Ndalet automatikisht pas një kohe të caktuar ose kur numri i mbjellësve, numri i shkarkuesve, sasia e ngarkuar, sasia e shkarkuar, raporti shkarkues/mbjellës ose raporti ngarkim/shkarkim kalon një kufi.",
   "features.noLeechers": "Pezullon ngarkimin kur gjurmuesi nuk raporton asnjë shkarkues: kur askush nuk shkarkon, nuk ka kujt t’i ngarkosh.",
   "features.connectable": "U përgjigjet kërkesave hyrëse për lidhje nga kolegët në portën e lajmëruar, që torrenti të duket i arritshëm për lidhje.",
   "features.network": "Punon me gjurmues <code>http</code> dhe <code>https</code>, përmes IPv4 dhe IPv6, drejtpërdrejt ose përmes një proxy HTTP CONNECT, SOCKS4, SOCKS4a ose SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Historiku i ndryshimeve të programit",
   "changelog.full": "Historiku i plotë i ndryshimeve që nga viti 2005 gjendet te <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: kusht i ri ndalimi “Kur raporti ngarkim/shkarkim ≥”. Kolona “Raporti” tani tregon një vlerë edhe për torrentët që vetëm shpërndajnë: sa kanë ngarkuar në krahasim me madhësinë e torrentit, si në qBittorrent.",
+  "changelog.v140.speeds": "RM: lista, shiriti i gjendjes dhe ikona në zonën e njoftimeve i shfaqin shpejtësitë bashkë me pjesën e tyre të rastësishme. Më parë kjo pjesë mungonte, ndaj dukej sikur shpejtësitë e rastësishme nuk funksiononin, megjithëse gjurmuesve u raportoheshin sasitë e sakta.",
+  "changelog.v140.counting": "RM: numëruesit, koha e punës dhe kushtet e ndalimit vazhdojnë normalisht ndërsa një gjurmues vonon të përgjigjet, si në një klient të vërtetë. Kur kompjuteri zgjohet nga gjumi, një përditësim që duhej bërë gjatë asaj kohe dërgohet menjëherë.",
+  "changelog.v140.trackers": "RM: një faqe interneti në vend të përgjigjes së gjurmuesit, për shembull ajo e një gabimi 502, llogaritet si lajmërim i dështuar, i cili provohet sërish pas 1 minute, 2, 4 e kështu me radhë. Më parë merrej si lajmërim i pranuar. Skeda “Gjurmuesi” tani i rendit edhe lajmërimet e dështuara, bashkë me arsyen.",
+  "changelog.v140.identity": "RM: një torrent që ndodhet dy herë në listë, me gjurmues të ndryshëm, u dërgon lajmërime të dyve me të njëjtën ID kolegu dhe të njëjtin çelës, siç bën një torrent me disa gjurmues në një klient të vërtetë.",
+  "changelog.v140.stopping": "RM: ndalimi i torrentëve tani është i shpejtë. Një gjurmues që nuk është përgjigjur asnjëherë nuk njoftohet më, të tjerët priten më së shumti 20 sekonda dhe dritarja mbyllet menjëherë kur dilni nga programi.",
+  "changelog.v140.sessions": "RM: torrentët e një seance rikthehen edhe kur skedarët e tyre .torrent janë zhvendosur ose fshirë, ose ndodhen në një disk që nuk është i lidhur.",
+  "changelog.v140.files": "Të përgjithshme: cilësimet dhe torrentët nuk humbasin më. Një skedar i dëmtuar ruhet si kopje, në vend që të zëvendësohet me parazgjedhjet, dhe kur programi niset edhe një herë, shfaqet dritarja që është tashmë e hapur, në vend që të ekzekutohet një kopje e dytë e programit me të njëjtët skedarë.",
+  "changelog.v140.shutdown": "Të përgjithshme: programi nuk e pengon më fikjen ose rinisjen e Windows, as daljen nga llogaria. Para se të mbyllet, ai ndalon torrentët, njofton gjurmuesit e tyre dhe ruan seancën.",
+  "changelog.v140.settings": "Të përgjithshme: vlerat numerike te cilësimet e një torrenti shkruhen në fusha që pranojnë vetëm numra, dhe një fushë e lënë bosh përmendet me emër pranë butonave. Më parë, çdo gjë që nuk ishte numër shpërfillej pa asnjë paralajmërim.",
+  "changelog.v140.layout": "Të përgjithshme: asgjë nuk shfaqet më e prerë në asnjërën prej 38 gjuhëve, as në listën e torrentëve, as në dritaret e dialogut, edhe kur dritarja është e ngushtë, teksti i madh ose ekrani i vogël.",
+  "changelog.v140.opening": "Të përgjithshme: torrentë, seanca dhe dosje të tëra mund të lëshohen mbi dritare ose të jepen në rreshtin e komandës, dhe ndryshorja e mjedisit <code>RATIOMASTER_CONFIG_DIR</code> i vendos cilësimet në një dosje tjetër, për shembull në një memorie USB.",
+  "changelog.v140.performance": "RM: nisja njëherësh e shumë torrentëve është e shpejtë edhe kur klienti që ata emulojnë është në ekzekutim, dhe shtimi i mijëra torrentëve, ose i torrentëve nga një disk i ngadaltë, nuk e bllokon më dritaren.",
+  "changelog.v140.linux": "Të përgjithshme: programi niset përsëri në një Linux pa bibliotekën ICU kur është caktuar ndryshorja e mjedisit <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Që nga versioni 1.2.0 ai mbyllej atje para se të shfaqej dritarja e tij.",
+  "changelog.v140.more": "Të përgjithshme: përveç këtyre, më shumë se 100 rregullime më të vogla, të gjitha te <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "Të përgjithshme: programi niset përsëri në macOS. Versioni 1.3.0 mbyllej atje gjysmë sekonde pas nisjes, para se të shfaqej dritarja e tij.",
 

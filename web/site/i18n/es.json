@@ -14,6 +14,7 @@
   "news.title": "Últimas noticias",
   "news.download": "Descargar",
   "news.changelog": "Historial de cambios",
+  "news.v14": "Más de 100 correcciones, fruto de un largo repaso de todas las partes del programa. Los archivos dañados y las unidades sin conectar ya no hacen perder los torrents ni la configuración, la subida ya no se resiente cuando un tracker es lento, el programa deja que Windows se apague sin demora y los textos ya no se cortan en ninguno de los 38 idiomas. También hay una nueva condición de parada basada en el ratio subida/descarga.",
   "news.v131": "Una corrección para macOS, donde la versión 1.3.0 se cerraba medio segundo después de iniciarse, antes de que apareciera su ventana. En Windows y Linux no cambia nada.",
   "news.v13": "Los torrents ahora continúan tras un reinicio desde donde se habían quedado, todos los torrents de un mismo cliente comparten un único puerto como en un cliente real, las advertencias del tracker aparecen en el registro, y Archivo > Agregar torrents desde una carpeta... agrega a la vez todos los torrents que quiera.",
   "news.v12": "El programa ya habla 38 idiomas, y este sitio también. Los clientes de código cerrado se estudiaron a partir de su propio código: nuevas emulaciones de BitComet 2.22 y BitTorrent 7.11.0, uTorrent 3.6.0 en su compilación actual y las versiones actuales de qBittorrent, Deluge, rTorrent, Vuze y BitTornado.",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET es una pequeña aplicación independiente que simula ante casi todos los trackers BitTorrent las estadísticas de subida y descarga de un torrent.",
   "download.notAClient": "Esto significa que <strong>no</strong> depende de su cliente BitTorrent (qBittorrent, uTorrent, Azureus, BitComet y otros) y que <strong>no</strong> descarga ni sube los archivos de un torrent. Solo puede falsear las estadísticas de descarga y subida que se comunican al tracker.",
-  "download.emulations": "RatioMaster.NET incluye emulaciones de 32 versiones de los clientes BitTorrent más utilizados: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent y Gnome BT. La versión 1.3 es un único archivo autónomo: nada que instalar, ni .NET Framework ni Mono.",
+  "download.emulations": "RatioMaster.NET incluye emulaciones de 32 versiones de los clientes BitTorrent más utilizados: qBittorrent, uTorrent, BitComet, Vuze, BitTorrent, rTorrent, Transmission, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, KTorrent y Gnome BT. La versión 1.4 es un único archivo autónomo: nada que instalar, ni .NET Framework ni Mono.",
   "download.windowsTitle": "Windows 10 y 11",
   "download.windows": "Descargar para Windows",
   "download.windowsArm": "Windows en ARM",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "Copia el peer ID, la clave, el puerto y el número de pares de un uTorrent, Azureus, BitComet o ABC en ejecución.",
   "features.speeds": "Velocidades de subida y descarga a elegir, con una variación aleatoria opcional y una nueva velocidad aleatoria en cada actualización del tracker.",
   "features.tracker": "Respeta el intervalo de anuncio del tracker, obtiene mediante scrape el número de semillas y leechers y sigue las redirecciones.",
-  "features.stopConditions": "Se detiene automáticamente tras un tiempo determinado, o cuando las semillas, los leechers, el total subido, el total descargado o el ratio leechers/semillas cruzan un límite.",
+  "features.stopConditions": "Se detiene automáticamente tras un tiempo determinado, o cuando las semillas, los leechers, el total subido, el total descargado, el ratio leechers/semillas o el ratio subida/descarga cruzan un límite.",
   "features.noLeechers": "Pausa la subida mientras el tracker indique que no hay leechers: si nadie descarga, no hay a quién enviar datos.",
   "features.connectable": "Responde a los handshakes entrantes de pares en el puerto anunciado para que el torrent parezca conectable.",
   "features.network": "Funciona con trackers <code>http</code> y <code>https</code>, sobre IPv4 e IPv6, directamente o a través de un proxy HTTP CONNECT, SOCKS4, SOCKS4a o SOCKS5.",
@@ -67,6 +68,22 @@
 
   "changelog.title": "Historial de cambios del programa",
   "changelog.full": "El historial de cambios completo desde 2005 está en <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
+
+  "changelog.v140.ratio": "RM: nueva condición de parada «Cuando el ratio subida/descarga ≥». La columna Ratio muestra ahora también un valor para los torrents que están sembrando: lo que han subido en relación con el tamaño del torrent, como en qBittorrent.",
+  "changelog.v140.speeds": "RM: la lista, la barra de estado y la bandeja muestran las velocidades con su parte aleatoria. Antes, esa parte faltaba, así que las velocidades aleatorias parecían no funcionar, aunque las cantidades comunicadas a los trackers eran correctas.",
+  "changelog.v140.counting": "RM: mientras un tracker tarda en responder, los contadores y el tiempo de ejecución siguen avanzando y las condiciones de parada siguen activas, como en un cliente real. Cuando el equipo sale de la suspensión, una actualización que debía haberse enviado entretanto se envía de inmediato.",
+  "changelog.v140.trackers": "RM: una página web en lugar de la respuesta de un tracker, por ejemplo un error 502, cuenta como un anuncio fallido, que se reintenta tras 1 minuto, luego tras 2, 4 y así sucesivamente. Antes, el anuncio pasaba por aceptado. La pestaña Tracker muestra también los anuncios fallidos, con el motivo.",
+  "changelog.v140.identity": "RM: un torrent que está dos veces en la lista con trackers distintos se anuncia a ambos con el mismo peer ID y la misma clave, como hace, en un cliente real, un torrent con varios trackers.",
+  "changelog.v140.stopping": "RM: los torrents se detienen rápidamente. A un tracker que nunca respondió ya no se le avisa, a los demás se les espera 20 segundos como máximo y, al salir del programa, la ventana se cierra al instante.",
+  "changelog.v140.sessions": "RM: los torrents de una sesión se restauran aunque sus archivos .torrent se hayan movido o eliminado, o estén en una unidad que no está conectada.",
+  "changelog.v140.files": "General: la configuración y los torrents ya no se pierden. Un archivo dañado se conserva como copia en lugar de reemplazarse por los valores predeterminados y, si el programa se inicia por segunda vez, aparece la ventana que ya está abierta en lugar de una segunda instancia que trabaje con los mismos archivos.",
+  "changelog.v140.shutdown": "General: el programa ya no impide que Windows se apague o se reinicie, ni que el usuario cierre su sesión. Solo se toma el tiempo de detener los torrents, avisar a sus trackers y guardar la sesión de torrents.",
+  "changelog.v140.settings": "General: los valores numéricos de la configuración de un torrent se escriben en campos que solo aceptan números, y un campo que queda vacío se indica por su nombre junto a los botones. Antes, lo que no era un número se ignoraba sin ningún aviso.",
+  "changelog.v140.layout": "General: ya no se corta nada en ninguno de los 38 idiomas, ni en la lista de torrents ni en los cuadros de diálogo, ni siquiera en una ventana estrecha, con texto grande o en una pantalla pequeña.",
+  "changelog.v140.opening": "General: se pueden soltar en la ventana, o indicar en la línea de comandos, torrents, sesiones y carpetas enteras, y la variable de entorno <code>RATIOMASTER_CONFIG_DIR</code> permite guardar la configuración en otra carpeta, por ejemplo en una memoria USB.",
+  "changelog.v140.performance": "RM: iniciar muchos torrents a la vez ahora es rápido incluso mientras el cliente que emulan está en ejecución, y agregar miles de torrents, o torrents que están en una unidad lenta, ya no bloquea la ventana.",
+  "changelog.v140.linux": "General: el programa vuelve a iniciarse en un sistema Linux sin la biblioteca ICU cuando está definida la variable <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code>. Desde la versión 1.2.0, allí se cerraba antes de que apareciera su ventana.",
+  "changelog.v140.more": "General: y más de 100 correcciones menores, todas recogidas en <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>.",
 
   "changelog.v131.macos": "General: el programa vuelve a iniciarse en macOS. Allí, la versión 1.3.0 se cerraba medio segundo después de iniciarse, antes de que apareciera su ventana.",
 

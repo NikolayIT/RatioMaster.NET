@@ -14,6 +14,7 @@
   "news.title": "最新ニュース",
   "news.download": "ダウンロード",
   "news.changelog": "更新履歴",
+  "news.v14": "プログラムを隅々まで見直し、100 件を超える修正を行いました。ファイルが破損していたり、ドライブが接続されていなかったりしても、Torrent と設定は失われません。トラッカーの応答が遅くてもアップロード量の加算が止まらなくなり、Windows のシャットダウンを妨げることもなくなりました。また、38 言語のどれでも、テキストが途中で切れなくなりました。アップロード/ダウンロード比率による停止条件も新たに加わりました。",
   "news.v131": "バージョン 1.3.0 が macOS で起動してから 0.5 秒後、ウィンドウが表示される前に終了してしまう問題を修正しました。Windows と Linux では変更はありません。",
   "news.v13": "再起動後も Torrent が前回の続きから再開するようになり、同じクライアントの Torrent はすべて、実際のクライアントと同じく 1 つのポートを共有します。また、トラッカーの警告がログに表示されるほか、「ファイル > フォルダーから Torrent を追加...」で任意の数の Torrent を一度に追加できます。",
   "news.v12": "プログラムとこのサイトが 38 言語に対応しました。クローズドソースのクライアントは、クライアント本体のコードを直接解析しました。BitComet 2.22 と BitTorrent 7.11.0 のエミュレーションを新たに追加し、uTorrent 3.6.0 を現行ビルドに更新したほか、qBittorrent、Deluge、rTorrent、Vuze、BitTornado も最新版に対応しています。",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET は、ほぼすべての BitTorrent トラッカーに対して Torrent のアップロード量とダウンロード量を偽装する、小さなスタンドアロンアプリケーションです。",
   "download.notAClient": "つまり、お使いの BitTorrent クライアント（qBittorrent、uTorrent、Azureus、BitComet など）には<strong>依存せず</strong>、Torrent のファイルをダウンロードしたりアップロードしたりすることも<strong>ありません</strong>。できるのは、トラッカーに報告するダウンロード量とアップロード量を偽装することだけです。",
-  "download.emulations": "RatioMaster.NET には、特によく使われている BitTorrent クライアントの 32 バージョン分のエミュレーションが組み込まれています：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent、Gnome BT。バージョン 1.3 はファイル 1 つで動作し、インストールも .NET Framework も Mono も必要ありません。",
+  "download.emulations": "RatioMaster.NET には、特によく使われている BitTorrent クライアントの 32 バージョン分のエミュレーションが組み込まれています：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent、Gnome BT。バージョン 1.4 はファイル 1 つで動作し、インストールも .NET Framework も Mono も必要ありません。",
   "download.windowsTitle": "Windows 10 / 11",
   "download.windows": "Windows 版をダウンロード",
   "download.windowsArm": "ARM 版 Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "実行中の uTorrent、Azureus、BitComet、ABC から、ピア ID、キー、ポート、ピア数をコピーします。",
   "features.speeds": "アップロード速度とダウンロード速度を自由に選べます。オプションで速度にランダムな揺らぎを加えたり、トラッカーの更新ごとに速度をランダムに選び直したりできます。",
   "features.tracker": "トラッカーが指定するアナウンス間隔を守り、スクレイプでシーダー数とリーチャー数を取得し、リダイレクトにも従います。",
-  "features.stopConditions": "一定時間が経過したとき、またはシーダー数、リーチャー数、アップロード量、ダウンロード量、リーチャー/シーダー比率が設定したしきい値に達したときに、自動で停止します。",
+  "features.stopConditions": "一定時間が経過したとき、またはシーダー数、リーチャー数、アップロード量、ダウンロード量、リーチャー/シーダー比率、アップロード/ダウンロード比率が設定したしきい値に達したときに、自動で停止します。",
   "features.noLeechers": "トラッカーがリーチャーなしと報告している間はアップロードを一時停止します。ダウンロードしている人がいなければ、アップロードする相手もいないからです。",
   "features.connectable": "アナウンスしたポートでピアからのハンドシェイクに応答し、Torrent が接続可能に見えるようにします。",
   "features.network": "<code>http</code> と <code>https</code> のトラッカーに対応し、IPv4 と IPv6 のどちらでも、直接または HTTP CONNECT、SOCKS4、SOCKS4a、SOCKS5 プロキシ経由で接続できます。",
@@ -67,6 +68,22 @@
 
   "changelog.title": "プログラムの更新履歴",
   "changelog.full": "2005 年以降のすべての更新履歴は <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> にあります。",
+
+  "changelog.v140.ratio": "RM：新しい停止条件「アップロード/ダウンロード比 ≥」を追加しました。また、「比率」列にシード中の Torrent の値も表示されるようになりました。qBittorrent と同様に、Torrent のサイズに対するアップロード量の比率です。",
+  "changelog.v140.speeds": "RM：リスト、ステータスバー、トレイに表示される速度に、「+ ランダム」による加算分が含まれるようになりました。以前は含まれていなかったため、トラッカーには正しい量が報告されていたのに、ランダムな速度が機能していないように見えていました。",
+  "changelog.v140.counting": "RM：トラッカーの応答を待っている間も、実際のクライアントと同様に、アップロード量とダウンロード量の加算、稼働時間の計測、停止条件の判定が続くようになりました。また、コンピューターがスリープから復帰すると、その間に予定時刻を過ぎていた更新がすぐに送信されます。",
+  "changelog.v140.trackers": "RM：トラッカーの応答の代わりに Web ページ（エラー 502 など）が返された場合は、アナウンスの失敗として扱い、1 分、2 分、4 分…と間隔を延ばしながら再試行するようになりました。以前は、受け付けられたアナウンスとして扱われていました。また、「トラッカー」タブに、失敗したアナウンスも理由とともに表示されるようになりました。",
+  "changelog.v140.identity": "RM：同じ Torrent が別々のトラッカーでリストに 2 つある場合、実際のクライアントの 1 つの Torrent と同じように、両方のトラッカーに同じピア ID とキーでアナウンスするようになりました。",
+  "changelog.v140.stopping": "RM：Torrent の停止がすばやく完了するようになりました。一度も応答しなかったトラッカーには停止を通知せず、他のトラッカーの応答を待つのも最長 20 秒です。また、プログラムの終了時にはウィンドウがすぐに閉じます。",
+  "changelog.v140.sessions": "RM：.torrent ファイルが移動または削除されていても、接続されていないドライブにあっても、セッションの Torrent が復元されるようになりました。",
+  "changelog.v140.files": "全体：設定や Torrent が失われることがなくなりました。破損したファイルは、既定値で置き換えられるのではなく、コピーとして残されます。また、プログラムをもう一度起動すると、同じファイルを使う 2 つ目のプログラムが実行される代わりに、既に開いているウィンドウが表示されます。",
+  "changelog.v140.shutdown": "全体：プログラムが Windows のシャットダウン、再起動、サインアウトを妨げなくなりました。Torrent を停止してトラッカーに通知し、セッションを保存してから終了します。",
+  "changelog.v140.settings": "全体：Torrent の設定の数値欄は、数値だけを受け付けるようになりました。空欄のままの項目があると、その項目名がボタンの横に表示されます。以前は、数値でない入力は何の通知もなく無視されていました。",
+  "changelog.v140.layout": "全体：38 言語のどれでも、Torrent のリストとダイアログの表示が途中で切れることはなくなりました。ウィンドウの幅が狭い場合、文字を大きくしている場合、画面が小さい場合も同様です。",
+  "changelog.v140.opening": "全体：Torrent、セッション、フォルダー全体を、ウィンドウにドロップしたり、コマンドラインで指定したりできるようになりました。また、環境変数 <code>RATIOMASTER_CONFIG_DIR</code> を使うと、設定を USB メモリなどの別のフォルダーに置くことができます。",
+  "changelog.v140.performance": "RM：エミュレートするクライアントが実行中でも、多数の Torrent を一度にすばやく開始できるようになりました。また、何千もの Torrent や低速なドライブ上の Torrent を追加しても、ウィンドウがフリーズしなくなりました。",
+  "changelog.v140.linux": "全体：ICU ライブラリのない Linux で <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> を設定した場合に、プログラムが再び起動できるようになりました。バージョン 1.2.0 以降は、この場合、ウィンドウが表示される前に終了してしまっていました。",
+  "changelog.v140.more": "全体：このほかにも 100 件を超える細かな修正を行いました。すべて <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> に記載しています。",
 
   "changelog.v131.macos": "全体：macOS でプログラムが再び起動できるようになりました。バージョン 1.3.0 は、macOS では起動してから 0.5 秒後、ウィンドウが表示される前に終了してしまっていました。",
 

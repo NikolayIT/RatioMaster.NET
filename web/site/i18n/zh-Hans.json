@@ -14,6 +14,7 @@
   "news.title": "最新消息",
   "news.download": "下载",
   "news.changelog": "更新日志",
+  "news.v14": "我们仔细检查了程序的每个部分，修正了 100 多个问题。即使文件损坏或驱动器未连接，Torrent 和设置也不会丢失；Tracker 响应缓慢时，不再损失上传量；程序不再阻止 Windows 关机；38 种语言的文字都不再被截断。此外，还新增了一个停止条件：上传/下载比率。",
   "news.v131": "修正了 1.3.0 版在 macOS 上启动半秒后、窗口出现之前就自行退出的问题。在 Windows 和 Linux 上没有任何变化。",
   "news.v13": "现在，Torrent 在重启后会从上次的进度继续，同一客户端的所有 Torrent 会像真实客户端一样共用一个端口，Tracker 警告会显示在日志中，还可以通过“文件 > 从文件夹添加 Torrent...”一次添加任意数量的 Torrent。",
   "news.v12": "程序和本网站现已支持 38 种语言。对于闭源客户端，我们直接分析了客户端本身的代码：新增 BitComet 2.22 和 BitTorrent 7.11.0 模拟，uTorrent 3.6.0 更新至当前内部版本，qBittorrent、Deluge、rTorrent、Vuze 和 BitTornado 也都更新到了最新版本。",
@@ -25,7 +26,7 @@
 
   "download.lead": "RatioMaster.NET 是一款小巧的独立应用程序，可向几乎所有 BitTorrent Tracker 汇报伪造的 Torrent 上传量和下载量。",
   "download.notAClient": "也就是说，它<strong>不</strong>依赖您的 BitTorrent 客户端（qBittorrent、uTorrent、Azureus、BitComet 等），也<strong>不会</strong>下载或上传 Torrent 中的文件。它只能伪造向 Tracker 汇报的下载量和上传量。",
-  "download.emulations": "RatioMaster.NET 内置了对最常用 BitTorrent 客户端 32 个版本的模拟：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent 和 Gnome BT。1.3 版只有一个独立文件：无需安装，也不需要 .NET Framework 或 Mono。",
+  "download.emulations": "RatioMaster.NET 内置了对最常用 BitTorrent 客户端 32 个版本的模拟：qBittorrent、uTorrent、BitComet、Vuze、BitTorrent、rTorrent、Transmission、ABC、BitLord、BTuga、BitTornado、Burst、BitTyrant、BitSpirit、Deluge、KTorrent 和 Gnome BT。1.4 版只有一个独立文件：无需安装，也不需要 .NET Framework 或 Mono。",
   "download.windowsTitle": "Windows 10 和 11",
   "download.windows": "下载 Windows 版",
   "download.windowsArm": "ARM 版 Windows",
@@ -48,7 +49,7 @@
   "features.copyFromClient": "从正在运行的 uTorrent、Azureus、BitComet 或 ABC 中复制 Peer ID、密钥、端口和用户数。",
   "features.speeds": "可自由设置上传和下载速度，并可选择加入随机波动，以及在每次向 Tracker 汇报时随机选取新的速度。",
   "features.tracker": "遵守 Tracker 的汇报间隔，通过 Scrape 获取做种者和下载者数量，并会跟随重定向。",
-  "features.stopConditions": "可在运行一段时间后自动停止，也可在做种者人数、下载者人数、已上传量、已下载量或下载者/做种者比率达到设定的阈值时自动停止。",
+  "features.stopConditions": "可在运行一段时间后自动停止，也可在做种者人数、下载者人数、已上传量、已下载量、下载者/做种者比率或上传/下载比率达到设定的阈值时自动停止。",
   "features.noLeechers": "当 Tracker 显示没有下载者时暂停上传：没有人在下载，也就没有可以上传的对象。",
   "features.connectable": "在汇报的端口上响应其他用户发起的握手，使 Torrent 显示为可连接。",
   "features.network": "支持 <code>http</code> 和 <code>https</code> Tracker，支持 IPv4 和 IPv6，可直接连接，也可通过 HTTP CONNECT、SOCKS4、SOCKS4a 或 SOCKS5 代理连接。",
@@ -67,6 +68,22 @@
 
   "changelog.title": "程序更新日志",
   "changelog.full": "自 2005 年以来的完整更新日志见 <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a>。",
+
+  "changelog.v140.ratio": "RM：新增停止条件“上传/下载比率 ≥”。“分享率”列现在也会为正在做种的 Torrent 显示数值，即上传量与 Torrent 大小之比，与 qBittorrent 的做法相同。",
+  "changelog.v140.speeds": "RM：列表、状态栏和托盘中显示的速度现在包含“+ 随机”增加的部分。以前没有计入这一部分，看起来就像随机速度不起作用，尽管向 Tracker 汇报的数量一直是正确的。",
+  "changelog.v140.counting": "RM：等待 Tracker 响应时，上传量、下载量和运行时间现在会继续累计，停止条件也照常生效，与真实客户端一致。计算机从睡眠中唤醒后，会立即发送睡眠期间到期的更新。",
+  "changelog.v140.trackers": "RM：如果收到的不是 Tracker 的响应，而是一个网页（例如 502 错误），现在会视为汇报失败，并按 1 分钟、2 分钟、4 分钟……的间隔重试。以前，这种情况会被当作汇报成功。“Tracker”选项卡现在也会列出失败的汇报及其原因。",
+  "changelog.v140.identity": "RM：同一个 Torrent 以不同的 Tracker 在列表中出现两次时，现在会使用相同的 Peer ID 和密钥向两个 Tracker 汇报，就像真实客户端中的一个 Torrent 那样。",
+  "changelog.v140.stopping": "RM：停止 Torrent 现在很快就能完成。不再向从未响应过的 Tracker 发送停止通知，对其他 Tracker 最多等待 20 秒；退出程序时，窗口会立即关闭。",
+  "changelog.v140.sessions": "RM：即使 .torrent 文件已被移动或删除，或者位于未连接的驱动器上，会话中的 Torrent 现在也能恢复。",
+  "changelog.v140.files": "全局：设置和 Torrent 不再丢失。损坏的文件会保留一份副本，而不是直接被默认设置取代；再次启动程序时，会显示已经打开的窗口，而不是再运行一个使用相同文件的程序。",
+  "changelog.v140.shutdown": "全局：程序不再阻止 Windows 关机、重启或注销。它会先停止 Torrent、通知各个 Tracker 并保存会话。",
+  "changelog.v140.settings": "全局：Torrent 设置中的数值框现在只能输入数字；如果有数值框留空，按钮旁边会显示它的名称。以前，非数字的内容会被直接忽略，没有任何提示。",
+  "changelog.v140.layout": "全局：在全部 38 种语言中，无论是 Torrent 列表还是对话框，都不再有内容被截断，即使窗口很窄、文字较大或屏幕较小也是如此。",
+  "changelog.v140.opening": "全局：现在可以将 Torrent、会话以及整个文件夹拖放到窗口中，或通过命令行指定；环境变量 <code>RATIOMASTER_CONFIG_DIR</code> 可将设置保存到其他文件夹，例如 U 盘上的文件夹。",
+  "changelog.v140.performance": "RM：即使所模拟的客户端正在运行，一次启动大量 Torrent 现在也很快；添加数千个 Torrent 或从慢速驱动器添加 Torrent 时，窗口不再失去响应。",
+  "changelog.v140.linux": "全局：在没有 ICU 库的 Linux 上，设置 <code>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1</code> 后，程序又能启动了。自 1.2.0 版起，程序在这种环境下会在窗口出现之前自行退出。",
+  "changelog.v140.more": "全局：还有 100 多项较小的修正，全部列在 <a href=\"https://github.com/NikolayIT/RatioMaster.NET/blob/master/HISTORY.TXT\">HISTORY.TXT</a> 中。",
 
   "changelog.v131.macos": "全局：程序在 macOS 上又能启动了。1.3.0 版在 macOS 上启动半秒后、窗口出现之前就会自行退出。",
 
