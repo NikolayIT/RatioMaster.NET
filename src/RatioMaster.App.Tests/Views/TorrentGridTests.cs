@@ -109,9 +109,14 @@ namespace RatioMaster.App.Tests.Views
             Assert.Equal((width, true), saved["Leechers"]);
         });
 
-        /// <summary>1.3.1 saved the widths it had made for the headers, and they are too narrow for the headers of another language.</summary>
-        [Fact]
-        public Task WidthsAnEarlierVersionMadeForTheHeadersAreNotOnesTheUserChose() => UiThread.Run(() =>
+        /// <summary>
+        /// 1.3.1 saved the widths it had made for the headers, and they are too narrow for the headers of another language. The last
+        /// one has no line at its end, so it needs a little more as soon as it is not the last any more.
+        /// </summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public Task WidthsAnEarlierVersionMadeForTheHeadersAreNotOnesTheUserChose(bool isStillTheLast) => UiThread.Run(() =>
         {
             using var app = new TestApp();
             var window = Show(app.ViewModel, width: 2400);
@@ -125,11 +130,12 @@ namespace RatioMaster.App.Tests.Views
                 {
                     Width = column.Name switch { "Update in" => fitted, "Leechers" or "Total time" => fitted + 1, _ => column.Width },
                     IsWidthChosen = null,
+                    IsVisible = column.Name == "Tracker" ? !isStillTheLast : column.IsVisible,
                 })],
             });
 
             window = Show(app.ViewModel, width: 2400);
-            Assert.Equal(fitted, window.TorrentGrid.Columns.Single(column => column.Tag is "Update in").Width.Value);
+            Assert.InRange(window.TorrentGrid.Columns.Single(column => column.Tag is "Update in").Width.Value, fitted, isStillTheLast ? fitted : fitted + 1);
             window.Close();
 
             var saved = app.ViewModel.Settings.Columns.ToDictionary(column => column.Name, column => (column.Width, column.IsWidthChosen));

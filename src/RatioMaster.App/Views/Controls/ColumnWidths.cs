@@ -168,8 +168,9 @@ namespace RatioMaster.App.Views.Controls
                 var forHeader = Math.Ceiling(header.DesiredSize.Width) + 2;
                 header.InvalidateMeasure();
 
-                // The widths it had made were saved like those the user had set.
-                if (this.unsure.Remove(column) && this.chosen[column].Equals(forHeader))
+                // The widths it had made were saved like those the user had set. The last header has no line at its end, so the
+                // width it had is a little smaller than the one it needs with a column behind it.
+                if (this.unsure.Remove(column) && Math.Abs(this.chosen[column] - forHeader) <= 2)
                 {
                     this.chosen.Remove(column);
                 }
