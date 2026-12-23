@@ -199,6 +199,37 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>There is no room to share out where the list scrolls, so this column can be dragged like the others.</summary>
+        [Fact]
+        public Task TheWidthOfTheColumnWithTheRestIsRememberedWhereTheListScrolls() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header");
+            var name = grid.Columns[0];
+            Assert.Equal((0, false), (widths.WidthToSave(name), widths.IsChosen(name)));
+            var narrow = grid.Columns.Sum(column => column.MinWidth) - 50;
+            window.Width = narrow;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(NameMinWidth, name.ActualWidth);
+            HeaderMouse.DragEdge(window, name, 80);
+            foreach (var width in new[] { narrow, 1200, narrow })
+            {
+                window.Width = width;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(width > narrow, name.Width.IsStar);
+                Assert.Equal(width > narrow ? 1200 - grid.Columns.Skip(1).Sum(column => column.ActualWidth) : NameMinWidth + 80, name.ActualWidth, 3.0);
+                Assert.Equal((NameMinWidth + 80, true), (widths.WidthToSave(name), widths.IsChosen(name)));
+            }
+
+            window.Close();
+            (window, grid, widths) = Show("A header that is too long", "Another long header");
+            widths.Restore(grid.Columns[0], NameMinWidth + 80);
+            Assert.True(grid.Columns[0].Width.IsStar);
+            window.Width = narrow;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(NameMinWidth + 80, grid.Columns[0].ActualWidth);
+            window.Close();
+        });
+
         [Fact]
         public Task AColumnThatGaveItsRoomToAnotherHasItBackWhereTheListScrolls() => UiThread.Run(() =>
         {

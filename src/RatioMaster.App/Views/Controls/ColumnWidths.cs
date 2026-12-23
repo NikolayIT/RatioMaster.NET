@@ -39,7 +39,7 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>What the columns cannot do without in this language, once their headers are measured.</summary>
         private readonly Dictionary<DataGridColumn, double> needed = [];
 
-        /// <summary>The widths that somebody has set.</summary>
+        /// <summary>The widths that somebody has set. The column with the rest has its one only while the list scrolls.</summary>
         private readonly Dictionary<DataGridColumn, double> chosen = [];
 
         /// <summary>The columns of which that is not sure, until their header is measured.</summary>
@@ -89,13 +89,18 @@ namespace RatioMaster.App.Views.Controls
         public void Restore(DataGridColumn column, double width, bool? isChosen = true)
         {
             var mayBeChosen = isChosen ?? !width.Equals(this.declared[column].Width.Value);
-            if (!mayBeChosen || width < Least || column == this.restColumn)
+            if (!mayBeChosen || width < Least)
+            {
+                return;
+            }
+
+            this.chosen[column] = width;
+            if (column == this.restColumn)
             {
                 return;
             }
 
             column.Width = new DataGridLength(width);
-            this.chosen[column] = width;
 
             // 1.3.1 made columns wider for their headers, and never narrower.
             if (isChosen is null && width > this.declared[column].Width.Value)
@@ -115,7 +120,7 @@ namespace RatioMaster.App.Views.Controls
         /// can be in another language, where they need another width.
         /// </summary>
         public double WidthToSave(DataGridColumn column) =>
-            column == this.restColumn ? 0 : this.chosen.GetValueOrDefault(column, this.declared[column].Width.Value);
+            this.chosen.GetValueOrDefault(column, column == this.restColumn ? 0 : this.declared[column].Width.Value);
 
         /// <summary>Gets the least room for a column. For one that goes by its values that is the one for the longest.</summary>
         private static double LeastWidth(DataGridColumn column) =>
@@ -200,7 +205,7 @@ namespace RatioMaster.App.Views.Controls
             // Next to a star, the grid takes the room for a column that gets wider from the ones after it.
             if (!isEnough && wasEnough)
             {
-                this.restColumn.Width = new DataGridLength(this.restColumn.MinWidth);
+                this.restColumn.Width = new DataGridLength(Math.Max(this.restColumn.MinWidth, this.chosen.GetValueOrDefault(this.restColumn)));
             }
 
             foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
@@ -275,7 +280,7 @@ namespace RatioMaster.App.Views.Controls
                 // shows, also where that is less than the column is to have, and one that went by its values has a width of its own.
                 var isSameAsBefore = column.ActualWidth.Equals(actual);
                 var isDragged = !isSameAsBefore || !this.declared[column].Width.IsAbsolute;
-                if (isDragged && this.HasOwnWidth(column) && !column.Width.Value.Equals(wanted))
+                if (isDragged && column.Width.IsAbsolute && !column.Width.Value.Equals(wanted))
                 {
                     this.chosen[column] = column.Width.Value;
                     this.unsure.Remove(column);
