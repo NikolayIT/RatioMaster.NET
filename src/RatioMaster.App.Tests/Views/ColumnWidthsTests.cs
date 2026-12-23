@@ -113,23 +113,41 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
-        /// <summary>A dialog can open while the button of the mouse is down.</summary>
+        /// <summary>
+        /// A dialog can open while the button of the mouse is down. The grid went on with the drag then: the column followed the
+        /// mouse, and the next click on the edge of a header sorted the list.
+        /// </summary>
         [Fact]
-        public Task ADragThatIsBrokenOffLeavesTheHeadersTheirRoom() => UiThread.Run(() =>
+        public Task AColumnIsLetGoWhenTheDragIsBrokenOff() => UiThread.Run(() =>
         {
             var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
-            var least = grid.Columns.Select(column => column.MinWidth).ToList();
-            var edge = EdgeOf(window, grid.Columns[1]);
-            IPointer? pointer = null;
-            grid.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
-            window.MouseDown(edge, MouseButton.Left);
-            Assert.Equal(40, grid.Columns[1].MinWidth);
+            var column = grid.Columns[1];
+            var least = grid.Columns.Skip(2).Select(other => other.MinWidth).ToList();
+            var edge = EdgeOf(window, column);
+            BreakOffDrag(window, edge, edge + new Point(-30, 0));
+            var width = column.ActualWidth;
+            Assert.Equal(least, grid.Columns.Skip(2).Select(other => other.MinWidth));
 
-            pointer!.Capture(null);
+            window.MouseMove(edge + new Point(40, 0));
             Dispatcher.UIThread.RunJobs();
+            Assert.Equal(width, column.ActualWidth);
 
-            Assert.Equal(least, grid.Columns.Select(column => column.MinWidth));
-            window.MouseUp(edge, MouseButton.Left);
+            DragEdge(window, column, 25);
+            Assert.Equal(width + 25, column.ActualWidth, 1.0);
+            window.Close();
+        });
+
+        /// <summary>The picture of the header stayed on the list, where it had been dragged to.</summary>
+        [Fact]
+        public Task NothingIsLeftOfAHeaderWhoseMoveIsBrokenOff() => UiThread.Run(() =>
+        {
+            var (window, grid, _) = Show("A header that is too long", "Another long header", "The last long header");
+            grid.CanUserReorderColumns = true;
+            var headers = window.GetVisualDescendants().OfType<DataGridColumnHeader>().Count();
+            var start = EdgeOf(window, grid.Columns[1]) + new Point(-60, 0);
+            BreakOffDrag(window, start, start + new Point(80, 0));
+            Assert.Equal(headers, window.GetVisualDescendants().OfType<DataGridColumnHeader>().Count());
+            Assert.Equal([0, 1, 2, 3], grid.Columns.Select(column => column.DisplayIndex));
             window.Close();
         });
 
@@ -179,6 +197,20 @@ namespace RatioMaster.App.Tests.Views
         {
             var header = HeaderOf(window, column);
             return header.TranslatePoint(new Point(header.Bounds.Width - 2, header.Bounds.Height / 2), window)!.Value;
+        }
+
+        /// <summary>Drags a header until something else takes the mouse, and lets go of the button outside the headers.</summary>
+        private static void BreakOffDrag(Window window, Point from, Point to)
+        {
+            IPointer? pointer = null;
+            window.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
+            window.MouseMove(from);
+            window.MouseDown(from, MouseButton.Left);
+            window.MouseMove(from + ((to - from) / 2));
+            window.MouseMove(to);
+            pointer!.Capture(null);
+            window.MouseUp(new Point(20, 180), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
         }
 
         private static void DragEdge(Window window, DataGridColumn column, double by)

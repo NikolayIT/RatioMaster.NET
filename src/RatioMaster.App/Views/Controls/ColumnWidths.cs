@@ -3,6 +3,7 @@ namespace RatioMaster.App.Views.Controls
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Runtime.CompilerServices;
 
     using Avalonia;
     using Avalonia.Controls;
@@ -38,8 +39,8 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>What was left of the columns that somebody dragged others over.</summary>
         private readonly Dictionary<DataGridColumn, double> squeezed = [];
 
-        /// <summary>The widths when a header was pressed, until it is let go.</summary>
-        private Dictionary<DataGridColumn, double>? pressed;
+        /// <summary>The header that is pressed, and the widths the columns had then.</summary>
+        private (DataGridColumnHeader Header, Dictionary<DataGridColumn, double> Widths)? pressed;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnWidths"/> class for a list with one column that has a star for its
@@ -98,6 +99,10 @@ namespace RatioMaster.App.Views.Controls
 
             return column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth;
         }
+
+        /// <summary>Lets go of a column that is resized or moved, and takes the pictures for that off the list.</summary>
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "OnLostMouseCapture")]
+        private static extern void EndDrag(DataGridColumnHeader header);
 
         private void FitNow()
         {
@@ -200,12 +205,12 @@ namespace RatioMaster.App.Views.Controls
         /// </summary>
         private void OnPressed(object? sender, PointerPressedEventArgs e)
         {
-            if ((e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true) is null)
+            if ((e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true) is not { } header)
             {
                 return;
             }
 
-            this.pressed = this.grid.Columns.ToDictionary(column => column, column => column.ActualWidth);
+            this.pressed = (header, this.grid.Columns.ToDictionary(column => column, column => column.ActualWidth));
             foreach (var column in this.grid.Columns.Where(column => column.Width.IsAbsolute && column != this.restColumn))
             {
                 column.MinWidth = Math.Min(column.MinWidth, Least);
@@ -214,13 +219,15 @@ namespace RatioMaster.App.Views.Controls
 
         private void OnLetGo()
         {
-            if (this.pressed is not { } widths)
+            if (this.pressed is not { } drag)
             {
                 return;
             }
 
+            // A dialog can open in the middle of it, and the grid does this only when the button is let go over a header.
             this.pressed = null;
-            foreach (var (column, width) in widths)
+            EndDrag(drag.Header);
+            foreach (var (column, width) in drag.Widths)
             {
                 if (column.ActualWidth < width)
                 {
