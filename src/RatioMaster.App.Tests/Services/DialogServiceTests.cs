@@ -3,6 +3,7 @@ namespace RatioMaster.App.Tests.Services
     using System.Reflection;
 
     using Avalonia.Controls;
+    using Avalonia.Threading;
 
     using RatioMaster.App.Services;
     using RatioMaster.App.Tests.Fakes;
@@ -60,6 +61,41 @@ namespace RatioMaster.App.Tests.Services
             await second;
             dialog.Close();
             await first;
+            window.Close();
+        });
+
+        /// <summary>On macOS a click on the icon in the Dock put the window before its own dialog.</summary>
+        [Fact]
+        public Task TheDialogOnTopIsWhatComesToTheFront() => UiThread.Run(async () =>
+        {
+            using var app = new TestApp();
+            var window = new MainWindow { DataContext = app.ViewModel };
+            var dialogs = new DialogService(new MainWindowProvider { Window = window });
+            window.Show();
+            var first = dialogs.ShowMessageAsync("first", "text");
+            var second = dialogs.ShowMessageAsync("second", "text");
+            Dispatcher.UIThread.RunJobs();
+            var dialog = Assert.Single(window.OwnedWindows);
+            var top = Assert.Single(dialog.OwnedWindows);
+            var activated = new List<string?>();
+            foreach (var each in (Window[])[window, dialog, top])
+            {
+                each.Activated += (_, _) => activated.Add(each.Title);
+            }
+
+            window.RestoreFromTray();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(["second"], activated);
+
+            top.Close();
+            await second;
+            dialog.Close();
+            await first;
+            Dispatcher.UIThread.RunJobs();
+            activated.Clear();
+            window.RestoreFromTray();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([window.Title], activated);
             window.Close();
         });
 

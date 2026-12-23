@@ -106,6 +106,21 @@ namespace RatioMaster.App.Views
         /// </summary>
         private bool CanGoToTray => this.OwnedWindows.Count == 0;
 
+        /// <summary>Gets the dialog that is open, the last one when it has opened another.</summary>
+        private Window? TopDialog
+        {
+            get
+            {
+                Window? top = null;
+                while ((top ?? this).OwnedWindows.LastOrDefault(window => window.IsVisible) is { } dialog)
+                {
+                    top = dialog;
+                }
+
+                return top;
+            }
+        }
+
         private RowDefinition ListRow => this.ContentGrid.RowDefinitions[0];
 
         private RowDefinition DetailsRow => this.ContentGrid.RowDefinitions[2];
@@ -114,7 +129,7 @@ namespace RatioMaster.App.Views
 
         private DataGridColumn NameColumn => this.TorrentGrid.Columns[0];
 
-        /// <summary>Brings the window back from the tray or the taskbar.</summary>
+        /// <summary>Brings the window back from the tray or the taskbar, and the dialog that is open to the front.</summary>
         public void RestoreFromTray()
         {
             this.IsHiding = false;
@@ -122,6 +137,13 @@ namespace RatioMaster.App.Views
             if (this.WindowState == WindowState.Minimized)
             {
                 this.WindowState = this.shownState;
+            }
+
+            // The window takes no input while a dialog is open, and on macOS it would cover that.
+            if (this.TopDialog is { } dialog)
+            {
+                dialog.Activate();
+                return;
             }
 
             this.Activate();
