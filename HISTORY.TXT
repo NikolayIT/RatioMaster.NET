@@ -152,6 +152,7 @@
 - Global: A click on the icon in the tray, or in the Dock on macOS, brings the open dialog to the front. The main window behind it got the keyboard, and on macOS it covered the dialog
 - Global: Dragging a column of the list ends when a dialog opens meanwhile. The column went on following the mouse, or the picture of its header stayed on the list, and the next click on the edge of a header sorted the list instead of resizing the column
 - Global: The columns of the tracker list can be resized with the mouse, a long error for example. In a small window the list no longer scrolls sideways when its texts have enough room
+- Global: The answer of a tracker that is too long for its column in the tracker list is shown in full when the mouse is over it
 ---=== 1.3.1 (20-10-2026) ===---
 - Global: The program starts on macOS again (issue #62). 1.3.0 closed half a second after it was started there, before its window appeared: the Avalonia version it came with sets up the tray icon before the tooltip is known, and Avalonia's macOS code throws on a tray icon with no tooltip
 ---=== 1.3.0 (18-10-2026) ===---

@@ -7,6 +7,13 @@
              x:Class="RatioMaster.App.Views.Controls.TrackerHistoryView"
              x:DataType="vm:TrackerHistoryViewModel">
 
+  <UserControl.Styles>
+    <!-- What the tracker says can be longer than the column. -->
+    <Style Selector="DataGridCell.result TextBlock" x:DataType="tracker:TrackerExchange">
+      <Setter Property="ToolTip.Tip" Value="{Binding Error}" />
+    </Style>
+  </UserControl.Styles>
+
   <Grid ColumnDefinitions="*,Auto,340">
 
     <Panel Grid.Column="0">
@@ -18,7 +25,7 @@
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnTime}" Width="Auto" MinWidth="85"
                               Binding="{Binding Timestamp, Mode=OneWay, Converter={x:Static conv:LogTimeConverter.Instance}}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnEvent}" Width="85" MinWidth="78" Binding="{Binding Kind, Mode=OneWay}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" MinWidth="120" Binding="{Binding Result, Mode=OneWay}" />
+          <DataGridTextColumn Header="{x:Static res:Strings.ColumnResult}" Width="*" MinWidth="120" CellStyleClasses="result" Binding="{Binding Result, Mode=OneWay}" />
           <DataGridTextColumn Header="{x:Static res:Strings.ColumnInterval}" Width="75" MinWidth="60" Binding="{Binding Interval, Mode=OneWay}"
                               CellTheme="{StaticResource DataGridCellNumeric}"
                               HeaderTemplate="{StaticResource DataGridHeaderNumeric}" />

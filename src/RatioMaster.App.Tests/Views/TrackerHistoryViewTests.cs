@@ -48,6 +48,21 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>It is often longer than the column, and nothing else in this tab shows it.</summary>
+        [Fact]
+        public Task WhatTheTrackerSaysIsInATooltip() => UiThread.Run(() =>
+        {
+            var (window, grid) = Show();
+            var viewModel = (TrackerHistoryViewModel)grid.DataContext!;
+            var answered = viewModel.Exchanges.Single();
+            var refused = answered with { Error = "The tracker refused the torrent: it is not registered with this tracker" };
+            viewModel.Enqueue(refused);
+            viewModel.Drain();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([null, refused.Error], new[] { answered, refused }.Select(exchange => ToolTip.GetTip(grid.Columns[2].GetCellContent(exchange)!)));
+            window.Close();
+        });
+
         private static (Window Window, DataGrid Grid) Show()
         {
             var viewModel = new TrackerHistoryViewModel();
