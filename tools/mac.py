@@ -117,9 +117,9 @@ class App(Program):
     def expect_in_front(self, title):
         """A moment later, a dialog is still in front of the window and has the keyboard."""
         time.sleep(1.5)
-        names, focused = self.names(), self.tell('get name of value of attribute "AXFocusedWindow"')
+        self.expect_windows(title, NAME)
+        focused = self.tell('get name of value of attribute "AXFocusedWindow"')
         front = tell_system("get name of first process whose frontmost is true")
-        expect(names == [title, NAME], f"The windows are {names}, and {title} has to be the first one.")
         expect(focused == title, f"The keyboard goes to {focused} and not to {title}.")
         expect(front == NAME, f"{front} is the program in front.")
 
