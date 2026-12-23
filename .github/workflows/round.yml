@@ -1,0 +1,81 @@
+name: Round
+
+# Does with finished packages what people do with the program, on every system: see tools/README.md. Only started by hand,
+# for the packages of a release or for those that the release workflow has built when it was started by hand:
+#
+#   gh workflow run round.yml -f packages=v1.4.0
+#   gh workflow run round.yml -f packages=<the number of the run>
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: The tag of a release, or the number of a run of the release workflow
+        required: true
+      steps:
+        description: The steps to take, or nothing for all of them
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  round:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest,   rid: win-x64 }
+          - { os: windows-11-arm,   rid: win-arm64 }
+          - { os: ubuntu-24.04,     rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-26-intel,   rid: osx-x64 }
+          - { os: macos-latest,     rid: osx-arm64 }
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the program
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGES: ${{ inputs.packages }}
+          PACKAGE: RatioMaster.NET-${{ matrix.rid }}
+        run: |
+          case "$PACKAGES" in
+            v*) gh release download "$PACKAGES" --pattern "$PACKAGE.*" --dir package ;;
+            *) gh run download "$PACKAGES" --name "$PACKAGE" --dir package ;;
+          esac
+          mkdir program
+          case "$RUNNER_OS" in
+            Windows) 7z x "package/$PACKAGE.zip" -oprogram ;;
+            macOS) ditto -x -k "package/$PACKAGE.zip" program ;;
+            Linux) tar -xzf "package/$PACKAGE.tar.gz" -C program ;;
+          esac
+
+      # The second line lets a step hide the ICU libraries from the program.
+      - name: Get a screen (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb dbus-daemon
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Take the round
+        shell: bash
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: >
+          ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }}
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+          tools/round.py program/RatioMaster.NET* $STEPS --pictures pictures
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.rid }}
+          path: pictures
+          if-no-files-found: ignore

@@ -12,6 +12,7 @@ import argparse
 import signal
 import sys
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -26,9 +27,9 @@ def steps_here():
 
         modules += [windows]
     elif sys.platform == "darwin":
-        from steps import signals
+        from steps import mac, signals
 
-        modules += [signals]
+        modules += [signals, mac]
     else:
         from steps import linux, signals
 
@@ -45,7 +46,7 @@ def take(name, step, executable, pictures):
             try:
                 step(stage)
                 stage.check(updates=getattr(step, "updates", 0))
-            except Problem:
+            except Exception:
                 for program in stage.programs:
                     if program.is_running():
                         stage.take_picture(program, "problem")
@@ -54,6 +55,8 @@ def take(name, step, executable, pictures):
         result = f"not here: {reason}"
     except Problem as error:
         result = problem = f"FAILED: {error}"
+    except Exception:
+        result = problem = f"FAILED: {traceback.format_exc()}"
     print(f"{name:18} {time.monotonic() - started:5.1f} s  {result}", flush=True)
     return problem
 
@@ -82,9 +85,12 @@ def main():
     signal.signal(signal.SIGINT, signal.default_int_handler)
 
     print(f"RatioMaster.NET {'.'.join(map(str, version))}: {executable}")
-    chosen = {name: step for name, step in steps.items() if name in (options.steps or steps)}
+    chosen = [(name, step) for name, step in steps.items() if name in (options.steps or steps)]
+    alone = [item for item in chosen if getattr(item[1], "alone", False)]
+    together = [item for item in chosen if item not in alone]
     with ThreadPoolExecutor(options.at_once) as pool:
-        problems = list(pool.map(lambda item: take(*item, executable, options.pictures), chosen.items()))
+        problems = list(pool.map(lambda item: take(*item, executable, options.pictures), together))
+    problems += [take(*item, executable, options.pictures) for item in alone]
     failed = sum(problem is not None for problem in problems)
     print(f"{failed} of {len(problems)} steps failed." if failed else f"Everything is as it should be after {len(problems)} steps.")
     return 1 if failed else 0

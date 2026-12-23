@@ -24,6 +24,18 @@ and does what is special about each system. It takes about a minute, and its win
 `--help` lists the steps, `--pictures <folder>` puts pictures of the windows into a folder, and names after the program take
 only those steps. On a Linux without a screen, `xvfb-run --auto-servernum` before the command makes one.
 
+On a Mac it also uses the menu bar, the Dock and the keyboard, so nobody else can use the Mac for those ten minutes. It needs the
+bundle, `RatioMaster.NET.app`, and the terminal has to be allowed to control the computer: System Settings, Privacy & Security,
+Accessibility.
+
+The workflow `round.yml` does all this on GitHub's machines, one for each of the six packages, with those of a release or those
+that the release workflow has built when it was started by hand. Its pictures are attached to the run:
+
+```
+gh workflow run round.yml -f packages=v1.4.0
+gh workflow run round.yml -f packages=<the number of the run>
+```
+
 Every step has a temporary folder for the settings and the session, torrents that were made for it, and a tracker of its own.
 So your own settings and torrents are left alone, and nothing is sent to the internet: what the program asks for there, such as
 the check for a new version, goes to that tracker, which refuses it. Versions before 1.4 cannot be told to use another folder.
