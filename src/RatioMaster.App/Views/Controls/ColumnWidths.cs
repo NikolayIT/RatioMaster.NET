@@ -39,10 +39,10 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>What the columns cannot do without in this language, once their headers are measured.</summary>
         private readonly Dictionary<DataGridColumn, double> needed = [];
 
-        /// <summary>The columns whose width somebody has set.</summary>
-        private readonly HashSet<DataGridColumn> chosen = [];
+        /// <summary>The widths that somebody has set.</summary>
+        private readonly Dictionary<DataGridColumn, double> chosen = [];
 
-        /// <summary>Those of them of which that is not sure, until their header is measured.</summary>
+        /// <summary>The columns of which that is not sure, until their header is measured.</summary>
         private readonly HashSet<DataGridColumn> unsure = [];
 
         /// <summary>What was left of the columns that somebody dragged others over.</summary>
@@ -95,7 +95,7 @@ namespace RatioMaster.App.Views.Controls
             }
 
             column.Width = new DataGridLength(width);
-            this.chosen.Add(column);
+            this.chosen[column] = width;
 
             // 1.3.1 made columns wider for their headers, and never narrower.
             if (isChosen is null && width > this.declared[column].Width.Value)
@@ -108,21 +108,14 @@ namespace RatioMaster.App.Views.Controls
         /// Gets a value indicating whether somebody has set the width of a column, or null when that is not known: a header that has
         /// not been shown yet has not been measured either.
         /// </summary>
-        public bool? IsChosen(DataGridColumn column) => this.unsure.Contains(column) ? null : this.chosen.Contains(column);
+        public bool? IsChosen(DataGridColumn column) => this.unsure.Contains(column) ? null : this.chosen.ContainsKey(column);
 
         /// <summary>
         /// Gets the width to remember. For a column that was only widened for its texts that is the declared one: the next start
         /// can be in another language, where they need another width.
         /// </summary>
-        public double WidthToSave(DataGridColumn column)
-        {
-            if (column == this.restColumn)
-            {
-                return 0;
-            }
-
-            return this.chosen.Contains(column) ? column.Width.Value : this.declared[column].Width.Value;
-        }
+        public double WidthToSave(DataGridColumn column) =>
+            column == this.restColumn ? 0 : this.chosen.GetValueOrDefault(column, this.declared[column].Width.Value);
 
         /// <summary>Gets the least room for a column. For one that goes by its values that is the one for the longest.</summary>
         private static double LeastWidth(DataGridColumn column) =>
@@ -143,7 +136,7 @@ namespace RatioMaster.App.Views.Controls
             foreach (var header in this.grid.GetVisualDescendants().OfType<DataGridColumnHeader>())
             {
                 var column = this.grid.Columns.FirstOrDefault(c => c.Header is not null && Equals(c.Header, header.Content));
-                if (column is null || !column.IsVisible || !column.Width.IsAbsolute || column == this.restColumn)
+                if (column is null || !column.IsVisible || !this.HasOwnWidth(column))
                 {
                     continue;
                 }
@@ -154,7 +147,7 @@ namespace RatioMaster.App.Views.Controls
                 header.InvalidateMeasure();
 
                 // The widths it had made were saved like those the user had set.
-                if (this.unsure.Remove(column) && column.Width.Value.Equals(forHeader))
+                if (this.unsure.Remove(column) && this.chosen[column].Equals(forHeader))
                 {
                     this.chosen.Remove(column);
                 }
@@ -163,8 +156,9 @@ namespace RatioMaster.App.Views.Controls
                 this.usual[column] = Math.Max(this.usual[column], Math.Max(forHeader, forValues + 2));
 
                 // The grid squeezes its last columns first, down to this, also when others have room to spare.
-                var byHand = this.chosen.Contains(column) ? column.Width.Value : double.PositiveInfinity;
-                byHand = Math.Min(byHand, this.squeezed.GetValueOrDefault(column, double.PositiveInfinity));
+                var byHand = Math.Min(
+                    this.chosen.GetValueOrDefault(column, double.PositiveInfinity),
+                    this.squeezed.GetValueOrDefault(column, double.PositiveInfinity));
                 var least = Math.Min(this.needed[column], byHand);
                 isAnyTooNarrow |= least > column.ActualWidth;
                 column.MinWidth = least;
@@ -172,6 +166,9 @@ namespace RatioMaster.App.Views.Controls
 
             this.Share(isAnyTooNarrow);
         }
+
+        /// <summary>Gets a value indicating whether a column has a width in pixels: not the one with the rest, or one that goes by its values.</summary>
+        private bool HasOwnWidth(DataGridColumn column) => column.Width.IsAbsolute && column != this.restColumn;
 
         /// <summary>
         /// The grid makes room for a column that gets wider by squeezing the ones after it. While its columns cannot be
@@ -206,9 +203,9 @@ namespace RatioMaster.App.Views.Controls
                 this.restColumn.Width = new DataGridLength(this.restColumn.MinWidth);
             }
 
-            foreach (var column in this.grid.Columns.Where(column => column.Width.IsAbsolute && column != this.restColumn && !this.chosen.Contains(column)))
+            foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
             {
-                var width = isEnough ? this.usual[column] : this.needed.GetValueOrDefault(column, this.usual[column]);
+                var width = this.OwnWidth(column, isEnough);
                 if (!column.Width.Value.Equals(width))
                 {
                     column.Width = new DataGridLength(width);
@@ -224,6 +221,16 @@ namespace RatioMaster.App.Views.Controls
             {
                 this.ShareAgain();
             }
+        }
+
+        private double OwnWidth(DataGridColumn column, bool isEnough)
+        {
+            if (this.chosen.TryGetValue(column, out var width))
+            {
+                return width;
+            }
+
+            return isEnough ? this.usual[column] : this.needed.GetValueOrDefault(column, this.usual[column]);
         }
 
         private void OnColumnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -246,7 +253,7 @@ namespace RatioMaster.App.Views.Controls
             }
 
             this.pressed = (header, this.grid.Columns.ToDictionary(column => column, column => (column.Width.Value, column.ActualWidth)));
-            foreach (var column in this.grid.Columns.Where(column => column.Width.IsAbsolute && column != this.restColumn))
+            foreach (var column in this.grid.Columns.Where(this.HasOwnWidth))
             {
                 column.MinWidth = Math.Min(column.MinWidth, Least);
             }
@@ -264,14 +271,17 @@ namespace RatioMaster.App.Views.Controls
             EndDrag(drag.Header);
             foreach (var (column, (wanted, actual)) in drag.Widths)
             {
-                // The one that is dragged, and not those that make room for it.
-                if (column != this.restColumn && !column.Width.Value.Equals(wanted))
+                // The one that is dragged, and not those that make room for it. After a click on an edge the grid wants what it
+                // shows, also where that is less than the column is to have, and one that went by its values has a width of its own.
+                var isSameAsBefore = column.ActualWidth.Equals(actual);
+                var isDragged = !isSameAsBefore || !this.declared[column].Width.IsAbsolute;
+                if (isDragged && this.HasOwnWidth(column) && !column.Width.Value.Equals(wanted))
                 {
-                    this.chosen.Add(column);
+                    this.chosen[column] = column.Width.Value;
                     this.unsure.Remove(column);
                 }
 
-                if (column.ActualWidth.Equals(actual))
+                if (isSameAsBefore)
                 {
                     continue;
                 }

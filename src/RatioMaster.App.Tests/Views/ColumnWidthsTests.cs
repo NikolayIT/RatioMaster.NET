@@ -223,6 +223,38 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>The width the column had for want of room was taken for one that somebody wants.</summary>
+        [Fact]
+        public Task AClickOnTheEdgeOfAHeaderChoosesNoWidth() => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "In", "Out");
+            var (narrow, chosen) = (grid.Columns[2], grid.Columns[3]);
+            widths.Restore(chosen, 90);
+            window.Width = NameMinWidth + grid.Columns.Skip(1).Sum(column => column.MinWidth);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(narrow.ActualWidth < 60 && chosen.ActualWidth < 90, $"{narrow.ActualWidth}, {chosen.ActualWidth}");
+            foreach (var column in new[] { narrow, grid.Columns[1] })
+            {
+                var width = column.ActualWidth;
+                var edge = HeaderMouse.EdgeOf(window, column);
+                window.MouseMove(edge);
+                window.MouseDown(edge, MouseButton.Left);
+                window.MouseMove(edge + new Point(-3, 0));
+                window.MouseMove(edge);
+                window.MouseUp(edge, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(width, column.ActualWidth, 1.0);
+                Assert.False(widths.IsChosen(column));
+            }
+
+            Assert.Equal([0, 60, 60, 90], grid.Columns.Select(widths.WidthToSave));
+
+            window.Width = 1200;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([60, 90], [narrow.ActualWidth, chosen.ActualWidth]);
+            window.Close();
+        });
+
         /// <summary>
         /// A dialog can open while the button of the mouse is down. The grid went on with the drag then: the column followed the
         /// mouse, and the next click on the edge of a header sorted the list.
