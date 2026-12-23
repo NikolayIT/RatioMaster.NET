@@ -118,7 +118,10 @@ namespace RatioMaster.App.Tests.ViewModels
             var adding = app.ViewModel.AddTorrentsAsync([app.WriteTorrent("one.iso")], forceDialog: true);
             var opening = app.ViewModel.OpenFilesAsync([Path.Combine(app.Folder, "a.session")]);
 
-            // The files are read in the background, and what comes after that waits for this thread.
+            // The files are read in the background, and what comes after that usually waits for this thread. Where it was
+            // there at once, a dialog was open before Exit, as it should be.
+            app.Dialogs.Shown.Clear();
+            app.Dialogs.Messages.Clear();
             app.ViewModel.ShutdownNow(TimeSpan.Zero);
             answer.SetResult();
             await Task.WhenAll(checking, adding, opening);
