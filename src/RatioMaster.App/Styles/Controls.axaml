@@ -260,8 +260,10 @@
     <Setter Property="AutomationProperties.Name" Value="{Binding $parent[NumericUpDown].(AutomationProperties.Name)}" />
   </Style>
 
+  <!-- The theme has the text in the middle of a drop-down only where it cannot be typed. -->
   <Style Selector="ComboBox /template/ TextBox#PART_EditableTextBox">
     <Setter Property="AutomationProperties.Name" Value="{Binding $parent[ComboBox].(AutomationProperties.Name)}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
   <Style Selector="NumericUpDown.fraction">
