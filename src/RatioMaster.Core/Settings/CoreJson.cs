@@ -14,6 +14,7 @@ namespace RatioMaster.Core.Settings
         private static readonly JsonSerializerOptions Lenient = new(CoreJsonContext.Default.Options)
         {
             TypeInfoResolver = CoreJsonContext.Default.WithAddedModifier(IgnoreNullsWhereValuesBelong),
+            Converters = { new FiniteNumberConverter() },
         };
 
         public static AppSettings ReadSettings(string json)

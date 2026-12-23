@@ -100,6 +100,32 @@ namespace RatioMaster.Core.Tests.Settings
             Assert.Equal(new AppSettings(), new SettingsStore(corruptPath).Load());
         }
 
+        /// <summary>They were read as infinite. The window did not open with such a size, and nothing could be saved any more.</summary>
+        [Theory]
+        [InlineData("""{ "detailsPaneHeight": 1e999 }""", "$.detailsPaneHeight")]
+        [InlineData("""{ "window": { "x": -1e999 } }""", "$.window.x")]
+        [InlineData("""{ "columns": [{ "name": "Status", "width": 1e999 }] }""", "$.columns[0].width")]
+        [InlineData("""{ "defaultTorrentSettings": { "stop": { "value": 1e999 } } }""", "$.defaultTorrentSettings.stop.value")]
+        public void SettingsWithANumberThatIsTooLargeAreDamagedOnes(string settings, string place)
+        {
+            Directory.CreateDirectory(this.directory);
+            var path = this.PathFor("settings.json");
+            File.WriteAllText(path, settings);
+
+            var store = new SettingsStore(path);
+            Assert.Equal(new AppSettings(), store.Load());
+            Assert.Contains(place, store.LoadError?.Message, StringComparison.Ordinal);
+            Assert.Equal(settings, File.ReadAllText(path + ".broken"));
+        }
+
+        [Fact]
+        public void ASessionWithANumberThatIsTooLargeIsADamagedOne()
+        {
+            var problem = Assert.Throws<System.Text.Json.JsonException>(() =>
+                SessionFile.Parse("""{ "torrents": [{ "name": "a", "settings": { "finishedPercent": 1e999 } }] }"""));
+            Assert.Equal("$.torrents[0].settings.finishedPercent", problem.Path);
+        }
+
         [Fact]
         public void TheClientPortsAreSavedAndKeepTheClientNamesAsTheyAre()
         {
