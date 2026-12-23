@@ -310,6 +310,42 @@ namespace RatioMaster.App.Tests.Views
             window.Close();
         });
 
+        /// <summary>A text that has just come to fit is not cut short again when the button is let go, and a list that has just come to fit does not scroll.</summary>
+        [Theory]
+        [InlineData(2.4, 0, 1)]
+        [InlineData(3.2, 0, 1)]
+        [InlineData(-26.4, -1, 0)]
+        [InlineData(-27.2, -1, 0)]
+        public Task AWidthIsRoundedInTheDirectionItWasDraggedIn(double by, double least, double most) => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "Another long header");
+            window.SetRenderScaling(1.25);
+            var column = grid.Columns[1];
+            var before = column.ActualWidth;
+            HeaderMouse.DragEdge(window, column, by);
+            Assert.InRange(column.ActualWidth, before + by + least, before + by + most);
+            Assert.Equal(Math.Round(column.ActualWidth), column.ActualWidth);
+            Assert.Equal(column.ActualWidth, widths.WidthToSave(column));
+            window.Close();
+        });
+
+        /// <summary>
+        /// The grid rounds up where a column ends, so one that begins a billionth before a pixel was a pixel too wide. The width can
+        /// have been chosen on another screen, where a pixel is a part of one here.
+        /// </summary>
+        [Theory]
+        [InlineData(100)]
+        [InlineData(146.428571428571)]
+        public Task AHeaderIsAsWideAsItsColumn(double chosen) => UiThread.Run(() =>
+        {
+            var (window, grid, widths) = Show("A header that is too long", "In", "Out", "Up");
+            widths.Restore(grid.Columns[2], chosen);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(grid.Columns.Select(column => column.ActualWidth), grid.Columns.Select(column => HeaderMouse.HeaderOf(window, column).Bounds.Width));
+            Assert.Equal(grid.Bounds.Width, grid.Columns.Sum(column => column.ActualWidth));
+            window.Close();
+        });
+
         /// <summary>The grid does not know its width before it had room for a row, and gives the sum of the columns instead.</summary>
         [Fact]
         public Task AListWithoutRoomForItsRowsSettles() => UiThread.Run(() =>

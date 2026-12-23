@@ -24,9 +24,6 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>How narrow a column can be dragged.</summary>
         private const double Least = 40;
 
-        /// <summary>More than the sum of the widths can be wrong by. The grid would take the last digits for a width it has no room for.</summary>
-        private const double RoundingError = 1e-9;
-
         private readonly DataGrid grid;
         private readonly Func<DataGridColumn, double> widthOfValues;
 
@@ -42,7 +39,11 @@ namespace RatioMaster.App.Views.Controls
         /// <summary>What the columns cannot do without: the declared least widths, and more where the texts of this language need it.</summary>
         private readonly Dictionary<DataGridColumn, double> needed = [];
 
-        /// <summary>The widths that somebody has set. For the column with the rest that is the least one.</summary>
+        /// <summary>
+        /// The widths that somebody has set. For the column with the rest that is the least one. They are whole numbers, as all the
+        /// others are, so that they add up to the width of the list: a sum that is wrong in its last digit can be too much for the
+        /// grid, which then scrolls, or makes the columns a pixel wider.
+        /// </summary>
         private readonly Dictionary<DataGridColumn, double> chosen = [];
 
         /// <summary>The columns of which that is not sure, until their header is measured.</summary>
@@ -108,13 +109,13 @@ namespace RatioMaster.App.Views.Controls
                 return;
             }
 
-            this.chosen[column] = width;
+            this.chosen[column] = Math.Round(width);
             if (column == this.restColumn)
             {
                 return;
             }
 
-            column.Width = new DataGridLength(width);
+            column.Width = new DataGridLength(this.chosen[column]);
 
             // 1.3.1 made columns wider for their headers, and never narrower.
             if (isChosen is null && width > this.declared[column].Width.Value)
@@ -219,7 +220,7 @@ namespace RatioMaster.App.Views.Controls
         private double LeftByOthers()
         {
             var width = RoomForRows(this.grid)?.Width ?? this.grid.Bounds.Width;
-            return width - RoundingError - this.Others().Sum(this.FullWidth);
+            return width - this.Others().Sum(this.FullWidth);
         }
 
         /// <summary>Gets the width of a column in a list that has room enough. For one that goes by its values that is the one for the longest.</summary>
@@ -286,7 +287,9 @@ namespace RatioMaster.App.Views.Controls
                 }
                 else if (column.Width.IsAbsolute)
                 {
-                    this.chosen[column] = column.Width.Value;
+                    // In the direction it was dragged in: what has just come to fit goes on fitting.
+                    var value = column.Width.Value;
+                    this.chosen[column] = value > width.DisplayValue ? Math.Ceiling(value) : Math.Floor(value);
                     this.unsure.Remove(column);
                 }
             }
