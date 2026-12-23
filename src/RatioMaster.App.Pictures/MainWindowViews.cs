@@ -85,10 +85,10 @@ namespace RatioMaster.App.Pictures
                 torrent.Start();
             }
 
-            await Stage.WaitUntilAsync(() => stage.Tracker.Announces.Count == 3);
+            await Stage.WaitUntilAsync(() => Starts() == 3);
             stage.Tracker.FailureReason = Stage.Refusal;
             refused.Start();
-            await Stage.WaitUntilAsync(() => stage.Tracker.Announces.Count == 4 && !refused.IsRunning);
+            await Stage.WaitUntilAsync(() => Starts() == 4 && !refused.IsRunning);
             stage.Tracker.FailureReason = null;
             await stopped.StopAsync();
 
@@ -98,6 +98,9 @@ namespace RatioMaster.App.Pictures
                 return seed.UploadRate > 0 && download.DownloadRate > 0;
             });
             viewModel.SelectedTorrent = download;
+
+            // On a busy computer the third one is complete before it is stopped, and says that to the tracker too.
+            int Starts() => stage.Tracker.Announces.Count(announce => announce.Event == TrackerEvent.Started);
         }
 
         private static async Task TakeTabsAsync(MainWindowViewModel viewModel, Window window, Camera camera)
